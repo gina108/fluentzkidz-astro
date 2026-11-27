@@ -1,0 +1,64 @@
+/* ====== WEEKLY CONTENT ======
+   One block per week. Copy a block to add a week.
+   id:     unique; never rename it after parents use it (results are saved under it)
+   start:  the Monday the homework opens (YYYY-MM-DD); the newest open week is the
+           big "Tarea de esta semana" button
+   icon:   picture for the calendar and the big button (an image path or an emoji)
+   story:  the week's illustrated story, read aloud page by page.
+           Wrap key words in **double stars**: they're highlighted and kids can tap them.
+   words:  [word, picture, plural] for Listen & tap. Picture can be an image path or an emoji.
+   countScene: one picture full of things + "How many…?" questions with the right number (a).
+           (Without it, Count builds a random picture from `count` / `words`.)
+   questions: story questions — the child hears q and taps the picture of a (opts: 3 words from `words`).
+           Optional img: a picture shown with the question. names: true → the choices are spoken
+           name buttons instead of pictures (each has a speaker to hear the name first).
+   directions: "Put the X in the Y" — item and to must be words from `words`
+   acts:   (optional) which activity cards this week shows. Without it: story, listen, quiz, count,
+           tpr (Follow directions), memory. Colors, Say it and Trace are still built in; add them here
+           to bring them back, e.g. acts: ['story','listen','quiz','count','tpr','memory','say']
+   say:    words the child records out loud
+   colors: red, blue, yellow, green, orange, purple, pink, brown, black, white
+   trace:  letters / numbers to trace
+   audio:  (optional) on a story page: your own recording, e.g. '/tarea/stories/emily/p1.mp3'.
+           When there's a file it plays instead of the device voice.
+   sounds: (optional) { word: '/path/word.mp3' } recordings for the highlighted words.
+   Images live in /tarea/stories/<story>/ — replace a file with one of the same name to update it.
+*/
+window.WEEKS = [
+  {
+    id: '2026-w1-emily-cake', start: '2026-11-23', title: 'Emily Makes a Cake', es: 'Emily hace un pastel',
+    icon: '/tarea/stories/emily/cake.jpg',
+    story: {
+      pages: [
+        { img: '/tarea/stories/emily/cover.jpg', text: 'Emily Makes a Cake' },
+        { img: '/tarea/stories/emily/p1.jpg',    text: 'Emily puts **eggs**, **milk** and **flour** in a **bowl**.' },
+        { img: '/tarea/stories/emily/p2.jpg',    text: 'Emily **stirs** the ingredients.' },
+        { img: '/tarea/stories/emily/p3.jpg',    text: 'Emily **bakes** the **cake** in the **oven**.' }
+      ]
+    },
+    words: [['eggs','/tarea/stories/emily/eggs.jpg','eggs'],['milk','/tarea/stories/emily/milk.jpg','milk'],
+            ['flour','/tarea/stories/emily/flour.jpg','flour'],['bowl','/tarea/stories/emily/bowl.jpg','bowls'],
+            ['cake','/tarea/stories/emily/cake.jpg','cakes'],['oven','/tarea/stories/emily/oven.jpg','ovens']],
+    countScene: {
+      img: '/tarea/stories/emily/count.jpg',
+      questions: [
+        { q: 'How many cakes?',                a: 4 },
+        { q: 'How many bowls are on the table?', a: 4 },
+        { q: 'How many milk cartons?',         a: 3 },
+        { q: 'How many eggs?',                 a: 9 }
+      ]
+    },
+    questions: [
+      { q: 'What is her name?', img: '/tarea/stories/emily/emily.jpg', names: true, a: 'Emily', opts: ['Emily','Anna','Sofia'] },
+      { q: 'What is she making?', a: 'cake', opts: ['cake','eggs','milk'] }
+    ],
+    directions: [
+      { say: 'Put the eggs in the bowl.',  item: 'eggs',  to: 'bowl' },
+      { say: 'Put the milk in the bowl.',  item: 'milk',  to: 'bowl' },
+      { say: 'Put the flour in the bowl.', item: 'flour', to: 'bowl' },
+      { say: 'Put the cake in the oven.',  item: 'cake',  to: 'oven' }
+    ],
+    say: ['eggs','milk','flour','cake'],
+    colors: ['red','blue','yellow','pink'], countMax: 6, trace: ['E','e','4']
+  }
+];

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#02D176">
+<title>CK Kids · English homework</title>
+<link rel="icon" href="/tarea/ck-kids.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tarea/app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. class code (parents, once) -->
+  <section class="view" id="code">
+    <header class="top"><img class="logo" src="/tarea/ck-kids.png" alt="CK Kids"><div class="hello"><span class="eyebrow">Kinder 3 · English homework</span><h1>Hello!</h1></div></header>
+    <div class="pad">
+      <div class="card note-card"><b>Para papás:</b> escriban el código de la clase que les envió la maestra. Solo se pide una vez.</div>
+      <form id="codeForm" class="row-form">
+        <label class="sr" for="codeIn">Código de la clase</label>
+        <input id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="Código de la clase" required>
+        <button class="btn pink" type="submit">Entrar</button>
+      </form>
+      <p class="err" id="codeErr" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- 2. pick child -->
+  <section class="view" id="who">
+    <header class="top"><img class="logo" src="/tarea/ck-kids.png" alt="CK Kids"><div class="hello"><span class="eyebrow">Kinder 3 · English homework</span><h1>Who are you?</h1></div></header>
+    <div class="pad">
+      <p class="note">Para papás: toquen el nombre de su hijo/a.</p>
+      <div class="kids" id="kids"><p class="note">Cargando…</p></div>
+    </div>
+  </section>
+
+  <!-- 3. home: this week's homework + calendar -->
+  <section class="view" id="home">
+    <header class="ck-top">
+      <img class="kid-peek" src="/tarea/kid-top.jpg" alt="">
+      <img class="ck-logo" src="/tarea/ck-kids.png" alt="CK Kids">
+      <h1 class="ck-hi">Hi, <span id="hiName"></span>!</h1>
+      <div class="ck-row"><span class="eyebrow">Kinder 3 · English homework</span>
+        <button class="chip" id="switch" aria-label="Cambiar niño/a"><span class="ava" id="hiAva"></span>Cambiar</button></div>
+    </header>
+    <div class="pad">
+      <button class="hero card" id="hero">
+        <span class="hero-img"><img id="heroImg" alt=""><span class="tag">Tarea de la semana</span></span>
+        <span class="hero-body">
+          <span class="hero-row">
+            <span class="hero-txt"><b id="heroTitle"></b><small id="heroSub"></small></span>
+            <span class="play" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>
+          </span>
+          <span class="prog"><span class="segs" id="heroSegs"></span><span id="heroStat"></span></span>
+        </span>
+      </button>
+
+      <section class="cal card" aria-label="Calendario">
+        <div class="cal-head">
+          <button class="circ" id="calPrev" aria-label="Mes anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <b id="calMonth"></b>
+          <button class="circ" id="calNext" aria-label="Mes siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="cdays cdow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div id="calRows"></div>
+        <div class="legend"><span><i class="lg-now"></i>Esta semana</span><span><i class="lg-done"></i>Terminada</span><span><i class="lg-soon"></i>Pronto</span></div>
+      </section>
+      <p class="note center">Toquen una semana del calendario para hacer o repetir esa tarea.</p>
+      <div class="voice" id="voiceBox" hidden>
+        <label for="voiceSel">Voz en inglés</label>
+        <select id="voiceSel"></select>
+        <button class="btn white sm" id="voiceTest" type="button">Probar</button>
+      </div>
+      <p class="err" id="netErr" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- 3b. one week's sticker book -->
+  <section class="view" id="wk">
+    <img class="kid-girl" src="/tarea/kid-bottom.jpg" alt="">
+    <div class="wk-bar"><button class="back-pill" id="toCal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Calendario</button><img class="ck-logo sm" src="/tarea/ck-kids.png" alt="CK Kids"></div>
+    <div class="wk-top"><img id="wkImg" alt="">
+    </div>
+    <div class="wk-card card">
+      <span class="eyebrow pink" id="wkEyebrow"></span>
+      <h1 id="wtitle">Week</h1>
+      <span class="prog"><span class="segs" id="wkSegs"></span><span id="wkStat"></span></span>
+    </div>
+    <p class="note pad-x">Para papás: primero el cuento, luego las demás tarjetas. La maestra ve los resultados automáticamente.</p>
+    <div class="book" id="book"></div>
+    <p class="center"><a class="link" id="printStory" hidden target="_blank" rel="noopener">Imprimir el cuento (PDF)</a></p>
+  </section>
+
+  <!-- 4. activity -->
+  <section class="view" id="play">
+    <div class="pad play-pad">
+      <div class="pbar">
+        <button class="circ white" id="back" aria-label="Volver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <span class="pname" id="actName"></span>
+        <span class="pcount" id="actCount"></span>
+      </div>
+      <div class="track ptrack"><i id="ptrackFill"></i></div>
+      <div id="stage"></div>
+    </div>
+  </section>
+
+  <!-- 5. all done -->
+  <section class="view" id="done">
+    <div class="pad">
+      <div class="cert card">
+        <img class="cert-logo" src="/tarea/ck-kids.png" alt="CK Kids">
+        <span class="eyebrow pink">¡Felicidades!</span>
+        <h2>Homework complete!</h2>
+        <div class="who" id="cwho"></div>
+        <div id="cweek" class="note"></div>
+        <div class="stk" id="cstk"></div>
+        <div id="cdate" class="note"></div>
+      </div>
+      <p class="note center">¡Listo! La maestra ya puede ver la tarea.</p>
+      <div class="center"><button class="btn white" id="home2">Calendario</button></div>
+    </div>
+  </section>
+</div>
+<div class="sound-hint" id="soundHint" role="alert" hidden>
+  <b>¿No se escucha la voz?</b>
+  <span>1) Suban el volumen. 2) En iPhone, quiten el modo silencio (botón al lado del teléfono). 3) Si abrieron el enlace dentro de WhatsApp, Facebook u otra app, ábranlo en <b>Safari</b> o <b>Chrome</b> (menú ⋯ → "Abrir en el navegador").</span>
+  <button class="btn white sm" type="button" onclick="this.parentNode.hidden=true">Entendido</button>
+</div>
+<div class="cheer" id="cheer"></div>
+<script src="/tarea/weeks.js"></script>
+<script src="/tarea/app.js"></script>
+</body>
+</html>
