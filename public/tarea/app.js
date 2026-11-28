@@ -1,7 +1,8 @@
 {
 let WEEKS = window.WEEKS || [];
 let klass = null;   // {id, name, content} — the class this code opens
-function useClass(c) { klass = c || null; const set = c && window.WEEK_SETS && window.WEEK_SETS[c.content]; WEEKS = set || window.WEEKS || []; }
+function useClass(c) { klass = c || null; const set = c && window.WEEK_SETS && window.WEEK_SETS[c.content]; WEEKS = set || window.WEEKS || [];
+  for (const e of document.querySelectorAll('.kname')) e.textContent = (c && c.name ? c.name + ' · ' : '') + 'English homework'; }
 const HEX = {red:'#e8322b',blue:'#2b5fe0',yellow:'#ffd21f',green:'#2fb36b',orange:'#ff8a1f',purple:'#8a3fd1',pink:'#ff7fb8',brown:'#8a5a2b',black:'#222',white:'#f4f4f4'};
 const ACTS = [
   {k:'story', t:'Story',        s:'Cuento',         col:'#E5232A', fg:'#fff', sh:'#B3151B', ic:'<path d="M4 5c3-1 6-1 8 1v13c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v13c2-2 5-2 8-1z"/>'},
@@ -42,7 +43,7 @@ const star = (c, empty) => empty
 const icSvg = a => `<svg viewBox="0 0 24 24" fill="none" stroke="${a.fg || '#fff'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a.ic}</svg>`;
 const SEG = ['#E5232A', '#F2C428', '#0084C5', '#05C2DF', '#00B866', '#BCDBF0', '#E5232A', '#F2C428', '#0084C5'];
 const segs = (n, tot) => [...Array(tot).keys()].map(i => `<i style="background:${i < n ? SEG[i % SEG.length] : ''}"></i>`).join('');
-const coverOf = w => w.cover || (w.story && w.story.pages[0] && w.story.pages[0].img) || (isImg(icon(w)) ? icon(w) : '');
+const coverOf = w => [w.cover, w.story && w.story.pages[0] && w.story.pages[0].img, icon(w)].find(x => x && isImg(x)) || '';
 const MON = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function range(w) { if (!w.start) return ''; const a = parse(w.start), b = addDays(a, 6);
   return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON[b.getMonth()]}` : `${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`; }
@@ -207,7 +208,7 @@ async function openHome() {
 function renderHome() {
   const L = latest(), n = nDone(L);
   $('hero').dataset.w = L.id;
-  const cv = coverOf(L); $('heroImg').hidden = !cv; if (cv) $('heroImg').src = cv;
+  const cv = coverOf(L); $('heroImg').hidden = !cv; if (cv) $('heroImg').src = cv; $('heroEmo').hidden = !!cv; $('heroEmo').textContent = cv ? '' : icon(L);
   $('heroTitle').textContent = L.title; $('heroSub').textContent = [L.es, range(L)].filter(Boolean).join(' · ');
   const tot = actsOf(L).length; $('heroSegs').innerHTML = segs(n, tot);
   $('heroStat').textContent = n === tot ? '¡Terminada!' : `${n} de ${tot}`;
@@ -239,7 +240,7 @@ function openWeek(id) {
   W = WEEKS.find(w => w.id === id) || latest();
   $('wtitle').textContent = W.title;
   $('wkEyebrow').textContent = [`SEMANA ${WEEKS.indexOf(W) + 1}`, range(W).toUpperCase()].filter(Boolean).join(' · ');
-  const cv = coverOf(W); $('wkImg').hidden = !cv; if (cv) $('wkImg').src = cv;
+  const cv = coverOf(W); $('wkImg').hidden = !cv; if (cv) $('wkImg').src = cv; $('wkEmo').hidden = !!cv; $('wkEmo').textContent = cv ? '' : icon(W);
   done = allDone[W.id] = allDone[W.id] || {};
   renderBook(); show('wk');
 }

@@ -109,6 +109,40 @@ K3: [
     colors: ['red','orange','white','blue'], countMax: 6, trace: ['S','s','3']
   }
 ],
+
+/* ---------- Kinder 2 ---------- */
+K2: [
+  {
+    id: '2026-k2-w1-caterpillar', start: '2026-11-30', title: 'Little Caterpillar', es: 'La pequeña oruga',
+    icon: '/tarea/stories/caterpillar/caterpillar.jpg',
+    acts: ['story','memory','listen','count','quiz'],
+    story: {
+      pages: [
+        { img: '/tarea/stories/caterpillar/cover.jpg', text: 'Little Caterpillar' },
+        { img: '/tarea/stories/caterpillar/p1.jpg',    text: 'The **caterpillar** is **green**.' },
+        { img: '/tarea/stories/caterpillar/p2.jpg',    text: 'She eats a **leaf**.' },
+        { img: '/tarea/stories/caterpillar/p3.jpg',    text: 'She **sleeps**.' },
+        { img: '/tarea/stories/caterpillar/p4.jpg',    text: 'Now she is a **butterfly**!' }
+      ]
+    },
+    words: [['caterpillar','/tarea/stories/caterpillar/caterpillar.jpg','caterpillars'],['leaf','/tarea/stories/caterpillar/leaf.jpg','leaves'],['butterfly','/tarea/stories/caterpillar/butterfly.jpg','butterflies'],
+            ['flower','/tarea/stories/caterpillar/flower.jpg','flowers'],['apple','/tarea/stories/caterpillar/apple.jpg','apples'],['sun','/tarea/stories/caterpillar/sun.jpg','suns']],
+    questions: [
+      { q: 'What does she eat?', a: 'leaf',      opts: ['leaf','apple','flower'] },
+      { q: 'What is she now?',   a: 'butterfly', opts: ['butterfly','caterpillar','flower'] }
+    ],
+    countScene: {
+      img: '/tarea/stories/caterpillar/count.jpg',
+      questions: [
+        { q: 'How many caterpillars?', a: 3 },
+        { q: 'How many butterflies?',  a: 4 },
+        { q: 'How many flowers?',      a: 5 },
+        { q: 'How many leaves?',       a: 2 }
+      ]
+    },
+    colors: ['green','red','yellow','blue'], countMax: 5, trace: ['C','c','1']
+  }
+],
 };
 window.WEEKS = window.WEEK_SETS.K3;   // default set
 

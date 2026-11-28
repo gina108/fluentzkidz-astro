@@ -382,3 +382,8 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .tray.rows{flex-direction:column;align-items:center;gap:10px}
 .trow{display:flex;gap:8px;justify-content:center}
 .trow .drag{width:clamp(62px,19vw,84px);border-radius:16px}
+
+/* story page with an emoji instead of a picture (until the illustration is ready) */
+.spic:not(:has(img)){aspect-ratio:4/3;display:grid;place-items:center;font-size:clamp(110px,34vw,200px);line-height:1}
+.hero-img .emo,.wk-top .emo{display:grid;place-items:center;aspect-ratio:16/9;width:100%;font-size:clamp(80px,26vw,130px);line-height:1;background:linear-gradient(#E6F6EE,#fff)}
+.hero-img .emo[hidden],.wk-top .emo[hidden]{display:none}

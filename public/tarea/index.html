@@ -17,7 +17,7 @@
 
   <!-- 1. class code (parents, once) -->
   <section class="view" id="code">
-    <header class="top"><img class="logo" src="/tarea/ck-kids.png" alt="CK Kids"><div class="hello"><span class="eyebrow">Kinder 3 · English homework</span><h1>Hello!</h1></div></header>
+    <header class="top"><img class="logo" src="/tarea/ck-kids.png" alt="CK Kids"><div class="hello"><span class="eyebrow kname">English homework</span><h1>Hello!</h1></div></header>
     <div class="pad">
       <div class="card note-card"><b>Para papás:</b> escriban el código de la clase que les envió la maestra. Solo se pide una vez.</div>
       <form id="codeForm" class="row-form">
@@ -31,7 +31,7 @@
 
   <!-- 2. pick child -->
   <section class="view" id="who">
-    <header class="top"><img class="logo" src="/tarea/ck-kids.png" alt="CK Kids"><div class="hello"><span class="eyebrow">Kinder 3 · English homework</span><h1>Who are you?</h1></div></header>
+    <header class="top"><img class="logo" src="/tarea/ck-kids.png" alt="CK Kids"><div class="hello"><span class="eyebrow kname">English homework</span><h1>Who are you?</h1></div></header>
     <div class="pad">
       <p class="note">Para papás: toquen el nombre de su hijo/a.</p>
       <div class="kids" id="kids"><p class="note">Cargando…</p></div>
@@ -45,12 +45,12 @@
       <img class="kid-peek" src="/tarea/kid-top.jpg" alt="">
       <img class="ck-logo" src="/tarea/ck-kids.png" alt="CK Kids">
       <h1 class="ck-hi">Hi, <span id="hiName"></span>!</h1>
-      <div class="ck-row"><span class="eyebrow">Kinder 3 · English homework</span>
+      <div class="ck-row"><span class="eyebrow kname">English homework</span>
         <button class="chip" id="switch" aria-label="Cambiar niño/a"><span class="ava" id="hiAva"></span>Cambiar</button></div>
     </header>
     <div class="pad">
       <button class="hero card" id="hero">
-        <span class="hero-img"><img id="heroImg" alt=""><span class="tag">Tarea de la semana</span></span>
+        <span class="hero-img"><img id="heroImg" alt=""><span class="emo" id="heroEmo" hidden></span><span class="tag">Tarea de la semana</span></span>
         <span class="hero-body">
           <span class="hero-row">
             <span class="hero-txt"><b id="heroTitle"></b><small id="heroSub"></small></span>
@@ -84,7 +84,7 @@
   <section class="view" id="wk">
     <img class="kid-girl" src="/tarea/kid-bottom.jpg" alt="">
     <div class="wk-bar"><button class="back-pill" id="toCal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Calendario</button><img class="ck-logo sm" src="/tarea/ck-kids.png" alt="CK Kids"></div>
-    <div class="wk-top"><img id="wkImg" alt="">
+    <div class="wk-top"><img id="wkImg" alt=""><div class="emo" id="wkEmo" hidden></div>
     </div>
     <div class="wk-card card">
       <span class="eyebrow pink" id="wkEyebrow"></span>
