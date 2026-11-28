@@ -64,6 +64,35 @@ K3: [
     ],
     say: ['eggs','milk','flour','cake'],
     colors: ['red','blue','yellow','pink'], countMax: 6, trace: ['E','e','4']
+  },
+  {
+    id: '2026-w2-snowman', start: '2026-11-30', title: 'Our Snowman', es: 'Nuestro muñeco de nieve',
+    icon: '/tarea/stories/snowman/snowman.jpg',
+    story: {
+      pages: [
+        { img: '/tarea/stories/snowman/cover.jpg', text: 'Our Snowman' },
+        { img: '/tarea/stories/snowman/p1.jpg',    text: 'The **boy** makes a **snowman**.' },
+        { img: '/tarea/stories/snowman/p2.jpg',    text: 'The **girl** gives him an **orange** **nose**.' },
+        { img: '/tarea/stories/snowman/p3.jpg',    text: 'The **teacher** gives him a **red** **scarf**.' }
+      ]
+    },
+    words: [['snowman','/tarea/stories/snowman/snowman.jpg','snowmen'],['boy','/tarea/stories/snowman/boy.jpg','boys'],['girl','/tarea/stories/snowman/girl.jpg','girls'],
+            ['teacher','/tarea/stories/snowman/teacher.jpg','teachers'],['nose','/tarea/stories/snowman/nose.jpg','noses'],['scarf','/tarea/stories/snowman/scarf.jpg','scarves'],
+            ['hat','/tarea/stories/snowman/hat.jpg','hats']],
+    questions: [
+      { q: 'Who makes the snowman?',       a: 'boy',  opts: ['boy','girl','teacher'] },
+      { q: 'What does the girl give him?', a: 'nose', opts: ['nose','scarf','hat'] }
+    ],
+    directions: [
+      { say: 'Put the nose on the snowman.',  item: 'nose',  to: 'snowman' },
+      { say: 'Put the scarf on the snowman.', item: 'scarf', to: 'snowman' },
+      { say: 'Give the hat to the girl.',     item: 'hat',   to: 'girl' },
+      { say: 'Give the scarf to the boy.',    item: 'scarf', to: 'boy' }
+    ],
+    /* no count picture yet (countScene): Count mixes these in a random scene */
+    count: [['snowman','⛄','snowmen'],['carrot','🥕','carrots'],['scarf','🧣','scarves'],['snowflake','❄️','snowflakes'],['hat','🎩','hats']],
+    say: ['snowman','nose','scarf','boy'],
+    colors: ['red','orange','white','blue'], countMax: 6, trace: ['S','s','3']
   }
 ],
 };

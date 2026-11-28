@@ -366,3 +366,8 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .cert-logo{filter:none}
 .kids .kid{box-shadow:0 6px 0 var(--g-dk);color:var(--blue);font-size:22px;padding-top:16px}
 @media(max-width:380px){.ck-hi{font-size:32px}.kid-peek{width:160px;right:-50px}}
+/* emoji pictures (weeks without illustrations yet) at a good size everywhere */
+.zone{font-size:clamp(56px,16vw,92px);line-height:1}
+.card-m .front{font-size:clamp(34px,10vw,54px);line-height:1}
+.big{font-size:clamp(110px,32vw,170px);line-height:1.1}
+.qpic{font-size:clamp(90px,26vw,140px);line-height:1}
