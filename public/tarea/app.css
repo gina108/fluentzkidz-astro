@@ -378,3 +378,7 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .dress .dbase{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
 .dress .worn{position:absolute;height:auto;pointer-events:none;animation:pop .45s ease-out}
 .drag.dz .pic-img{object-fit:contain}
+.dress.sm{width:min(50%,250px);background:linear-gradient(#BCDBF0 88%,#E8F3FB 88%)}
+.tray.rows{flex-direction:column;align-items:center;gap:10px}
+.trow{display:flex;gap:8px;justify-content:center}
+.trow .drag{width:clamp(62px,19vw,84px);border-radius:16px}

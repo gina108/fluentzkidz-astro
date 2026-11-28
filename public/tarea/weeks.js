@@ -68,6 +68,7 @@ K3: [
   {
     id: '2026-w2-snowman', start: '2026-11-30', title: 'Our Snowman', es: 'Nuestro muñeco de nieve',
     icon: '/tarea/stories/snowman/snowman.jpg',
+    acts: ['story','memory','listen','count','dress','quiz'],   // no Directions card this week (the Snowman game replaces it)
     story: {
       pages: [
         { img: '/tarea/stories/snowman/cover.jpg', text: 'Our Snowman' },
@@ -89,14 +90,17 @@ K3: [
       { say: 'Give the hat to the girl.',     item: 'hat',   to: 'girl' },
       { say: 'Give the scarf to the boy.',    item: 'scarf', to: 'boy' }
     ],
-    /* Dress up: drag each thing onto the picture. x, y, wd = where it goes, in % of the picture */
+    /* Dress up: drag each thing onto the picture. x, y, wd = where it goes, in % of the picture.
+       colors: one picture per color; the game asks for a random one. (Or img: '...' + say: '...' for one picture.) */
     dress: {
       t: 'Snowman', es: 'Viste al muñeco', done: 'Our snowman is ready!',
-      base: '/tarea/stories/snowman/dress-base.svg',
+      base: '/tarea/stories/snowman/dress-base.png',
+      say: 'Give the snowman a {color} {thing}.',   // a random color each time
+      show: 4,   // how many colors of each thing to show (always includes the one asked for)
       items: [
-        { w: 'scarf', img: '/tarea/stories/snowman/dress-scarf.svg', x: 25,   y: 33.8, wd: 50,   say: 'Put the scarf on the snowman.' },
-        { w: 'nose',  img: '/tarea/stories/snowman/dress-nose.svg',  x: 49.3, y: 28.1, wd: 23.3, say: 'Put the nose on the snowman.' },
-        { w: 'hat',   img: '/tarea/stories/snowman/dress-hat.svg',   x: 28.3, y: 1,    wd: 43.3, say: 'Put the hat on the snowman.' }
+        { w: 'hat',   x: 23.7, y: 2.8,  wd: 51.6, colors: { red: '/tarea/stories/snowman/dress-hat-red.png', blue: '/tarea/stories/snowman/dress-hat-blue.png', pink: '/tarea/stories/snowman/dress-hat-pink.png', green: '/tarea/stories/snowman/dress-hat-green.png', purple: '/tarea/stories/snowman/dress-hat-purple.png', yellow: '/tarea/stories/snowman/dress-hat-yellow.png', orange: '/tarea/stories/snowman/dress-hat-orange.png', black: '/tarea/stories/snowman/dress-hat-black.png' } },
+        { w: 'scarf', x: 21.3, y: 40.5, wd: 56.4, colors: { red: '/tarea/stories/snowman/dress-scarf-red.png', blue: '/tarea/stories/snowman/dress-scarf-blue.png', pink: '/tarea/stories/snowman/dress-scarf-pink.png', green: '/tarea/stories/snowman/dress-scarf-green.png', purple: '/tarea/stories/snowman/dress-scarf-purple.png', yellow: '/tarea/stories/snowman/dress-scarf-yellow.png', orange: '/tarea/stories/snowman/dress-scarf-orange.png', black: '/tarea/stories/snowman/dress-scarf-black.png' } },
+        { w: 'nose',  x: 39.3, y: 32.8, wd: 20.1, colors: { red: '/tarea/stories/snowman/dress-nose-red.png', blue: '/tarea/stories/snowman/dress-nose-blue.png', pink: '/tarea/stories/snowman/dress-nose-pink.png', green: '/tarea/stories/snowman/dress-nose-green.png', purple: '/tarea/stories/snowman/dress-nose-purple.png', yellow: '/tarea/stories/snowman/dress-nose-yellow.png', orange: '/tarea/stories/snowman/dress-nose-orange.png', black: '/tarea/stories/snowman/dress-nose-black.png' } }
       ]
     },
     /* no count picture yet (countScene): Count mixes these in a random scene */

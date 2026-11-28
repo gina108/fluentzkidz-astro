@@ -95,18 +95,38 @@ function tts(text) {
   if (!HAS_TTS) { soundHint(true); return; }
   try {
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    const mk = () => { const u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-US'; u.rate = .85; u.pitch = 1.05; if (voice) u.voice = voice;
+    const mk = () => { const u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-US'; u.rate = .8; u.pitch = 1.05; if (voice) u.voice = voice;
       u.onstart = () => { heardOnce = true; clearTimeout(hintTimer); soundHint(false); }; return u; };
     speechSynthesis.resume(); speechSynthesis.speak(mk());
     setTimeout(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending && !heardOnce) { try { speechSynthesis.speak(mk()); } catch (e) {} } }, 300);
     clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (!heardOnce) soundHint(true); }, 2500);
   } catch (e) { soundHint(true); }
 }
+/* Recorded voice clips (voice/clips.js): window.VOICE = { 'give the snowman a red hat': '/tarea/voice/snowman/….mp3', … }.
+   A sentence without its own clip is put together from shorter clips (sentences, then words);
+   if a piece is missing, the device voice reads it. */
+const vkey = t => String(t).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function clipsFor(text) {
+  const V = window.VOICE || {}, k = vkey(text); if (!k) return null; if (V[k]) return [V[k]];
+  const out = [];
+  for (const part of String(text).split(/(?<=[.!?])\s+/)) {
+    const pk = vkey(part); if (!pk) continue;
+    if (V[pk]) { out.push(V[pk]); continue; }
+    for (const w of pk.split(' ')) { if (!V[w]) return null; out.push(V[w]); }
+  }
+  return out.length ? out : null;
+}
+let sayId = 0;
 function say(text, src) {
   try { speechSynthesis.cancel(); } catch (e) {}
   if (player) { player.pause(); player = null; }
-  if (!src) { tts(text); return; }
-  player = new Audio(src); player.play().catch(() => tts(text));
+  const list = src ? [src] : clipsFor(text);
+  if (!list) { tts(text); return; }
+  const id = ++sayId;
+  const play = i => { if (id !== sayId || i >= list.length) return;
+    player = new Audio(list[i]); player.onended = () => play(i + 1);
+    player.play().then(() => { heardOnce = true; soundHint(false); }).catch(() => { if (id === sayId) tts(text); }); };
+  play(0);
 }
 const soundOf = w => (W && W.sounds && W.sounds[w.toLowerCase()]) || null;
 
@@ -250,7 +270,10 @@ function build(k) {
     return { w, n, opts: shuffle([n, ...others]), scene: shuffle(items).slice(0, 20).map((it, i) => ({ it, c: cells[i], r: (Math.random() * 40 - 20) | 0, s: .85 + Math.random() * .3 })) }; }); }
   if (k === 'quiz') return W.questions.map(q => ({ q, opts: shuffle(q.names ? q.opts.slice() : q.opts.map(o => W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
   if (k === 'tpr') return shuffle(W.directions).map(d => ({ d }));
-  if (k === 'dress') return shuffle(W.dress.items).map(it => ({ it }));
+  if (k === 'dress') return shuffle(W.dress.items).map(it => {
+    if (!it.colors) return { it, c: '' };
+    const all = Object.keys(it.colors), c = pick(all, 1)[0];
+    return { it, c, shown: shuffle([c, ...pick(all.filter(x => x !== c), (W.dress.show || all.length) - 1)]) }; });
   if (k === 'memory') return pick(W.words, Math.min(4, W.words.length)).map(w => ({ w }));
   if (k === 'colors') { const pool = [...new Set([...W.colors, ...Object.keys(HEX)])]; return shuffle([...W.colors, ...pick(W.colors, 1)]).map(c => ({ c, opts: shuffle([c, ...pick(pool.filter(x => x !== c), 2)]) })); }
   if (k === 'say') return W.say.map(s => ({ w: W.words.find(x => x[0] === s) || [s, '⭐', s] }));
@@ -282,11 +305,12 @@ function draw() {
     setupDrag();
   }
   if (act.k === 'dress') {
-    line = cur.it.say;
+    line = dressLine(cur);
     if (round === 0) {
-      const D = W.dress;
-      st.innerHTML = promptHTML(line, 'Arrastra cada cosa al muñeco (o tócala y luego toca el muñeco).') + `<div class="dress" id="dress"><img class="dbase" src="${esc(D.base)}" alt="" draggable="false"></div>
-        <div class="tray">${shuffle(D.items).map(it => `<div class="drag dz" data-it="${esc(it.w)}" role="button" aria-label="${esc(it.w)}">${pic(it.img)}</div>`).join('')}</div>`;
+      const D = W.dress, colored = D.items.some(it => it.colors);
+      const tile = (it, c) => `<div class="drag dz" data-it="${esc(it.w)}" data-c="${esc(c)}" role="button" aria-label="${esc((c ? c + ' ' : '') + it.w)}">${pic(c ? it.colors[c] : it.img)}</div>`;
+      st.innerHTML = promptHTML(line, colored ? 'Escucha el color y arrastra la cosa correcta al muñeco.' : 'Arrastra cada cosa al muñeco (o tócala y luego toca el muñeco).') + `<div class="dress${colored ? ' sm' : ''}" id="dress"><img class="dbase" src="${esc(D.base)}" alt="" draggable="false"></div>
+        <div class="tray${colored ? ' rows' : ''}">${colored ? D.items.map(it => `<div class="trow">${(rounds.find(r => r.it === it).shown || ['']).map(c => tile(it, c)).join('')}</div>`).join('') : shuffle(D.items).map(it => tile(it, '')).join('')}</div>`;
       setupDress();
     } else st.querySelector('.ask-txt b').textContent = line;
   }
@@ -368,6 +392,7 @@ function setupDrag() {
 }
 
 /* ---------- Dress up: drag the hat, scarf and nose onto the snowman ---------- */
+const dressLine = r => r.c ? (W.dress.say || 'Give the snowman a {color} {thing}.').replace('{color}', r.c).replace('{thing}', r.it.w).replace(/\ba ([aeiou])/gi, 'an $1') : r.it.say;
 function setupDress() {
   const st = $('stage'), box = $('dress'); let sel = null;
   const over = (x, y) => { const r = box.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
@@ -375,14 +400,14 @@ function setupDress() {
   const drop = d => {
     d.style.transform = ''; unsel(); if (locked) return; tries++;
     const it = W.dress.items.find(x => x.w === d.dataset.it);
-    if (it === cur.it) {
-      locked = true; d.remove();
-      const im = document.createElement('img'); im.className = 'worn'; im.src = it.img; im.alt = ''; im.draggable = false;
+    if (it === cur.it && (d.dataset.c || '') === cur.c) {
+      locked = true; for (const x of st.querySelectorAll('.drag')) if (x.dataset.it === it.w) x.remove();
+      const im = document.createElement('img'); im.className = 'worn'; im.src = cur.c ? it.colors[cur.c] : it.img; im.alt = ''; im.draggable = false;
       im.style.cssText = `left:${it.x}%;top:${it.y}%;width:${it.wd}%;z-index:${2 + W.dress.items.indexOf(it)}`;
-      box.append(im); log.push({ item: it.w, tries });
-      const last = round === rounds.length - 1, msg = last ? (W.dress.done || 'Great job!') : `Yes! The ${it.w}!`;
+      box.append(im); const name = (cur.c ? cur.c + ' ' : '') + it.w; log.push({ item: name, tries });
+      const last = round === rounds.length - 1, msg = last ? (W.dress.done || 'Great job!') : `Yes! The ${name}!`;
       say(msg); yay(msg); setTimeout(() => { const y = st.querySelector('.yay'); if (y) y.remove(); next(); }, last ? 2200 : 1300);
-    } else { d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); say('Try again!'); }
+    } else { d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); say('Try again! ' + dressLine(cur)); }
   };
   for (const d of st.querySelectorAll('.drag')) {
     let sx = 0, sy = 0, down = false;
@@ -390,7 +415,7 @@ function setupDress() {
     d.onpointermove = e => { if (!down) return; d.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px) scale(1.12)`; box.classList.toggle('hot', over(e.clientX, e.clientY)); };
     d.onpointerup = e => {
       if (!down) return; down = false; d.classList.remove('lift'); box.classList.remove('hot');
-      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10) { d.style.transform = ''; unsel(); sel = d; d.classList.add('sel'); box.classList.add('hot'); say(d.dataset.it); return; }
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10) { d.style.transform = ''; unsel(); sel = d; d.classList.add('sel'); box.classList.add('hot'); say(d.getAttribute('aria-label')); return; }
       if (over(e.clientX, e.clientY)) drop(d); else d.style.transform = '';
     };
     d.onpointercancel = () => { down = false; d.classList.remove('lift'); d.style.transform = ''; box.classList.remove('hot'); };
