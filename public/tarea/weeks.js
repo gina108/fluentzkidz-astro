@@ -24,7 +24,11 @@
    sounds: (optional) { word: '/path/word.mp3' } recordings for the highlighted words.
    Images live in /tarea/stories/<story>/ — replace a file with one of the same name to update it.
 */
-window.WEEKS = [
+/* Homework sets. Each class picks one set in the admin page (column "Tarea").
+   To make homework for another class, copy the K3 block into a new set, e.g.  K2: [ ...weeks... ],
+   then choose "K2" for that class in /tarea/admin. */
+window.WEEK_SETS = {
+K3: [
   {
     id: '2026-w1-emily-cake', start: '2026-11-23', title: 'Emily Makes a Cake', es: 'Emily hace un pastel',
     icon: '/tarea/stories/emily/cake.jpg',
@@ -61,4 +65,7 @@ window.WEEKS = [
     say: ['eggs','milk','flour','cake'],
     colors: ['red','blue','yellow','pink'], countMax: 6, trace: ['E','e','4']
   }
-];
+],
+};
+window.WEEKS = window.WEEK_SETS.K3;   // default set
+

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CK Kids · Administración</title>
+<link rel="icon" href="/tarea/ck-kids.png">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tarea/staff.css">
+</head>
+<body>
+<div class="wrap">
+  <form id="login" class="card login" hidden>
+    <div class="brand"><img src="/tarea/ck-kids.png" alt="CK Kids"></div>
+    <h1>Administración</h1>
+    <label for="pin">PIN de administradora</label>
+    <input id="pin" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+
+  <main id="app" hidden>
+    <header class="bar">
+      <div class="brand sm"><img src="/tarea/ck-kids.png" alt="CK Kids"></div>
+      <div class="who"><b>Administración</b><span class="muted">Clases, maestras y códigos</span></div>
+      <a class="ghost" href="/tarea/maestra">Ver resultados</a>
+      <button class="ghost" id="logout" type="button">Salir</button>
+    </header>
+    <p class="err" id="msg" role="alert"></p>
+
+    <div class="grid2">
+      <section class="card">
+        <h2 style="margin-top:4px">Clases</h2>
+        <div class="list" id="classes"></div>
+        <form class="form" id="newClass">
+          <label class="sr" for="ncName">Nombre</label><input id="ncName" placeholder="Nombre (ej. K2A)" maxlength="40" required>
+          <label class="sr" for="ncCode">Código</label><input id="ncCode" placeholder="Código papás (ej. MARIPOSAS)" maxlength="20" required autocapitalize="characters">
+          <label class="sr" for="ncSet">Tarea</label><select id="ncSet"></select>
+          <button class="btn">Crear clase</button>
+        </form>
+        <p class="muted">El código es lo que escriben los papás (4–20 letras o números). "Tarea" es el grupo de semanas en weeks.js.</p>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:4px">Maestras</h2>
+        <div class="list" id="teachers"></div>
+        <form class="form" id="newTeacher">
+          <label class="sr" for="ntName">Nombre</label><input id="ntName" placeholder="Nombre (ej. Miss Ana)" maxlength="40" required>
+          <label class="sr" for="ntUser">Usuario</label><input id="ntUser" placeholder="Usuario (ej. ana)" maxlength="30" required autocapitalize="none">
+          <label class="sr" for="ntPin">PIN</label><input id="ntPin" placeholder="PIN (mín. 4)" maxlength="40" required>
+          <button class="btn">Crear maestra</button>
+        </form>
+        <p class="muted">Cada maestra entra en <b>fluentzkidz.com/tarea/maestra</b> con su usuario y PIN, y solo ve sus clases.</p>
+      </section>
+    </div>
+
+    <h2>¿Quién da cada clase?</h2>
+    <div class="card scroll"><table class="matrix" id="matrix"></table></div>
+  </main>
+</div>
+<script src="/tarea/weeks.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SETS = Object.keys(window.WEEK_SETS || { K3: 1 });
+let pin = '', d = null, editing = null;
+try { const a = JSON.parse(sessionStorage.getItem('ckstaff') || 'null'); if (a && a.user === 'admin') pin = a.pin; } catch (e) {}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'X-User': 'admin', 'X-Pin': pin, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (r.status === 401) { logout(); throw new Error('pin'); }
+  if (r.status === 429) { logout(); throw new Error('locked'); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || 'Error ' + r.status);
+  return body;
+}
+const send = (path, method, body) => api(path, { method, body: JSON.stringify(body) });
+function logout() { pin = ''; try { sessionStorage.removeItem('ckstaff'); } catch (e) {} $('app').hidden = true; $('login').hidden = false; }
+$('logout').onclick = logout;
+$('login').addEventListener('submit', async e => {
+  e.preventDefault(); $('loginErr').textContent = ''; pin = $('pin').value;
+  try { await load(); try { sessionStorage.setItem('ckstaff', JSON.stringify({ user: 'admin', pin })); } catch (e) {} $('pin').value = ''; }
+  catch (err) { $('loginErr').textContent = err.message === 'pin' ? 'PIN incorrecto.' : err.message === 'locked' ? 'Demasiados intentos. Espera 15 minutos.' : 'Sin conexión.'; }
+});
+const setOpts = sel => SETS.map(s => `<option ${s === sel ? 'selected' : ''}>${esc(s)}</option>`).join('');
+$('ncSet').innerHTML = setOpts('K3');
+
+async function load() { d = await api('/api/tarea/admin/overview'); $('login').hidden = true; $('app').hidden = false; render(); }
+async function act(fn) { $('msg').textContent = ''; try { await fn(); await load(); } catch (e) { if (e.message !== 'pin') $('msg').textContent = e.message; } }
+
+function render() {
+  const tName = id => (d.teachers.find(t => t.id === id) || {}).name || '?';
+  const cName = id => (d.classes.find(c => c.id === id) || {}).name || '?';
+  $('classes').innerHTML = d.classes.map(c => editing === 'c' + c.id ? `
+    <form class="item" data-edit-class="${c.id}"><div class="form" style="grid-column:1/-1;margin:0">
+      <input name="name" value="${esc(c.name)}" maxlength="40" aria-label="Nombre" required>
+      <input name="code" value="${esc(c.code)}" maxlength="20" aria-label="Código" required autocapitalize="characters">
+      <select name="content" aria-label="Tarea">${setOpts(c.content)}</select>
+      <div class="inline"><button class="btn">Guardar</button><button class="ghost" type="button" data-cancel>Cancelar</button></div></div></form>` : `
+    <div class="item ${c.active ? '' : 'off'}">
+      <div class="meta"><b>${esc(c.name)}</b><span class="muted">${c.students} alumnos · tarea ${esc(c.content)}${c.active ? '' : ' · desactivada'}</span></div>
+      <div class="inline"><button class="ghost" data-edit="c${c.id}">Editar</button><button class="ghost" data-cact="${c.id}" data-on="${c.active ? 0 : 1}">${c.active ? 'Desactivar' : 'Activar'}</button></div>
+      <div class="tags"><span class="tag code">${esc(c.code)}</span>${d.links.filter(l => l.class_id === c.id).map(l => `<span class="tag">${esc(tName(l.teacher_id))}</span>`).join('') || '<span class="muted">Sin maestra</span>'}</div>
+    </div>`).join('') || '<p class="muted">Sin clases.</p>';
+
+  $('teachers').innerHTML = d.teachers.map(t => editing === 't' + t.id ? `
+    <form class="item" data-edit-teacher="${t.id}"><div class="form" style="grid-column:1/-1;margin:0">
+      <input name="name" value="${esc(t.name)}" maxlength="40" aria-label="Nombre" required>
+      <input name="pin" placeholder="PIN nuevo (vacío = igual)" maxlength="40" aria-label="PIN nuevo">
+      <div class="inline"><button class="btn">Guardar</button><button class="ghost" type="button" data-cancel>Cancelar</button></div></div></form>` : `
+    <div class="item ${t.active ? '' : 'off'}">
+      <div class="meta"><b>${esc(t.name)}</b><span class="muted">usuario: ${esc(t.username)}${t.active ? '' : ' · desactivada'}</span></div>
+      <div class="inline"><button class="ghost" data-edit="t${t.id}">Editar / PIN</button><button class="ghost" data-tact="${t.id}" data-on="${t.active ? 0 : 1}">${t.active ? 'Desactivar' : 'Activar'}</button></div>
+      <div class="tags">${d.links.filter(l => l.teacher_id === t.id).map(l => `<span class="tag">${esc(cName(l.class_id))}</span>`).join('') || '<span class="muted">Sin clases</span>'}</div>
+    </div>`).join('') || '<p class="muted">Todavía no hay maestras. Crea la primera abajo.</p>';
+
+  const T = d.teachers.filter(t => t.active), C = d.classes.filter(c => c.active);
+  const on = (c, t) => d.links.some(l => l.class_id === c && l.teacher_id === t);
+  $('matrix').innerHTML = T.length && C.length
+    ? `<thead><tr><th>Clase</th>${T.map(t => `<th>${esc(t.name)}</th>`).join('')}</tr></thead><tbody>${C.map(c => `<tr><td>${esc(c.name)}</td>${T.map(t =>
+        `<td><input type="checkbox" aria-label="${esc(t.name)} da ${esc(c.name)}" data-c="${c.id}" data-t="${t.id}" ${on(c.id, t.id) ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="muted">Crea al menos una clase y una maestra para asignarlas.</td></tr></tbody>';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,input[type=checkbox]'); if (!b || !$('app').contains(b)) return;
+  if (b.dataset.edit) { editing = b.dataset.edit; render(); }
+  else if ('cancel' in b.dataset) { editing = null; render(); }
+  else if (b.dataset.cact) act(() => send('/api/tarea/admin/classes', 'PATCH', { id: +b.dataset.cact, active: b.dataset.on === '1' }));
+  else if (b.dataset.tact) act(() => send('/api/tarea/admin/teachers', 'PATCH', { id: +b.dataset.tact, active: b.dataset.on === '1' }));
+  else if (b.dataset.c) act(() => send('/api/tarea/admin/assign', 'POST', { class_id: +b.dataset.c, teacher_id: +b.dataset.t, on: b.checked }));
+});
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (f.dataset.editClass) { e.preventDefault(); const v = Object.fromEntries(new FormData(f));
+    act(async () => { await send('/api/tarea/admin/classes', 'PATCH', { id: +f.dataset.editClass, name: v.name, code: v.code, content: v.content }); editing = null; }); }
+  if (f.dataset.editTeacher) { e.preventDefault(); const v = Object.fromEntries(new FormData(f)); const body = { id: +f.dataset.editTeacher, name: v.name };
+    if (v.pin) body.pin = v.pin; act(async () => { await send('/api/tarea/admin/teachers', 'PATCH', body); editing = null; }); }
+});
+$('newClass').addEventListener('submit', e => { e.preventDefault();
+  act(async () => { await send('/api/tarea/admin/classes', 'POST', { name: $('ncName').value, code: $('ncCode').value, content: $('ncSet').value }); $('newClass').reset(); $('ncSet').innerHTML = setOpts('K3'); }); });
+$('newTeacher').addEventListener('submit', e => { e.preventDefault();
+  act(async () => { await send('/api/tarea/admin/teachers', 'POST', { name: $('ntName').value, username: $('ntUser').value, pin: $('ntPin').value }); $('newTeacher').reset(); }); });
+
+if (pin) load().catch(() => logout()); else logout();
+}
+</script>
+</body>
+</html>

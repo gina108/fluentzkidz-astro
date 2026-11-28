@@ -1,5 +1,7 @@
 {
-const WEEKS = window.WEEKS || [];
+let WEEKS = window.WEEKS || [];
+let klass = null;   // {id, name, content} — the class this code opens
+function useClass(c) { klass = c || null; const set = c && window.WEEK_SETS && window.WEEK_SETS[c.content]; WEEKS = set || window.WEEKS || []; }
 const HEX = {red:'#e8322b',blue:'#2b5fe0',yellow:'#ffd21f',green:'#2fb36b',orange:'#ff8a1f',purple:'#8a3fd1',pink:'#ff7fb8',brown:'#8a5a2b',black:'#222',white:'#f4f4f4'};
 const ACTS = [
   {k:'story', t:'Story',        s:'Cuento',         col:'#E5232A', fg:'#fff', sh:'#B3151B', ic:'<path d="M4 5c3-1 6-1 8 1v13c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v13c2-2 5-2 8-1z"/>'},
@@ -133,17 +135,19 @@ function show(v) { for (const s of VIEWS) $(s).classList.toggle('on', s === v); 
 
 $('codeForm').addEventListener('submit', async e => {
   e.preventDefault(); classCode = $('codeIn').value.trim().toUpperCase(); $('codeErr').textContent = '';
-  try { await api('/api/tarea/students'); store.set('k3:code', classCode); loadKids(); }
+  try { const r = await api('/api/tarea/students'); store.set('k3:code', classCode); useClass(r.class); store.set('k3:class', r.class); store.del('k3:kid'); kid = null; loadKids(); }
   catch (err) { $('codeErr').textContent = err.message === 'auth' ? 'Código incorrecto. Revisen el mensaje de la maestra.' : 'No hay conexión. Intenten otra vez.'; }
 });
 async function loadKids() {
   show('who'); $('kids').innerHTML = '<p class="sample">Cargando…</p>';
   try {
-    const list = await api('/api/tarea/students');
+    const r = await api('/api/tarea/students'); useClass(r.class); store.set('k3:class', r.class);
+    const list = r.students;
     $('kids').innerHTML = list.length ? list.map(s => `<button class="kid" data-id="${esc(s.id)}" data-n="${esc(s.name)}">${esc(s.name)}</button>`).join('') : '<p class="sample">La maestra todavía no agrega alumnos.</p>';
   } catch (e) { if (e.message !== 'auth') $('kids').innerHTML = '<p class="err">No hay conexión. Recarguen la página.</p>'; }
 }
 $('kids').addEventListener('click', e => { const b = e.target.closest('.kid'); if (!b) return; kid = { id: +b.dataset.id, name: b.dataset.n }; store.set('k3:kid', kid); openHome(); });
+$('newCode').onclick = () => { store.del('k3:code'); store.del('k3:kid'); store.del('k3:class'); classCode = ''; kid = null; $('codeIn').value = ''; show('code'); };
 $('switch').onclick = () => { store.del('k3:kid'); kid = null; loadKids(); };
 
 /* ---------- dates & weeks ---------- */
@@ -418,5 +422,11 @@ function finish() {
 }
 
 /* ---------- boot ---------- */
-if (!classCode) show('code'); else if (!kid) loadKids(); else openHome();
+useClass(store.get('k3:class', null));
+if (!classCode) show('code'); else if (!kid) loadKids(); else {
+  openHome();
+  /* refresh the class in the background (a teacher may have changed its homework set) */
+  api('/api/tarea/students').then(r => { const changed = !klass || r.class.content !== klass.content; useClass(r.class); store.set('k3:class', r.class);
+    if (!r.students.some(s => s.id === kid.id)) { store.del('k3:kid'); kid = null; loadKids(); } else if (changed) openHome(); }).catch(() => {});
+}
 }
