@@ -64,7 +64,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ACTS = [['story','Story'],['memory','Memory'],['listen','Listen & tap'],['count','Count'],['tpr','Directions'],['quiz','Questions'],['colors','Colors'],['say','Say it'],['trace','Trace']];
+const ACTS = [['story','Story'],['memory','Memory'],['listen','Listen & tap'],['count','Count'],['tpr','Directions'],['dress','Dress up'],['quiz','Questions'],['colors','Colors'],['say','Say it'],['trace','Trace']];
 const SETS = window.WEEK_SETS || { K3: window.WEEKS || [] };
 let auth = null, me = null, data = null, audioEl = null;
 try { auth = JSON.parse(sessionStorage.getItem('ckstaff') || 'null'); } catch (e) {}
@@ -116,8 +116,8 @@ async function load() {
 }
 function render() {
   const w = weeksOf(curClass()).find(x => x.id === $('week').value) || {};
-  const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions' };
-  const A = ACTS.filter(([k]) => (!NEEDS[k] || w[NEEDS[k]]) && (w.acts || ['story','listen','quiz','count','tpr','memory']).includes(k));
+  const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress' };
+  const A = ACTS.filter(([k]) => (!NEEDS[k] || w[NEEDS[k]]) && (w.acts || ['story','listen','quiz','count','tpr','memory','dress']).includes(k));
   $('title').textContent = `${curClass().name} · ${w.title || 'Resultados'}`;
   const active = data.students.filter(s => s.active);
   const latest = {}; for (const r of data.results) latest[r.student_id + ':' + r.activity] = r;

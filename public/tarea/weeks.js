@@ -89,6 +89,16 @@ K3: [
       { say: 'Give the hat to the girl.',     item: 'hat',   to: 'girl' },
       { say: 'Give the scarf to the boy.',    item: 'scarf', to: 'boy' }
     ],
+    /* Dress up: drag each thing onto the picture. x, y, wd = where it goes, in % of the picture */
+    dress: {
+      t: 'Snowman', es: 'Viste al muñeco', done: 'Our snowman is ready!',
+      base: '/tarea/stories/snowman/dress-base.svg',
+      items: [
+        { w: 'scarf', img: '/tarea/stories/snowman/dress-scarf.svg', x: 25,   y: 33.8, wd: 50,   say: 'Put the scarf on the snowman.' },
+        { w: 'nose',  img: '/tarea/stories/snowman/dress-nose.svg',  x: 49.3, y: 28.1, wd: 23.3, say: 'Put the nose on the snowman.' },
+        { w: 'hat',   img: '/tarea/stories/snowman/dress-hat.svg',   x: 28.3, y: 1,    wd: 43.3, say: 'Put the hat on the snowman.' }
+      ]
+    },
     /* no count picture yet (countScene): Count mixes these in a random scene */
     count: [['snowman','⛄','snowmen'],['carrot','🥕','carrots'],['scarf','🧣','scarves'],['snowflake','❄️','snowflakes'],['hat','🎩','hats']],
     say: ['snowman','nose','scarf','boy'],

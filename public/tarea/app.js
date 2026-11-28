@@ -9,6 +9,7 @@ const ACTS = [
   {k:'listen',t:'Listen & tap', s:'Escucha y toca', col:'#0084C5', fg:'#fff', sh:'#006497', ic:'<path d="M9 18c0 2 2 3 4 2s2-4 4-6 2-4 2-6a6 6 0 0 0-12 0"/><path d="M10 9a2 2 0 1 1 3 2"/>'},
   {k:'count', t:'Count',        s:'Cuenta',         col:'#05C2DF', fg:'#10301F', sh:'#0496AD', ic:'<path d="M5 8h2v9M11 9a2 2 0 1 1 3 2l-3 6h4M17 8h3l-2 3a2.5 2.5 0 1 1-1.5 4.5"/>'},
   {k:'tpr',   t:'Directions',   s:'Instrucciones',  col:'#BCDBF0', fg:'#10301F', sh:'#8FB6D3', ic:'<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10a1.5 1.5 0 0 1 3 0v1M15 11a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-3-4a1.5 1.5 0 0 1 2.4-1.8L9 14"/>'},
+  {k:'dress', t:'Dress up',     s:'Viste al muñeco', col:'#FF8A1F', fg:'#fff', sh:'#C25A08', ic:'<circle cx="12" cy="7" r="3.5"/><circle cx="12" cy="16" r="5.5"/><path d="M8.5 4.5h7M10 3.5h4"/>'},
   {k:'quiz',  t:'Questions',    s:'Preguntas',      col:'#FFFFFF', fg:'#10301F', sh:'#00A85C', ic:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7"/><path d="M12 17h.01"/>'},
   {k:'colors',t:'Colors',       s:'Colores',        col:'#E5232A', fg:'#fff', sh:'#B3151B', ic:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'},
   {k:'say',   t:'Say it',       s:'Graba tu voz',   col:'#0084C5', fg:'#fff', sh:'#006497', ic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'},
@@ -17,9 +18,10 @@ const ACTS = [
 const $ = id => document.getElementById(id);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions' };
-const DEFAULT_ACTS = ['story', 'listen', 'quiz', 'count', 'tpr', 'memory'];   // colors, say, trace: only if a week lists them in `acts`
+const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress' };
+const DEFAULT_ACTS = ['story', 'listen', 'quiz', 'count', 'tpr', 'memory', 'dress'];   // colors, say, trace: only if a week lists them in `acts`
 const actsOf = w => ACTS.filter(a => w && (!NEEDS[a.k] || w[NEEDS[a.k]]) && (w.acts || DEFAULT_ACTS).includes(a.k));
+const tOf = a => (a.k === 'dress' && W && W.dress && W.dress.t) || a.t, sOf = a => (a.k === 'dress' && W && W.dress && W.dress.es) || a.s;
 const isImg = p => /\.(png|jpe?g|webp|svg)$/i.test(p || '');
 const pic = (p, cls = '') => isImg(p) ? `<img class="pic-img ${cls}" src="${esc(p)}" alt="" draggable="false">` : esc(p);
 const icon = w => w.icon || w.words[0][1];
@@ -227,7 +229,7 @@ function renderBook() {
   $('wkSegs').innerHTML = segs(n, list.length);
   $('wkStat').textContent = `${n} de ${list.length} stickers`;
   $('book').innerHTML = list.map(a => `<button class="act${done[a.k] ? ' done' : ''}${a === nxt ? ' next' : ''}" data-k="${a.k}" style="background:${a.col};color:${a.fg};--sh:${a.sh}">${a === nxt ? '<span class="badge">¡Sigue!</span>' : ''}${done[a.k] ? `<span class="stk">${star('', false)}</span>` : ''}
-    <span class="ic">${icSvg(a)}</span><span class="t">${a.t}</span><span class="s">${a.s}</span></button>`).join(''); }
+    <span class="ic">${icSvg(a)}</span><span class="t">${esc(tOf(a))}</span><span class="s">${esc(sOf(a))}</span></button>`).join(''); }
 $('book').addEventListener('click', e => { const b = e.target.closest('.act'); if (b) start(b.dataset.k); });
 $('voiceSel').onchange = e => { voice = voices.find(v => v.name === e.target.value) || voice; store.set('k3:voice', voice ? voice.name : ''); tts('Hello! Let\'s read a story.'); };
 $('voiceTest').onclick = () => tts('Hello! Let\'s read a story.');
@@ -248,13 +250,14 @@ function build(k) {
     return { w, n, opts: shuffle([n, ...others]), scene: shuffle(items).slice(0, 20).map((it, i) => ({ it, c: cells[i], r: (Math.random() * 40 - 20) | 0, s: .85 + Math.random() * .3 })) }; }); }
   if (k === 'quiz') return W.questions.map(q => ({ q, opts: shuffle(q.names ? q.opts.slice() : q.opts.map(o => W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
   if (k === 'tpr') return shuffle(W.directions).map(d => ({ d }));
+  if (k === 'dress') return shuffle(W.dress.items).map(it => ({ it }));
   if (k === 'memory') return pick(W.words, Math.min(4, W.words.length)).map(w => ({ w }));
   if (k === 'colors') { const pool = [...new Set([...W.colors, ...Object.keys(HEX)])]; return shuffle([...W.colors, ...pick(W.colors, 1)]).map(c => ({ c, opts: shuffle([c, ...pick(pool.filter(x => x !== c), 2)]) })); }
   if (k === 'say') return W.say.map(s => ({ w: W.words.find(x => x[0] === s) || [s, '⭐', s] }));
   if (k === 'trace') return W.trace.map(g => ({ g }));
   if (k === 'story') return W.story.pages.map((p, i) => ({ p, i }));
 }
-function start(k) { act = ACTS.find(a => a.k === k); rounds = build(k); round = 0; log = []; $('actName').textContent = act.t; show('play'); draw(); }
+function start(k) { act = ACTS.find(a => a.k === k); rounds = build(k); round = 0; log = []; $('actName').textContent = tOf(act); show('play'); draw(); }
 function dots() { $('actCount').textContent = act.k === 'story' ? '' : `${Math.min(round + 1, rounds.length)} / ${rounds.length}`; $('ptrackFill').style.width = (round / rounds.length * 100) + '%'; }
 const promptHTML = (text, sub = '', row = true) => `<div class="ask${row ? ' row' : ''}"><button class="say pulse" id="say" aria-label="Escuchar otra vez">${SPK}</button><div class="ask-txt"><b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
 const balloon = c => `<svg viewBox="0 0 60 80" width="70%"><path d="M30 60q2 8-3 18" stroke="currentColor" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="30" cy="30" rx="24" ry="28" fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width="1.5"/><path d="M26 58h8l-4 5z" fill="${c}"/><ellipse cx="21" cy="19" rx="5" ry="8" fill="#fff" opacity=".45"/></svg>`;
@@ -277,6 +280,15 @@ function draw() {
       <div class="tray">${shuffle(items).map(it => `<div class="drag" data-it="${esc(it)}" role="button" aria-label="${esc(it)}">${pic(P(it))}</div>`).join('')}</div>
 `;
     setupDrag();
+  }
+  if (act.k === 'dress') {
+    line = cur.it.say;
+    if (round === 0) {
+      const D = W.dress;
+      st.innerHTML = promptHTML(line, 'Arrastra cada cosa al muñeco (o tócala y luego toca el muñeco).') + `<div class="dress" id="dress"><img class="dbase" src="${esc(D.base)}" alt="" draggable="false"></div>
+        <div class="tray">${shuffle(D.items).map(it => `<div class="drag dz" data-it="${esc(it.w)}" role="button" aria-label="${esc(it.w)}">${pic(it.img)}</div>`).join('')}</div>`;
+      setupDress();
+    } else st.querySelector('.ask-txt b').textContent = line;
   }
   if (act.k === 'memory' && round === 0) {
     line = 'Find the pairs!'; mem = { open: null, matched: 0, misses: 0, busy: false };
@@ -353,6 +365,37 @@ function setupDrag() {
     d.onpointercancel = () => { down = false; d.classList.remove('lift'); d.style.transform = ''; };
   }
   for (const z of st.querySelectorAll('.zone')) z.onclick = () => { if (sel) drop(sel, z); else say(z.dataset.z); };
+}
+
+/* ---------- Dress up: drag the hat, scarf and nose onto the snowman ---------- */
+function setupDress() {
+  const st = $('stage'), box = $('dress'); let sel = null;
+  const over = (x, y) => { const r = box.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+  const unsel = () => { sel = null; for (const x of st.querySelectorAll('.drag')) x.classList.remove('sel'); box.classList.remove('hot'); };
+  const drop = d => {
+    d.style.transform = ''; unsel(); if (locked) return; tries++;
+    const it = W.dress.items.find(x => x.w === d.dataset.it);
+    if (it === cur.it) {
+      locked = true; d.remove();
+      const im = document.createElement('img'); im.className = 'worn'; im.src = it.img; im.alt = ''; im.draggable = false;
+      im.style.cssText = `left:${it.x}%;top:${it.y}%;width:${it.wd}%;z-index:${2 + W.dress.items.indexOf(it)}`;
+      box.append(im); log.push({ item: it.w, tries });
+      const last = round === rounds.length - 1, msg = last ? (W.dress.done || 'Great job!') : `Yes! The ${it.w}!`;
+      say(msg); yay(msg); setTimeout(() => { const y = st.querySelector('.yay'); if (y) y.remove(); next(); }, last ? 2200 : 1300);
+    } else { d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); say('Try again!'); }
+  };
+  for (const d of st.querySelectorAll('.drag')) {
+    let sx = 0, sy = 0, down = false;
+    d.onpointerdown = e => { if (locked) return; down = true; sx = e.clientX; sy = e.clientY; d.setPointerCapture(e.pointerId); d.classList.add('lift'); };
+    d.onpointermove = e => { if (!down) return; d.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px) scale(1.12)`; box.classList.toggle('hot', over(e.clientX, e.clientY)); };
+    d.onpointerup = e => {
+      if (!down) return; down = false; d.classList.remove('lift'); box.classList.remove('hot');
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10) { d.style.transform = ''; unsel(); sel = d; d.classList.add('sel'); box.classList.add('hot'); say(d.dataset.it); return; }
+      if (over(e.clientX, e.clientY)) drop(d); else d.style.transform = '';
+    };
+    d.onpointercancel = () => { down = false; d.classList.remove('lift'); d.style.transform = ''; box.classList.remove('hot'); };
+  }
+  box.onclick = () => { if (sel) drop(sel); };
 }
 
 function yay(t) { const y = document.createElement('div'); y.className = 'yay'; y.innerHTML = star('', false); y.append(t.charAt(0).toUpperCase() + t.slice(1)); $('stage').append(y); }
