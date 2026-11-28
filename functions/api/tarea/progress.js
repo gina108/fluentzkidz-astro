@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   const cls = await classFromCode(request, env);
   if (!cls) return json({ error: 'code' }, 401);
   const u = new URL(request.url), student = parseInt(u.searchParams.get('student'), 10);
-  if (!(await studentInClass(env, student, cls.id))) return json({ error: 'student' }, 400);
+  if (!(await studentInClass(env, student, cls))) return json({ error: 'student' }, 400);
   if (u.searchParams.has('week')) {
     const week = cleanWeek(u.searchParams.get('week'));
     if (!week) return json({ error: 'bad request' }, 400);

@@ -64,3 +64,5 @@ th{font-size:14px;color:var(--muted);font-weight:800}
 .matrix input{min-height:0;width:22px;height:22px;accent-color:var(--g-dk);cursor:pointer}
 .inline{display:flex;gap:6px;flex-wrap:wrap}
 .inline .ghost{min-height:36px;padding:0 10px;font-size:14px}
+.st .sname{display:flex;flex-direction:column;min-width:0}
+.st .link{font-size:12px;color:var(--muted);overflow-wrap:anywhere;font-weight:600}

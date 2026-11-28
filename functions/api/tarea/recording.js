@@ -9,7 +9,7 @@ export async function onRequestPost({ request, env }) {
   const u = new URL(request.url);
   const sid = parseInt(u.searchParams.get('student'), 10), week = cleanWeek(u.searchParams.get('week')), word = cleanWord(u.searchParams.get('word'));
   const mime = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
-  if (!week || !word || !mime.startsWith('audio/') || !(await studentInClass(env, sid, cls.id))) return json({ error: 'bad request' }, 400);
+  if (!week || !word || !mime.startsWith('audio/') || !(await studentInClass(env, sid, cls))) return json({ error: 'bad request' }, 400);
   const len = parseInt(request.headers.get('Content-Length') || '0', 10);
   if (len > MAX_BYTES) return json({ error: 'too big' }, 413);
   const body = await request.arrayBuffer();

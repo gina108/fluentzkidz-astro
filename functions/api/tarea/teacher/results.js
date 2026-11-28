@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env, data }) {
   if (!cls || !week) return json({ error: 'bad request' }, 400);
   if (!canSee(data.user, cls)) return json({ error: 'forbidden' }, 403);
   const [students, results, recordings] = await env.DB.batch([
-    env.DB.prepare('SELECT id, name, active FROM students WHERE class_id = ? ORDER BY name COLLATE NOCASE').bind(cls),
+    env.DB.prepare('SELECT id, name, active, token FROM students WHERE class_id = ? ORDER BY name COLLATE NOCASE').bind(cls),
     env.DB.prepare(`SELECT r.student_id, r.activity, r.total, r.first_try, r.details, r.created_at FROM results r
       JOIN students s ON s.id = r.student_id WHERE s.class_id = ? AND r.week = ? ORDER BY r.created_at`).bind(cls, week),
     env.DB.prepare(`SELECT r.id, r.student_id, r.word, r.created_at FROM recordings r

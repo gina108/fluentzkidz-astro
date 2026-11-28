@@ -52,7 +52,8 @@
       <h2>Alumnos de <span id="clsName2"></span></h2>
       <div class="card">
         <form class="row" id="addForm"><label class="sr" for="newName">Nombre</label><input id="newName" placeholder="Nombre e inicial (ej. Yeimi R.)" maxlength="40" required style="flex:1"><button class="btn">Agregar</button></form>
-        <p class="muted">"Ocultar" quita al alumno de la lista de papás, pero guarda sus resultados.</p>
+        <p class="muted">Cada alumno tiene su <b>enlace personal</b>: los papás lo abren y entran directo, sin código. "Ocultar" lo quita de la lista y desactiva su enlace, pero guarda sus resultados. "Nuevo enlace" cambia el enlace si se compartió por error.</p>
+        <div class="row" style="margin:8px 0"><button class="btn" id="copyAll" type="button">Copiar todos los enlaces</button><span class="ok-msg" id="copied" role="status"></span></div>
         <div id="students"></div>
       </div>
     </section>
@@ -139,8 +140,19 @@ function render() {
   const miss = {}; for (const r of Object.values(latest)) { let d = []; try { d = JSON.parse(r.details || '[]'); } catch (e) {} for (const x of d) if (x.tries > 1) miss[x.item] = (miss[x.item] || 0) + 1; }
   const hard = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 12);
   $('hard').innerHTML = hard.length ? hard.map(([k, n]) => `<span>${esc(k)} · ${n}</span>`).join('') : '<span class="muted plain">Nada todavía.</span>';
-  $('students').innerHTML = data.students.map(s => `<div class="st ${s.active ? '' : 'off'}"><span>${esc(s.name)}</span><button class="ghost" data-sid="${s.id}" data-a="${s.active ? 0 : 1}">${s.active ? 'Ocultar' : 'Mostrar'}</button></div>`).join('') || '<p class="muted">Sin alumnos todavía.</p>';
+  $('students').innerHTML = data.students.map(s => `<div class="st ${s.active ? '' : 'off'}"><span class="sname">${esc(s.name)}${s.active && s.token ? `<small class="link">${esc(linkOf(s))}</small>` : ''}</span>
+    <span class="inline">${s.active && s.token ? `<button class="ghost" data-copy="${s.id}">Copiar enlace</button>` : ''}${s.active ? `<button class="ghost" data-new="${s.id}">Nuevo enlace</button>` : ''}<button class="ghost" data-sid="${s.id}" data-a="${s.active ? 0 : 1}">${s.active ? 'Ocultar' : 'Mostrar'}</button></span></div>`).join('') || '<p class="muted">Sin alumnos todavía.</p>';
 }
+const linkOf = s => `${location.origin}/tarea/#t=${s.token}`;
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  $('copied').textContent = msg; setTimeout(() => { $('copied').textContent = ''; }, 2500);
+}
+$('copyAll').onclick = () => {
+  const c = curClass(), list = data.students.filter(s => s.active && s.token);
+  copy(`Tarea de inglés · ${c.name}\nCada niño/a tiene su enlace:\n\n` + list.map(s => `${s.name}: ${linkOf(s)}`).join('\n'), `Copiados ${list.length} enlaces.`);
+};
 const fmt = t => { try { return new Date(t.replace(' ', 'T') + 'Z').toLocaleString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return t; } };
 
 $('grid').addEventListener('click', async e => {
@@ -157,6 +169,10 @@ $('addForm').addEventListener('submit', async e => {
   $('newName').value = ''; load();
 });
 $('students').addEventListener('click', async e => {
+  const cp = e.target.closest('[data-copy]'); if (cp) { const s = data.students.find(x => x.id === +cp.dataset.copy); copy(linkOf(s), `Enlace de ${s.name} copiado.`); return; }
+  const nw = e.target.closest('[data-new]'); if (nw) { const s = data.students.find(x => x.id === +nw.dataset.new);
+    if (!confirm(`¿Crear un enlace nuevo para ${s.name}? El enlace anterior dejará de funcionar.`)) return;
+    await api('/api/tarea/teacher/students', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: s.id, newLink: true }) }); load(); return; }
   const b = e.target.closest('[data-sid]'); if (!b) return;
   await api('/api/tarea/teacher/students', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: +b.dataset.sid, active: b.dataset.a === '1' }) });
   load();

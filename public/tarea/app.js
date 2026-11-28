@@ -110,10 +110,21 @@ const soundOf = w => (W && W.sounds && W.sounds[w.toLowerCase()]) || null;
 
 /* ---------- API ---------- */
 let classCode = store.get('k3:code', '');
+/* personal link: fluentzkidz.com/tarea/#t=TOKEN opens one child directly */
+let token = store.get('k3:token', '');
+{ const m = location.hash.match(/^#t=([a-z0-9]{8,24})$/);
+  if (m) { if (m[1] !== token) { store.del('k3:kid'); store.del('k3:class'); } token = m[1]; store.set('k3:token', token);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
+function forgetToken() { token = ''; store.del('k3:token'); store.del('k3:kid'); store.del('k3:class'); kid = null; }
 let kid = store.get('k3:kid', null);   // {id, name}
 async function api(path, opts = {}) {
-  const res = await fetch(path, { ...opts, headers: { 'X-Class-Code': classCode, ...(opts.headers || {}) } });
-  if (res.status === 401) { store.del('k3:code'); classCode = ''; show('code'); throw new Error('auth'); }
+  const auth = token ? { 'X-Student-Token': token } : { 'X-Class-Code': classCode };
+  const res = await fetch(path, { ...opts, headers: { ...auth, ...(opts.headers || {}) } });
+  if (res.status === 401) {
+    if (token) { forgetToken(); $('codeErr').textContent = 'Este enlace ya no funciona. Pidan uno nuevo a la maestra, o escriban el código de la clase.'; }
+    else { store.del('k3:code'); classCode = ''; }
+    show('code'); throw new Error('auth');
+  }
   if (!res.ok) throw new Error('http ' + res.status);
   return res.json();
 }
@@ -134,7 +145,7 @@ const VIEWS = ['code', 'who', 'home', 'wk', 'play', 'done'];
 function show(v) { for (const s of VIEWS) $(s).classList.toggle('on', s === v); window.scrollTo(0, 0); }
 
 $('codeForm').addEventListener('submit', async e => {
-  e.preventDefault(); classCode = $('codeIn').value.trim().toUpperCase(); $('codeErr').textContent = '';
+  e.preventDefault(); forgetToken(); $('switch').hidden = false; classCode = $('codeIn').value.trim().toUpperCase(); $('codeErr').textContent = '';
   try { const r = await api('/api/tarea/students'); store.set('k3:code', classCode); useClass(r.class); store.set('k3:class', r.class); store.del('k3:kid'); kid = null; loadKids(); }
   catch (err) { $('codeErr').textContent = err.message === 'auth' ? 'Código incorrecto. Revisen el mensaje de la maestra.' : 'No hay conexión. Intenten otra vez.'; }
 });
@@ -423,7 +434,18 @@ function finish() {
 
 /* ---------- boot ---------- */
 useClass(store.get('k3:class', null));
-if (!classCode) show('code'); else if (!kid) loadKids(); else {
+async function bootToken() {
+  $('switch').hidden = true;
+  if (kid && klass) openHome();
+  try {
+    const r = await api('/api/tarea/students'); const me = r.students.find(s => s.id === r.me) || r.students[0];
+    const changed = !klass || r.class.content !== klass.content || !kid || kid.id !== me.id;
+    useClass(r.class); store.set('k3:class', r.class); kid = { id: me.id, name: me.name }; store.set('k3:kid', kid);
+    if (changed || !$('home').classList.contains('on')) openHome();
+  } catch (e) { if (e.message !== 'auth' && !(kid && klass)) { show('code'); $('codeErr').textContent = 'No hay conexión. Intenten otra vez.'; } }
+}
+if (token) bootToken();
+else if (!classCode) show('code'); else if (!kid) loadKids(); else {
   openHome();
   /* refresh the class in the background (a teacher may have changed its homework set) */
   api('/api/tarea/students').then(r => { const changed = !klass || r.class.content !== klass.content; useClass(r.class); store.set('k3:class', r.class);

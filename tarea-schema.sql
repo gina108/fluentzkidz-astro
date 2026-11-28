@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS students (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT NOT NULL,
   class_id   INTEGER REFERENCES classes(id),
+  token      TEXT,                            -- personal link: /tarea/#t=TOKEN
   active     INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -43,6 +44,7 @@ CREATE TABLE IF NOT EXISTS results (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS students_class ON students (class_id);
+CREATE UNIQUE INDEX IF NOT EXISTS students_token ON students (token);
 CREATE INDEX IF NOT EXISTS results_week ON results (week, student_id);
 
 -- one row per voice clip; the audio itself lives in R2
