@@ -49,6 +49,14 @@
       <h2>Palabras que costaron más</h2>
       <div class="hard" id="hard"></div>
 
+      <h2>Lecciones de <span id="clsName3"></span></h2>
+      <div class="card">
+        <p class="muted">Elige en qué semana aparece cada lección (se cambia al lunes de esa semana). Los papás la ven en el calendario y como "Tarea de la semana" cuando llega su semana. <b>Vista previa</b> abre la lección como la ven los niños, sin guardar resultados.</p>
+        <div class="list" id="lessons"></div>
+        <details class="more"><summary>Agregar una lección de otro grupo</summary><div class="list" id="otherLessons"></div></details>
+        <p class="ok-msg" id="lessonMsg" role="status"></p>
+      </div>
+
       <h2>Alumnos de <span id="clsName2"></span></h2>
       <div class="card">
         <form class="row" id="addForm"><label class="sr" for="newName">Nombre</label><input id="newName" placeholder="Nombre e inicial (ej. Yeimi R.)" maxlength="40" required style="flex:1"><button class="btn">Agregar</button></form>
@@ -66,7 +74,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ACTS = [['story','Story'],['bubble','Bubbles'],['memory','Memory'],['listen','Listen & tap'],['count','Count'],['tpr','Directions'],['dress','Dress up'],['quiz','Questions'],['colors','Colors'],['say','Say it'],['trace','Trace']];
 const SETS = window.WEEK_SETS || { K3: window.WEEKS || [] };
-let auth = null, me = null, data = null, audioEl = null;
+let auth = null, me = null, data = null, audioEl = null; const sched = {};
 try { auth = JSON.parse(sessionStorage.getItem('ckstaff') || 'null'); } catch (e) {}
 
 async function api(path, opts = {}) {
@@ -95,22 +103,23 @@ async function boot() {
   const keep = sessionStorage.getItem('ckcls');
   $('cls').innerHTML = me.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   if (keep && me.classes.some(c => String(c.id) === keep)) $('cls').value = keep;
-  fillWeeks(); await load();
+  await loadSchedule(); fillWeeks(); await load();
 }
 const curClass = () => me.classes.find(c => String(c.id) === $('cls').value);
-const weeksOf = c => SETS[c.content] || SETS.K3 || [];
+const weeksOf = c => window.lessonsFor ? window.lessonsFor(c.content, sched[c.id]) : (SETS[c.content] || SETS.K3 || []);
+async function loadSchedule() { const c = curClass(); try { sched[c.id] = (await (await api(`/api/tarea/teacher/schedule?class=${c.id}`)).json()).rows; } catch (e) { if (e.message === 'pin' || e.message === 'locked') throw e; sched[c.id] = sched[c.id] || []; } }
 function fillWeeks() {
   const W = weeksOf(curClass());
   $('week').innerHTML = W.map((w, i) => `<option value="${esc(w.id)}">Week ${i + 1} · ${esc(w.title)}${w.start ? ' · ' + esc(w.start) : ''}</option>`).join('') || '<option value="none">Sin tareas</option>';
   const t = new Date(), today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   let i = 0; W.forEach((w, j) => { if (!w.start || w.start <= today) i = j; }); $('week').selectedIndex = i;
 }
-$('cls').onchange = () => { try { sessionStorage.setItem('ckcls', $('cls').value); } catch (e) {} fillWeeks(); load(); };
+$('cls').onchange = async () => { try { sessionStorage.setItem('ckcls', $('cls').value); } catch (e) {} await loadSchedule(); fillWeeks(); load(); };
 $('week').onchange = () => load(); $('reload').onclick = () => load();
 
 async function load() {
   const c = curClass();
-  $('clsCode').textContent = c.code; $('clsName2').textContent = c.name;
+  $('clsCode').textContent = c.code; $('clsName2').textContent = c.name; $('clsName3').textContent = c.name; renderLessons();
   data = await (await api(`/api/tarea/teacher/results?class=${c.id}&week=${encodeURIComponent($('week').value)}`)).json();
   render();
 }
@@ -144,6 +153,43 @@ function render() {
     <span class="inline">${s.active && s.token ? `<button class="ghost" data-copy="${s.id}">Copiar enlace</button>` : ''}${s.active ? `<button class="ghost" data-new="${s.id}">Nuevo enlace</button>` : ''}<button class="ghost" data-sid="${s.id}" data-a="${s.active ? 0 : 1}">${s.active ? 'Ocultar' : 'Mostrar'}</button></span></div>`).join('') || '<p class="muted">Sin alumnos todavía.</p>';
 }
 const linkOf = s => `${location.origin}/tarea/#t=${s.token}`;
+
+/* ---------- Lessons: preview + assign to weeks ---------- */
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const monday = s => { const d = pd(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); };
+const nice = s => { const d = pd(s); return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`; };
+const thumb = w => { const p = (w.story && w.story.pages[0] && w.story.pages[0].img) || w.icon || ''; return /\.(png|jpe?g|svg|webp)(\?|$)/.test(p) ? `<img src="${esc(p)}" alt="">` : `<span>${esc(p || '📘')}</span>`; };
+function renderLessons() {
+  const c = curClass(), rows = {}; for (const r of sched[c.id] || []) rows[r.lesson_id] = r;
+  const own = new Set((SETS[c.content] || SETS.K3 || []).map(w => w.id));
+  const shown = weeksOf(c), shownIds = new Set(shown.map(w => w.id));
+  const mine = [...shown, ...window.ALL_LESSONS.filter(w => own.has(w.id) && !shownIds.has(w.id))];
+  const row = (w, other) => {
+    const r = rows[w.id], hidden = r && !r.start, start = r ? r.start : (own.has(w.id) ? w.start : null);
+    const status = hidden ? '<span class="tag off">Oculta</span>' : start ? `<span class="tag">Semana del ${esc(nice(start))}</span>` : '<span class="tag off">Sin fecha</span>';
+    const extra = own.has(w.id)
+      ? (hidden ? `<button class="ghost" data-l="${esc(w.id)}" data-act="default">Mostrar</button>` : `<button class="ghost" data-l="${esc(w.id)}" data-act="hide">Ocultar</button>`) +
+        (r && r.start && r.start !== w.start ? `<button class="ghost" data-l="${esc(w.id)}" data-act="default">Fecha original</button>` : '')
+      : (r ? `<button class="ghost" data-l="${esc(w.id)}" data-act="default">Quitar</button>` : '');
+    return `<div class="item lesson ${hidden ? 'off' : ''}"><div class="lrow"><div class="lthumb">${thumb(w)}</div><div><b>${esc(w.title)}</b> <span class="muted">${esc(w.es || '')} · ${esc(w.set)}</span><div>${status}</div></div></div>
+      <div class="inline"><a class="ghost" href="/tarea/#preview=${encodeURIComponent(w.id)}" target="_blank" rel="noopener">Vista previa</a>
+      <label class="sr" for="d-${esc(w.id)}">Semana</label><input type="date" id="d-${esc(w.id)}" data-date="${esc(w.id)}" value="${esc(start && !hidden ? start : '')}">${extra}</div></div>`;
+  };
+  $('lessons').innerHTML = mine.map(w => row(w, false)).join('') || '<p class="muted">Sin lecciones.</p>';
+  const others = window.ALL_LESSONS.filter(w => !own.has(w.id) && !shownIds.has(w.id));
+  $('otherLessons').innerHTML = others.map(w => row(w, true)).join('') || '<p class="muted">No hay más lecciones.</p>';
+}
+async function setLesson(id, start) {
+  const c = curClass();
+  const r = await (await api('/api/tarea/teacher/schedule', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ class: c.id, lesson: id, start }) })).json();
+  sched[c.id] = r.rows; const keep = $('week').value; fillWeeks(); if ([...$('week').options].some(o => o.value === keep)) $('week').value = keep;
+  renderLessons(); $('lessonMsg').textContent = 'Guardado.'; setTimeout(() => { $('lessonMsg').textContent = ''; }, 2000);
+}
+document.addEventListener('change', e => { const d = e.target.closest('[data-date]'); if (!d || !d.value) return; setLesson(d.dataset.date, monday(d.value)).catch(() => { $('lessonMsg').textContent = 'No se pudo guardar.'; }); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return;
+  setLesson(b.dataset.l, b.dataset.act === 'hide' ? null : 'default').catch(() => { $('lessonMsg').textContent = 'No se pudo guardar.'; }); });
 async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); }
   catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }

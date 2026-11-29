@@ -417,3 +417,6 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 @keyframes pop-plus-rise{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
 @keyframes bp-confetti-fall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(var(--spin,360deg))}}
 @media (prefers-reduced-motion:reduce){.bubbles .bubble,.bubbles .skin,.bp-fizz{animation:none}}
+
+/* teacher preview */
+.preview-bar{position:fixed;left:0;right:0;bottom:0;z-index:200;background:#10301F;color:#fff;font:700 13px/1.2 system-ui;text-align:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}

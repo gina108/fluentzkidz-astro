@@ -66,3 +66,15 @@ th{font-size:14px;color:var(--muted);font-weight:800}
 .inline .ghost{min-height:36px;padding:0 10px;font-size:14px}
 .st .sname{display:flex;flex-direction:column;min-width:0}
 .st .link{font-size:12px;color:var(--muted);overflow-wrap:anywhere;font-weight:600}
+
+/* lessons */
+.lesson{grid-template-columns:minmax(0,1fr)}
+.lrow{display:flex;gap:12px;align-items:center}
+.lthumb{width:72px;height:54px;border-radius:10px;overflow:hidden;background:#EEF6F1;flex:none;display:grid;place-items:center;font-size:30px}
+.lthumb img{width:100%;height:100%;object-fit:cover}
+.tag{display:inline-block;margin-top:4px;background:var(--ok);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:800}
+.tag.off{background:#EEE;color:var(--muted)}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lesson input[type=date]{min-height:44px}
+details.more{margin-top:12px}
+details.more summary{cursor:pointer;font-weight:800;color:var(--blue);padding:6px 0}

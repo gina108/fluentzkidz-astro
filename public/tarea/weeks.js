@@ -31,7 +31,7 @@ window.WEEK_SETS = {
 K3: [
   {
     id: '2026-w1-emily-cake', start: '2026-11-23', title: 'Emily Makes a Cake', es: 'Emily hace un pastel',
-    icon: '/tarea/stories/emily/cake.jpg',
+    icon: '/tarea/stories/emily/cake.jpg?v=2',
     story: {
       pages: [
         { img: '/tarea/stories/emily/cover.jpg', text: 'Emily Makes a Cake' },
@@ -40,9 +40,9 @@ K3: [
         { img: '/tarea/stories/emily/p3.jpg',    text: 'Emily **bakes** the **cake** in the **oven**.' }
       ]
     },
-    words: [['eggs','/tarea/stories/emily/eggs.jpg','eggs'],['milk','/tarea/stories/emily/milk.jpg','milk'],
-            ['flour','/tarea/stories/emily/flour.jpg','flour'],['bowl','/tarea/stories/emily/bowl.jpg','bowls'],
-            ['cake','/tarea/stories/emily/cake.jpg','cakes'],['oven','/tarea/stories/emily/oven.jpg','ovens']],
+    words: [['eggs','/tarea/stories/emily/eggs.jpg?v=2','eggs'],['milk','/tarea/stories/emily/milk.jpg?v=2','milk'],
+            ['flour','/tarea/stories/emily/flour.jpg?v=2','flour'],['bowl','/tarea/stories/emily/bowl.jpg?v=2','bowls'],
+            ['cake','/tarea/stories/emily/cake.jpg?v=2','cakes'],['oven','/tarea/stories/emily/oven.jpg?v=2','ovens']],
     countScene: {
       img: '/tarea/stories/emily/count.jpg',
       questions: [
@@ -178,3 +178,24 @@ K1: [
 };
 window.WEEKS = window.WEEK_SETS.K3;   // default set
 
+
+/* ---------- Lessons & teacher schedule ----------
+   Every week above is a "lesson". A teacher can move a lesson to another week, hide it, or
+   give her class a lesson from another set (Teacher page -> Lecciones). Those choices come
+   from the server as rows { lesson_id, start } (start = Monday 'YYYY-MM-DD', or null = hidden).
+   A lesson with no row keeps its own date, if it belongs to the class's set. */
+window.ALL_LESSONS = (() => { const seen = {}, out = [];
+  for (const [set, list] of Object.entries(window.WEEK_SETS))
+    for (const w of list) if (!seen[w.id]) { seen[w.id] = 1; out.push(Object.assign({ set }, w)); }
+  return out; })();
+window.lessonsFor = (content, schedule) => {
+  const rows = {}; for (const r of schedule || []) rows[r.lesson_id] = r;
+  const own = new Set((window.WEEK_SETS[content] || window.WEEK_SETS.K3 || []).map(w => w.id));
+  const out = [];
+  for (const w of window.ALL_LESSONS) {
+    const r = rows[w.id];
+    if (r) { if (r.start) out.push(Object.assign({}, w, { start: r.start, assigned: true })); }
+    else if (own.has(w.id)) out.push(Object.assign({}, w));
+  }
+  return out.sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+};

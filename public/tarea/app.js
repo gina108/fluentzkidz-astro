@@ -1,7 +1,13 @@
 {
 let WEEKS = window.WEEKS || [];
+/* Teacher preview: /tarea/#preview=LESSON_ID opens that lesson as a child would see it; nothing is saved */
+const PREVIEW = (() => { const m = location.hash.match(/^#preview=([A-Za-z0-9_-]{1,40})$/);
+  const w = m && window.ALL_LESSONS && window.ALL_LESSONS.find(x => x.id === m[1]); return w || null; })();
+if (PREVIEW) WEEKS = [PREVIEW];
 let klass = null;   // {id, name, content} — the class this code opens
-function useClass(c) { klass = c || null; const set = c && window.WEEK_SETS && window.WEEK_SETS[c.content]; WEEKS = set || window.WEEKS || [];
+function useClass(c) { klass = c || null; if (PREVIEW) return;
+  WEEKS = c && window.lessonsFor ? window.lessonsFor(c.content, c.schedule) : ((c && window.WEEK_SETS && window.WEEK_SETS[c.content]) || window.WEEKS || []);
+  if (!WEEKS.length) WEEKS = window.WEEKS || [];
   for (const e of document.querySelectorAll('.kname')) e.textContent = (c && c.name ? c.name + ' · ' : '') + 'English homework'; }
 const HEX = {red:'#e8322b',blue:'#2b5fe0',yellow:'#ffd21f',green:'#2fb36b',orange:'#ff8a1f',purple:'#8a3fd1',pink:'#ff7fb8',brown:'#8a5a2b',black:'#222',white:'#f4f4f4'};
 const ACTS = [
@@ -161,7 +167,7 @@ async function flush() {
   }
   $('netErr').textContent = ''; return true;
 }
-function sendResult(r) { queue.push(r); store.set('k3:queue', queue); flush(); }
+function sendResult(r) { if (PREVIEW) return; queue.push(r); store.set('k3:queue', queue); flush(); }
 
 /* ---------- navigation ---------- */
 let W = WEEKS[0], done = {}, allDone = {}, calMonth = null, act = null, round = 0, rounds = [], cur = null, locked = false, log = [];
@@ -194,14 +200,14 @@ const weekOf = day => { const k = ymd(day); return WEEKS.find(w => w.start && k 
 const isOpen = w => !w.start || w.start <= TODAY;
 const latest = () => WEEKS.filter(isOpen).sort((a, b) => (b.start || '').localeCompare(a.start || ''))[0] || WEEKS[0];
 const nDone = w => actsOf(w).filter(a => (allDone[w.id] || {})[a.k]).length;
-const saveAll = () => store.set(`k3:all:${kid.id}`, allDone);
+const saveAll = () => { if (!PREVIEW) store.set(`k3:all:${kid.id}`, allDone); };
 
 /* ---------- home: big button + calendar ---------- */
 async function openHome() {
   $('hiName').textContent = kid.name; $('hiAva').textContent = (kid.name || '?').trim().charAt(0).toUpperCase();
-  allDone = store.get(`k3:all:${kid.id}`, {});
+  allDone = PREVIEW ? allDone : store.get(`k3:all:${kid.id}`, {});
   const L = latest(); calMonth = calMonth || (L.start ? parse(L.start) : new Date());
-  renderHome(); show('home'); flush();
+  renderHome(); show('home'); if (PREVIEW) return; flush();
   try { const p = await api(`/api/tarea/progress?student=${kid.id}`);
     for (const [w, acts] of Object.entries(p.weeks || {})) { allDone[w] = allDone[w] || {}; for (const a of acts) allDone[w][a] = true; }
     saveAll(); renderHome(); } catch (e) {}
@@ -534,7 +540,7 @@ function stopRec() { clearTimeout(recTimer); try { if (mr && mr.state === 'recor
 async function sendRec() {
   recUI('sending');
   try {
-    await api(`/api/tarea/recording?student=${kid.id}&week=${encodeURIComponent(W.id)}&word=${encodeURIComponent(cur.w[0])}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
+    if (!PREVIEW) await api(`/api/tarea/recording?student=${kid.id}&week=${encodeURIComponent(W.id)}&word=${encodeURIComponent(cur.w[0])}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
     log.push({ item: cur.w[0], sent: true }); say('Great job!'); setTimeout(next, 900);
   } catch (e) { recUI('review'); $('recmsg').textContent = 'No se pudo enviar. Revisen el internet e intenten otra vez.'; }
 }
@@ -575,21 +581,27 @@ function finish() {
 
 /* ---------- boot ---------- */
 useClass(store.get('k3:class', null));
+const sameClass = (a, b) => !!a && !!b && a.content === b.content && JSON.stringify(a.schedule || []) === JSON.stringify(b.schedule || []);
 async function bootToken() {
   $('switch').hidden = true;
   if (kid && klass) openHome();
   try {
     const r = await api('/api/tarea/students'); const me = r.students.find(s => s.id === r.me) || r.students[0];
-    const changed = !klass || r.class.content !== klass.content || !kid || kid.id !== me.id;
+    const changed = !sameClass(klass, r.class) || !kid || kid.id !== me.id;
     useClass(r.class); store.set('k3:class', r.class); kid = { id: me.id, name: me.name }; store.set('k3:kid', kid);
     if (changed || !$('home').classList.contains('on')) openHome();
   } catch (e) { if (e.message !== 'auth' && !(kid && klass)) { show('code'); $('codeErr').textContent = 'No hay conexión. Intenten otra vez.'; } }
 }
-if (token) bootToken();
+if (PREVIEW) {
+  kid = { id: 0, name: 'Vista previa' }; $('switch').hidden = true;
+  const bar = document.createElement('div'); bar.className = 'preview-bar'; bar.textContent = 'Vista previa de la maestra · no se guardan resultados'; document.body.append(bar);
+  openHome(); openWeek(PREVIEW.id);
+}
+else if (token) bootToken();
 else if (!classCode) show('code'); else if (!kid) loadKids(); else {
   openHome();
   /* refresh the class in the background (a teacher may have changed its homework set) */
-  api('/api/tarea/students').then(r => { const changed = !klass || r.class.content !== klass.content; useClass(r.class); store.set('k3:class', r.class);
+  api('/api/tarea/students').then(r => { const changed = !sameClass(klass, r.class); useClass(r.class); store.set('k3:class', r.class);
     if (!r.students.some(s => s.id === kid.id)) { store.del('k3:kid'); kid = null; loadKids(); } else if (changed) openHome(); }).catch(() => {});
 }
 }
