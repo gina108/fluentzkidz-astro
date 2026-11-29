@@ -143,6 +143,38 @@ K2: [
     colors: ['green','red','yellow','blue'], countMax: 5, trace: ['C','c','1']
   }
 ],
+
+/* ---------- Kinder 1 ---------- */
+K1: [
+  {
+    id: '2026-k1-w1-crayons', start: '2026-11-30', title: 'My Crayons', es: 'Mis crayolas',
+    icon: '/tarea/stories/crayons/red-crayon.jpg',
+    acts: ['story','bubble','listen','count','colors'],
+    story: {
+      pages: [
+        { img: '/tarea/stories/crayons/cover.jpg', text: 'My Crayons' },
+        { img: '/tarea/stories/crayons/p1.jpg',    text: 'I have a **red** **crayon**.' },
+        { img: '/tarea/stories/crayons/p2.jpg',    text: 'I have a **blue** **crayon**.' },
+        { img: '/tarea/stories/crayons/p3.jpg',    text: 'I have a **yellow** **crayon**.' },
+        { img: '/tarea/stories/crayons/p4.jpg',    text: 'I have a **pencil**!' }
+      ]
+    },
+    words: [['red crayon','/tarea/stories/crayons/red-crayon.jpg','red crayons'],['blue crayon','/tarea/stories/crayons/blue-crayon.jpg','blue crayons'],
+            ['yellow crayon','/tarea/stories/crayons/yellow-crayon.jpg','yellow crayons'],['green crayon','/tarea/stories/crayons/green-crayon.jpg','green crayons'],
+            ['pencil','/tarea/stories/crayons/pencil.jpg','pencils']],
+    countScene: {
+      img: '/tarea/stories/crayons/count.jpg',
+      questions: [
+        { q: 'How many red crayons?',    a: 3 },
+        { q: 'How many blue crayons?',   a: 2 },
+        { q: 'How many yellow crayons?', a: 4 },
+        { q: 'How many green crayons?',  a: 1 },
+        { q: 'How many pencils?',        a: 2 }
+      ]
+    },
+    colors: ['red','blue','yellow','green'], countMax: 4, trace: ['1','2','3']
+  }
+],
 };
 window.WEEKS = window.WEEK_SETS.K3;   // default set
 
