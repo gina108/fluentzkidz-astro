@@ -283,7 +283,8 @@ function build(k) {
     const all = Object.keys(it.colors), c = pick(all, 1)[0];
     return { it, c, shown: shuffle([c, ...pick(all.filter(x => x !== c), (W.dress.show || all.length) - 1)]) }; });
   if (k === 'memory') return pick(W.words, Math.min(4, W.words.length)).map(w => ({ w }));
-  if (k === 'bubble') return pick(W.words, Math.min(6, W.words.length)).map(w => ({ w }));
+  if (k === 'bubble') { const pool = W.bubble ? W.words.filter(w => W.bubble.includes(w[0])) : W.words;
+    return pick(pool, Math.min(6, pool.length)).map(w => ({ w })); }
   if (k === 'colors') { const pool = [...new Set([...W.colors, ...Object.keys(HEX)])]; return shuffle([...W.colors, ...pick(W.colors, 1)]).map(c => ({ c, opts: shuffle([c, ...pick(pool.filter(x => x !== c), 2)]) })); }
   if (k === 'say') return W.say.map(s => ({ w: W.words.find(x => x[0] === s) || [s, '⭐', s] }));
   if (k === 'trace') return W.trace.map(g => ({ g }));
