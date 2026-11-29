@@ -64,7 +64,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ACTS = [['story','Story'],['memory','Memory'],['listen','Listen & tap'],['count','Count'],['tpr','Directions'],['dress','Dress up'],['quiz','Questions'],['colors','Colors'],['say','Say it'],['trace','Trace']];
+const ACTS = [['story','Story'],['bubble','Bubbles'],['memory','Memory'],['listen','Listen & tap'],['count','Count'],['tpr','Directions'],['dress','Dress up'],['quiz','Questions'],['colors','Colors'],['say','Say it'],['trace','Trace']];
 const SETS = window.WEEK_SETS || { K3: window.WEEKS || [] };
 let auth = null, me = null, data = null, audioEl = null;
 try { auth = JSON.parse(sessionStorage.getItem('ckstaff') || 'null'); } catch (e) {}

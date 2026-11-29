@@ -115,7 +115,7 @@ K2: [
   {
     id: '2026-k2-w1-caterpillar', start: '2026-11-30', title: 'Little Caterpillar', es: 'La pequeña oruga',
     icon: '/tarea/stories/caterpillar/caterpillar.jpg',
-    acts: ['story','memory','listen','count','quiz'],
+    acts: ['story','bubble','listen','count','quiz'],
     story: {
       pages: [
         { img: '/tarea/stories/caterpillar/cover.jpg', text: 'Little Caterpillar' },

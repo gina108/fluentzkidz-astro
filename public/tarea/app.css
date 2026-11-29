@@ -387,3 +387,33 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .spic:not(:has(img)){aspect-ratio:4/3;display:grid;place-items:center;font-size:clamp(110px,34vw,200px);line-height:1}
 .hero-img .emo,.wk-top .emo{display:grid;place-items:center;aspect-ratio:16/9;width:100%;font-size:clamp(80px,26vw,130px);line-height:1;background:linear-gradient(#E6F6EE,#fff)}
 .hero-img .emo[hidden],.wk-top .emo[hidden]{display:none}
+
+/* Bubbles game (same look as the Spanish-call Bubble Pop) */
+.bubbles{position:relative;height:min(58vh,480px);border-radius:28px;overflow:hidden;touch-action:none;background:radial-gradient(120% 80% at 50% 0%,#2a6fd6 0%,#174a9e 45%,#0d2a66 100%);box-shadow:0 6px 0 var(--g-dk)}
+.bubbles .bubble{position:absolute;top:0;left:0;z-index:1;width:clamp(72px,23vw,100px);aspect-ratio:1;margin:calc(clamp(72px,23vw,100px)/-2) 0 0 calc(clamp(72px,23vw,100px)/-2);cursor:pointer;will-change:transform;animation:bubble-in .25s ease-out;-webkit-tap-highlight-color:transparent}
+.bubbles .skin{position:relative;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,10vw,46px);user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,255,255,.22) 45%,rgba(120,180,255,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(60,110,200,.35),0 4px 12px rgba(0,0,0,.35);animation:bubble-bob 3.2s ease-in-out var(--bob,0s) infinite alternate}
+.bubbles .skin img{width:66%;height:66%;object-fit:cover;border-radius:50%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.bubbles .skin.v1{background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(220,255,250,.22) 45%,rgba(85,220,200,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(20,150,140,.35),0 4px 12px rgba(0,0,0,.35)}
+.bubbles .skin.v2{background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,235,250,.22) 45%,rgba(225,140,235,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(160,70,190,.35),0 4px 12px rgba(0,0,0,.35)}
+.bubbles .skin::after{content:"";position:absolute;left:16%;top:11%;width:28%;height:16%;border-radius:50%;background:rgba(255,255,255,.8);filter:blur(1.5px);transform:rotate(-28deg);pointer-events:none}
+.bubbles .bubble.pop{pointer-events:none}
+.bubbles .bubble.pop .skin{animation:bubble-pop .26s ease-out forwards}
+.bubbles .bubble.pop::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.85);animation:bubble-pop-ring .35s ease-out forwards}
+.bubbles .bubble.wrong .skin{animation:bubble-wrong .4s ease}
+.bp-fizz{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle at 30% 80%,rgba(255,255,255,.35) 2px,transparent 3px),radial-gradient(circle at 70% 40%,rgba(255,255,255,.28) 3px,transparent 4.5px),radial-gradient(circle at 15% 25%,rgba(255,255,255,.22) 1.5px,transparent 2.5px),radial-gradient(circle at 88% 70%,rgba(255,255,255,.3) 2px,transparent 3px),radial-gradient(circle at 50% 10%,rgba(255,255,255,.2) 2.5px,transparent 4px);background-size:240px 240px;animation:bp-fizz-rise 16s linear infinite}
+.bp-timer{position:absolute;left:14px;right:84px;top:14px;height:10px;border-radius:99px;background:rgba(255,255,255,.2);z-index:3;overflow:hidden}
+.bp-timer i{display:block;height:100%;width:100%;border-radius:99px;background:#facc15}
+.bp-score{position:absolute;right:12px;top:6px;z-index:3;font:800 18px/1 var(--ui,system-ui);color:#fff;background:rgba(0,0,0,.25);padding:6px 10px;border-radius:99px}
+.pop-plus{position:absolute;z-index:2;transform:translate(-50%,-50%);font-weight:800;font-size:1.4rem;color:#fde68a;text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none;animation:pop-plus-rise .7s ease-out forwards}
+.bp-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:84%;text-align:center;font:400 clamp(24px,7vw,34px)/1.15 'Luckiest Guy',system-ui;color:#fff;background:#E5232A;padding:18px 14px;border-radius:22px;box-shadow:0 6px 0 #B3151B;animation:pop .5s ease-out}
+.bp-confetti{position:absolute;inset:0;z-index:32;overflow:hidden;pointer-events:none}
+.bp-confetti i{position:absolute;top:-5%;width:10px;height:14px;border-radius:3px;opacity:0;animation:bp-confetti-fall 3s linear forwards}
+@keyframes bubble-in{from{opacity:0}to{opacity:1}}
+@keyframes bubble-bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@keyframes bubble-pop{0%{transform:scale(1);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes bubble-pop-ring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes bubble-wrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes bp-fizz-rise{from{background-position:0 0}to{background-position:0 -240px}}
+@keyframes pop-plus-rise{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
+@keyframes bp-confetti-fall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(var(--spin,360deg))}}
+@media (prefers-reduced-motion:reduce){.bubbles .bubble,.bubbles .skin,.bp-fizz{animation:none}}

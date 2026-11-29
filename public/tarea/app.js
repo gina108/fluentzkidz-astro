@@ -6,6 +6,7 @@ function useClass(c) { klass = c || null; const set = c && window.WEEK_SETS && w
 const HEX = {red:'#e8322b',blue:'#2b5fe0',yellow:'#ffd21f',green:'#2fb36b',orange:'#ff8a1f',purple:'#8a3fd1',pink:'#ff7fb8',brown:'#8a5a2b',black:'#222',white:'#f4f4f4'};
 const ACTS = [
   {k:'story', t:'Story',        s:'Cuento',         col:'#E5232A', fg:'#fff', sh:'#B3151B', ic:'<path d="M4 5c3-1 6-1 8 1v13c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v13c2-2 5-2 8-1z"/>'},
+  {k:'bubble',t:'Bubbles',      s:'Burbujas',       col:'#FF5FA2', fg:'#fff', sh:'#D13A7E', ic:'<circle cx="9" cy="14" r="5"/><circle cx="17" cy="7" r="3.5"/><circle cx="18" cy="17" r="2"/><path d="M7 12a2.5 2.5 0 0 1 2-1.5"/>'},
   {k:'memory',t:'Memory',       s:'Memorama',       col:'#F2C428', fg:'#10301F', sh:'#C99A0E', ic:'<rect x="3" y="5" width="8" height="12" rx="2"/><rect x="13" y="7" width="8" height="12" rx="2"/>'},
   {k:'listen',t:'Listen & tap', s:'Escucha y toca', col:'#0084C5', fg:'#fff', sh:'#006497', ic:'<path d="M9 18c0 2 2 3 4 2s2-4 4-6 2-4 2-6a6 6 0 0 0-12 0"/><path d="M10 9a2 2 0 1 1 3 2"/>'},
   {k:'count', t:'Count',        s:'Cuenta',         col:'#05C2DF', fg:'#10301F', sh:'#0496AD', ic:'<path d="M5 8h2v9M11 9a2 2 0 1 1 3 2l-3 6h4M17 8h3l-2 3a2.5 2.5 0 1 1-1.5 4.5"/>'},
@@ -276,6 +277,7 @@ function build(k) {
     const all = Object.keys(it.colors), c = pick(all, 1)[0];
     return { it, c, shown: shuffle([c, ...pick(all.filter(x => x !== c), (W.dress.show || all.length) - 1)]) }; });
   if (k === 'memory') return pick(W.words, Math.min(4, W.words.length)).map(w => ({ w }));
+  if (k === 'bubble') return pick(W.words, Math.min(6, W.words.length)).map(w => ({ w }));
   if (k === 'colors') { const pool = [...new Set([...W.colors, ...Object.keys(HEX)])]; return shuffle([...W.colors, ...pick(W.colors, 1)]).map(c => ({ c, opts: shuffle([c, ...pick(pool.filter(x => x !== c), 2)]) })); }
   if (k === 'say') return W.say.map(s => ({ w: W.words.find(x => x[0] === s) || [s, '⭐', s] }));
   if (k === 'trace') return W.trace.map(g => ({ g }));
@@ -297,6 +299,8 @@ function draw() {
     st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : 'Escucha y toca la respuesta.') + img + (cur.q.names
       ? `<div class="names">${cur.opts.map((o, i) => `<div class="nrow"><button class="hear" data-w="${esc(o)}" aria-label="Escuchar ${esc(o)}">${SPK}</button><button class="opt name" data-i="${i}">${esc(o)}</button></div>`).join('')}</div>`
       : `<div class="opts">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`); }
+  if (act.k === 'bubble' && round === 0) { line = `Pop the ${cur.w[0]}!`;
+    st.innerHTML = promptHTML(line, 'Revienta todas las burbujas con ese dibujo.') + `<div class="bubbles" id="bub"></div>`; setupBubbles(); }
   if (act.k === 'tpr') {
     line = cur.d.say; const zones = [...new Set(W.directions.map(d => d.to))], items = [...new Set(W.directions.map(d => d.item))];
     const P = w => (W.words.find(x => x[0] === w) || [w, '⭐'])[1];
@@ -337,7 +341,7 @@ function draw() {
   }
   if (act.k === 'trace') { line = `Trace the ${/\d/.test(cur.g) ? 'number' : 'letter'} ${cur.g}.`; st.innerHTML = promptHTML(line) + `<div class="trace" id="tr"><canvas id="cv"></canvas></div><div class="tools"><button class="btn white sm" id="clr">Borrar</button></div>`; setupTrace(); }
   const src = act.k === 'story' ? cur.p.audio : null;
-  if (act.k === 'memory' && round > 0) return;
+  if ((act.k === 'memory' || act.k === 'bubble') && round > 0) return;
   st.dataset.line = line; $('say').onclick = () => say(st.dataset.line, src); say(line, src);
 }
 $('stage').addEventListener('click', e => {
@@ -353,6 +357,74 @@ $('stage').addEventListener('click', e => {
   if (ok) { locked = true; b.classList.add('ok'); log.push({ item, tries }); say(`Yes! ${item}! Great job!`); yay(`Yes! ${item}! Great job!`); setTimeout(next, 1500); }
   else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); say('Try again!'); }
 });
+/* ---------- Bubbles (like the Spanish-call Bubble Pop): picture bubbles drift and bounce;
+   each round names one picture, the child pops as many of it as they can before time runs out ---------- */
+const BUB_ROUND_MS = 15000, BUB_REPEAT_MS = 3500, BUB_N = 10, BUB_R = 0.1;
+let actx = null;
+function sfx(kind) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const beep = (f, d, type, g, drop) => { const o = actx.createOscillator(), v = actx.createGain(), t = actx.currentTime;
+      o.type = type; o.connect(v); v.connect(actx.destination);
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(40, f * drop), t + d);
+      v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.start(t); o.stop(t + d); };
+    if (kind === 'pop') beep(760, .14, 'triangle', .22, .5);
+    if (kind === 'buzz') beep(150, .18, 'sawtooth', .12, .8);
+    if (kind === 'ding') { beep(880, .15, 'sine', .2, 1.3); setTimeout(() => beep(1320, .18, 'sine', .18, 1.2), 90); }
+  } catch (e) {}
+}
+function setupBubbles() {
+  const area = $('bub'), st = $('stage'), words = rounds.map(r => r.w), bubs = new Map();
+  let id = 1, score = 0, misses = 0, pops = 0, t0 = performance.now(), last = t0, raf = 0, speakT = 0, ended = false;
+  sfx('init');
+  const spawn = w => { const b = { id: id++, w, x: BUB_R + Math.random() * (1 - 2 * BUB_R), y: BUB_R + Math.random() * (1 - 2 * BUB_R),
+      vx: (Math.random() * 2 - 1) * .12, vy: (Math.random() * 2 - 1) * .12 };
+    b.el = document.createElement('div'); b.el.className = 'bubble'; b.el.dataset.id = b.id;
+    b.el.innerHTML = `<div class="skin v${b.id % 3}" style="--bob:${(b.id % 5) * -.7}s">${pic(w[1])}</div>`;
+    area.append(b.el); bubs.set(b.id, b); };
+  area.innerHTML = '<div class="bp-fizz"></div><div class="bp-timer"><i id="bpT"></i></div><div class="bp-score" id="bpS">⭐ 0</div>';
+  for (let i = 0; i < BUB_N; i++) spawn(words[i % words.length]);
+  const target = () => rounds[round].w;
+  const speakLoop = first => { clearTimeout(speakT); if (ended || !document.body.contains(area)) return;
+    if (!first) say(target()[0]); speakT = setTimeout(() => speakLoop(false), BUB_REPEAT_MS); };
+  const endRound = () => {
+    log.push({ item: target()[0], tries: pops ? 1 + misses : 2 + misses, pops });
+    pops = 0; misses = 0;
+    if (round + 1 < rounds.length) { round++; dots(); t0 = performance.now(); const line = `Pop the ${target()[0]}!`;
+      st.querySelector('.ask-txt b').textContent = line; st.dataset.line = line; say(line); speakLoop(true); return; }
+    ended = true; clearTimeout(speakT); cancelAnimationFrame(raf); $('ptrackFill').style.width = '100%'; sfx('ding');
+    const ban = document.createElement('div'); ban.className = 'bp-win'; ban.textContent = `🎉 ${score} ${score === 1 ? 'point' : 'points'}! Great job! 🎉`; area.append(ban);
+    const cf = document.createElement('div'); cf.className = 'bp-confetti'; const cols = ['#f472b6', '#facc15', '#4ade80', '#60a5fa', '#c084fc'];
+    for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${2.4 + Math.random() * 1.8}s;animation-delay:${Math.random() * .9}s;--spin:${(Math.random() * 720 - 360) | 0}deg`; cf.append(p); }
+    area.append(cf); say('Great job!'); setTimeout(next, 3200);
+  };
+  const tick = now => {
+    if (!document.body.contains(area)) { clearTimeout(speakT); return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const W = area.clientWidth, H = area.clientHeight;
+    for (const b of bubs.values()) {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < BUB_R) { b.x = BUB_R; b.vx = Math.abs(b.vx); } if (b.x > 1 - BUB_R) { b.x = 1 - BUB_R; b.vx = -Math.abs(b.vx); }
+      if (b.y < BUB_R) { b.y = BUB_R; b.vy = Math.abs(b.vy); } if (b.y > 1 - BUB_R) { b.y = 1 - BUB_R; b.vy = -Math.abs(b.vy); }
+      b.el.style.transform = `translate(${b.x * W}px,${b.y * H}px)`;
+    }
+    const left = 1 - (now - t0) / BUB_ROUND_MS; $('bpT').style.width = Math.max(0, left * 100) + '%';
+    if (left <= 0) endRound();
+    if (!ended) raf = requestAnimationFrame(tick);
+  };
+  area.onpointerdown = e => {
+    const el = e.target.closest('.bubble'); if (!el || ended) return; sfx('init');
+    const b = bubs.get(+el.dataset.id); if (!b) return;
+    if (b.w !== target()) { misses++; el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong'); sfx('buzz'); return; }
+    score++; pops++; sfx('pop'); $('bpS').textContent = '⭐ ' + score;
+    const W = area.clientWidth, H = area.clientHeight, f = document.createElement('div');
+    f.className = 'pop-plus'; f.textContent = '+1'; f.style.left = b.x * W + 'px'; f.style.top = b.y * H + 'px'; area.append(f); setTimeout(() => f.remove(), 700);
+    bubs.delete(b.id); el.classList.add('pop'); setTimeout(() => el.remove(), 360);
+    spawn(b.w);  // a new bubble of the same picture, so there is always one to find
+  };
+  speakLoop(true); raf = requestAnimationFrame(tick);
+}
+
 /* ---------- Memory ---------- */
 let mem = null;
 function flip(cd) {
