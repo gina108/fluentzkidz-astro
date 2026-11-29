@@ -116,7 +116,10 @@ K2: [
     id: '2026-k2-w1-caterpillar', start: '2026-11-30', title: 'Little Caterpillar', es: 'La pequeña oruga',
     icon: '/tarea/stories/caterpillar/caterpillar.jpg',
     acts: ['story','bubble','listen','count','quiz'],
-    bubble: ['caterpillar','leaf','butterfly','apple'],   // pictures used in the Bubbles game
+    /* pictures used in the Bubbles game: words from the list above, or [word, picture, '', spoken line] */
+    bubble: ['caterpillar','leaf','butterfly',
+             ['eat',   '/tarea/stories/caterpillar/eat.jpg',   '', 'Pop eat!'],
+             ['sleep', '/tarea/stories/caterpillar/sleep.jpg', '', 'Pop sleep!']],
     story: {
       pages: [
         { img: '/tarea/stories/caterpillar/cover.jpg', text: 'Little Caterpillar' },
@@ -142,6 +145,29 @@ K2: [
       ]
     },
     colors: ['green','red','yellow','blue'], countMax: 5, trace: ['C','c','1']
+  },
+  {
+    id: '2026-k2-w2-bee', start: '2026-12-07', title: 'Little Bee', es: 'La pequeña abeja',
+    icon: '/tarea/stories/bee/bee.jpg',
+    acts: ['story','bubble','listen','count','quiz','colors'],
+    /* story pages use the stickers until the illustrations arrive */
+    story: {
+      pages: [
+        { img: '/tarea/stories/bee/bee.jpg', text: 'Little Bee' },
+        { img: '/tarea/stories/bee/bee.jpg', text: 'The **bee** is **yellow**.' },
+        { img: '/tarea/stories/bee/wings.jpg', text: 'The **bee** has **wings**.' },
+        { img: '/tarea/stories/bee/flower.jpg', text: 'The **bee** can **fly**!' }
+      ]
+    },
+    words: [['bee','/tarea/stories/bee/bee.jpg','bees'],['wings','/tarea/stories/bee/wings.jpg','wings'],['flower','/tarea/stories/bee/flower.jpg','flowers'],
+            ['honey','/tarea/stories/bee/honey.jpg','honey'],['butterfly','/tarea/stories/caterpillar/butterfly.jpg','butterflies'],['sun','/tarea/stories/caterpillar/sun.jpg','suns']],
+    bubble: ['bee','wings','flower','honey','butterfly'],
+    questions: [
+      { q: 'What has wings?', a: 'bee', opts: ['bee','flower','honey'] },
+      { q: 'What can fly?',   a: 'bee', opts: ['bee','flower','sun'] }
+    ],
+    count: [['bee','/tarea/stories/bee/bee.jpg','bees'],['flower','/tarea/stories/bee/flower.jpg','flowers'],['butterfly','/tarea/stories/caterpillar/butterfly.jpg','butterflies']],
+    colors: ['yellow','red','blue','green'], countMax: 5
   }
 ],
 
@@ -174,6 +200,29 @@ K1: [
       ]
     },
     colors: ['red','blue','yellow','green'], countMax: 4, trace: ['1','2','3']
+  },
+  {
+    id: '2026-k1-w2-our-crayons', start: '2026-12-07', title: 'Our Crayons', es: 'Nuestras crayolas',
+    icon: '/tarea/stories/crayons2/cover.jpg',
+    acts: ['story','bubble','listen','count','quiz'],
+    story: {
+      pages: [
+        { img: '/tarea/stories/crayons2/cover.jpg', text: 'Our Crayons' },
+        { img: '/tarea/stories/crayons2/p1.jpg', text: 'The **teacher** has a **red** **crayon**.' },
+        { img: '/tarea/stories/crayons2/p2.jpg', text: 'The **student** has a **blue** **crayon**.' },
+        { img: '/tarea/stories/crayons2/p3.jpg', text: 'The **dog** has a **green** **crayon**.' }
+      ]
+    },
+    words: [['teacher','/tarea/stories/crayons2/teacher.jpg?v=2','teachers'],['student','/tarea/stories/crayons2/student.jpg?v=2','students'],['dog','/tarea/stories/crayons2/dog.jpg?v=2','dogs'],
+            ['red crayon','/tarea/stories/crayons2/red-crayon.jpg','red crayons'],['blue crayon','/tarea/stories/crayons2/blue-crayon.jpg','blue crayons'],
+            ['green crayon','/tarea/stories/crayons2/green-crayon.jpg','green crayons']],
+    questions: [
+      { q: 'Who has the red crayon?',             a: 'teacher',    opts: ['teacher','student','dog'] },
+      { q: 'Who has the green crayon?',           a: 'dog',        opts: ['teacher','student','dog'] },
+      { q: 'Which crayon does the teacher have?', a: 'red crayon', opts: ['red crayon','blue crayon','green crayon'] }
+    ],
+    count: [['red crayon','/tarea/stories/crayons2/red-crayon.jpg','red crayons'],['blue crayon','/tarea/stories/crayons2/blue-crayon.jpg','blue crayons'],['green crayon','/tarea/stories/crayons2/green-crayon.jpg','green crayons']],
+    colors: ['red','blue','green'], countMax: 4
   }
 ],
 };

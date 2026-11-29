@@ -283,7 +283,7 @@ function build(k) {
     const all = Object.keys(it.colors), c = pick(all, 1)[0];
     return { it, c, shown: shuffle([c, ...pick(all.filter(x => x !== c), (W.dress.show || all.length) - 1)]) }; });
   if (k === 'memory') return pick(W.words, Math.min(4, W.words.length)).map(w => ({ w }));
-  if (k === 'bubble') { const pool = W.bubble ? W.words.filter(w => W.bubble.includes(w[0])) : W.words;
+  if (k === 'bubble') { const pool = W.bubble ? W.bubble.map(b => Array.isArray(b) ? b : W.words.find(w => w[0] === b)).filter(Boolean) : W.words;
     return pick(pool, Math.min(6, pool.length)).map(w => ({ w })); }
   if (k === 'colors') { const pool = [...new Set([...W.colors, ...Object.keys(HEX)])]; return shuffle([...W.colors, ...pick(W.colors, 1)]).map(c => ({ c, opts: shuffle([c, ...pick(pool.filter(x => x !== c), 2)]) })); }
   if (k === 'say') return W.say.map(s => ({ w: W.words.find(x => x[0] === s) || [s, '⭐', s] }));
@@ -306,7 +306,7 @@ function draw() {
     st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : 'Escucha y toca la respuesta.') + img + (cur.q.names
       ? `<div class="names">${cur.opts.map((o, i) => `<div class="nrow"><button class="hear" data-w="${esc(o)}" aria-label="Escuchar ${esc(o)}">${SPK}</button><button class="opt name" data-i="${i}">${esc(o)}</button></div>`).join('')}</div>`
       : `<div class="opts">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`); }
-  if (act.k === 'bubble' && round === 0) { line = `Pop the ${cur.w[0]}!`;
+  if (act.k === 'bubble' && round === 0) { line = popLine(cur.w);
     st.innerHTML = promptHTML(line, 'Revienta todas las burbujas con ese dibujo.') + `<div class="bubbles" id="bub"></div>`; setupBubbles(); }
   if (act.k === 'tpr') {
     line = cur.d.say; const zones = [...new Set(W.directions.map(d => d.to))], items = [...new Set(W.directions.map(d => d.item))];
@@ -366,6 +366,7 @@ $('stage').addEventListener('click', e => {
 });
 /* ---------- Bubbles (like the Spanish-call Bubble Pop): picture bubbles drift and bounce;
    each round names one picture, the child pops as many of it as they can before time runs out ---------- */
+const popLine = w => w[3] || `Pop the ${w[0]}!`;   // a word can bring its own line, e.g. ['sleep', img, '', 'Pop sleep!']
 const BUB_ROUND_MS = 15000, BUB_REPEAT_MS = 3500, BUB_N = 10, BUB_R = 0.1;
 let actx = null;
 function sfx(kind) {
@@ -398,7 +399,7 @@ function setupBubbles() {
   const endRound = () => {
     log.push({ item: target()[0], tries: pops ? 1 + misses : 2 + misses, pops });
     pops = 0; misses = 0;
-    if (round + 1 < rounds.length) { round++; dots(); t0 = performance.now(); const line = `Pop the ${target()[0]}!`;
+    if (round + 1 < rounds.length) { round++; dots(); t0 = performance.now(); const line = popLine(target());
       st.querySelector('.ask-txt b').textContent = line; st.dataset.line = line; say(line); speakLoop(true); return; }
     ended = true; clearTimeout(speakT); cancelAnimationFrame(raf); $('ptrackFill').style.width = '100%'; sfx('ding');
     const ban = document.createElement('div'); ban.className = 'bp-win'; ban.textContent = `🎉 ${score} ${score === 1 ? 'point' : 'points'}! Great job! 🎉`; area.append(ban);
