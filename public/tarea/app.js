@@ -30,7 +30,7 @@ const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dr
 const DEFAULT_ACTS = ['story', 'listen', 'quiz', 'count', 'tpr', 'memory', 'dress'];   // colors, say, trace: only if a week lists them in `acts`
 const actsOf = w => ACTS.filter(a => w && (!NEEDS[a.k] || w[NEEDS[a.k]]) && (w.acts || DEFAULT_ACTS).includes(a.k));
 const tOf = a => (a.k === 'dress' && W && W.dress && W.dress.t) || a.t, sOf = a => (a.k === 'dress' && W && W.dress && W.dress.es) || a.s;
-const isImg = p => /\.(png|jpe?g|webp|svg)$/i.test(p || '');
+const isImg = p => /\.(png|jpe?g|webp|svg)(\?[^/]*)?$/i.test(p || '');
 const pic = (p, cls = '') => isImg(p) ? `<img class="pic-img ${cls}" src="${esc(p)}" alt="" draggable="false">` : esc(p);
 const icon = w => w.icon || w.words[0][1];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -174,7 +174,7 @@ function sendResult(r) { if (PREVIEW) return; queue.push(r); store.set('k3:queue
 
 /* ---------- navigation ---------- */
 let W = WEEKS[0], done = {}, allDone = {}, calMonth = null, act = null, round = 0, rounds = [], cur = null, locked = false, log = [];
-const VIEWS = ['code', 'who', 'home', 'wk', 'play', 'done'];
+const VIEWS = ['code', 'who', 'home', 'wk', 'album', 'play', 'done'];
 function show(v) { for (const s of VIEWS) $(s).classList.toggle('on', s === v); window.scrollTo(0, 0); }
 
 $('codeForm').addEventListener('submit', async e => {
@@ -239,6 +239,7 @@ function renderHome() {
     d = addDays(d, 7);
   }
   $('calRows').innerHTML = rows;
+  renderAlbumBtn();
 }
 $('calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderHome(); };
 $('calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderHome(); };
@@ -252,7 +253,7 @@ function openWeek(id) {
   $('wkEyebrow').textContent = [`SEMANA ${WEEKS.indexOf(W) + 1}`, range(W).toUpperCase()].filter(Boolean).join(' · ');
   const cv = coverOf(W); $('wkImg').hidden = !cv; if (cv) $('wkImg').src = cv; $('wkEmo').hidden = !!cv; $('wkEmo').textContent = cv ? '' : icon(W);
   done = allDone[W.id] = allDone[W.id] || {};
-  renderBook(); show('wk');
+  renderBook(); show('wk'); warm(W);
 }
 function renderBook() {
   $('printStory').hidden = !(W.story && W.story.pdf); if (W.story && W.story.pdf) $('printStory').href = W.story.pdf;
@@ -512,11 +513,11 @@ function yay(t) { const y = document.createElement('div'); y.className = 'yay'; 
 
 function next() {
   round++; if (round < rounds.length) { draw(); return; }
-  done[act.k] = true; saveAll();
+  const had = earned(W); done[act.k] = true; saveAll(); const fresh = stickersOf(W).slice(had, earned(W));
   const firstTry = act.k === 'say' ? log.filter(l => l.sent).length : log.filter(l => l.tries === 1).length;
   sendResult({ student_id: kid.id, week: W.id, activity: act.k, total: rounds.length, first_try: firstTry, details: log });
-  const c = $('cheer'); c.innerHTML = star(act.col); c.classList.add('on'); say('You did it! Here is your sticker!');
-  setTimeout(() => { c.classList.remove('on'); renderBook(); if (actsOf(W).every(a => done[a.k])) finish(); else show('wk'); }, 1800);
+  const c = $('cheer'); c.innerHTML = fresh.length ? newStk(fresh) : star(act.col); c.classList.add('on'); say('You did it! Here is your sticker!');
+  setTimeout(() => { c.classList.remove('on'); renderBook(); if (actsOf(W).every(a => done[a.k])) finish(); else show('wk'); }, fresh.length ? 2600 : 1800);
 }
 
 /* ---------- Say it: record the child's voice ---------- */
@@ -576,6 +577,59 @@ function setupTrace() {
     for (const [x, y] of targets) if (d[(y * S + x) * 4 + 3] > 0) hit++;
     if (hit / targets.length >= .72) { ok = true; log.push({ item: cur.g, tries: tries + 1, strokes }); say(`Yes! ${cur.g}! Great job!`); setTimeout(next, 1500); }
   }
+}
+
+/* ---------- sticker album: every finished activity gives one of the week's word stickers ---------- */
+function stickersOf(w) {
+  const seen = new Set(), out = [];
+  for (const x of [...(w.words || []), ...[w.bubble, w.listen].flat().filter(Array.isArray)])
+    if (x && x[1] && !seen.has(x[1])) { seen.add(x[1]); out.push(x); }
+  return out;
+}
+function earned(w) { const n = nDone(w), tot = actsOf(w).length, s = stickersOf(w).length; return tot && n >= tot ? s : Math.min(n, s); }
+const albumWeeks = () => WEEKS.filter(isOpen).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+const stkPic = (x, cls) => isImg(x[1]) ? `<img class="${cls}" src="${esc(x[1])}" alt="" draggable="false">` : `<span class="${cls} emo">${esc(x[1])}</span>`;
+function newStk(list) {
+  return `<div class="new-stk"><span class="ns-lbl">¡Nuevo sticker!</span><span class="ns-row">${list.slice(0, 3).map(x => `<span class="ns-card">${stkPic(x, 'ns-img')}<b>${esc(x[0])}</b></span>`).join('')}</span></div>`;
+}
+function renderAlbumBtn() {
+  const ws = albumWeeks(); let got = 0, all = 0, last = [];
+  for (const w of ws) { const s = stickersOf(w), e = earned(w); got += e; all += s.length; if (e) last = s.slice(0, e).concat(last); }
+  $('albumStat').textContent = all ? `${got} de ${all} stickers` : 'Mi álbum de stickers';
+  $('albumPeek').innerHTML = last.length ? last.slice(0, 3).map(x => stkPic(x, 'ab-stk')).join('') : `<span class="ab-stk emo">${star('', true)}</span>`;
+}
+function openAlbum() {
+  const ws = albumWeeks(); let got = 0, all = 0;
+  $('albumPages').innerHTML = ws.map(w => {
+    const s = stickersOf(w), e = earned(w); got += e; all += s.length; if (!s.length) return '';
+    return `<section class="album-page card"><div class="ap-head">${pic(icon(w), 'ico')}<b>${esc(w.title)}</b><span>${e}/${s.length}</span></div>
+      <div class="ap-grid">${s.map((x, i) => i < e
+        ? `<button class="slot got" data-say="${esc(x[0])}" aria-label="${esc(x[0])}">${stkPic(x, 'sl-img')}<small>${esc(x[0])}</small></button>`
+        : `<button class="slot" data-w="${esc(w.id)}" aria-label="Sticker por ganar">${stkPic(x, 'sl-img')}<small>?</small></button>`).join('')}</div></section>`;
+  }).join('') || '<p class="note center">Todavía no hay semanas abiertas.</p>';
+  $('albumCount').textContent = `${got} de ${all}`; $('albumFill').style.width = (all ? got / all * 100 : 0) + '%';
+  show('album');
+}
+$('albumBtn').onclick = openAlbum;
+$('toAlbum').onclick = () => { renderHome(); openAlbum(); };
+$('albumBack').onclick = () => openHome();
+$('albumPages').addEventListener('click', e => {
+  const b = e.target.closest('.slot'); if (!b) return;
+  if (b.dataset.say) { b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); say(b.dataset.say); }
+  else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+});
+
+/* ---------- faster loading: keep the app, pictures and voice on the phone ---------- */
+let swReady = null;
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !PREVIEW) swReady = navigator.serviceWorker.register('sw.js', { scope: './' }).then(() => navigator.serviceWorker.ready).catch(() => null); } catch (e) {}
+function warm(w) {
+  if (!swReady) return;
+  const urls = new Set(), walk = v => { if (typeof v === 'string') { if (/^\/tarea\/.+\.(png|jpe?g|webp|svg|mp3|m4a|pdf)(\?.*)?$/i.test(v) && !/\.pdf/i.test(v)) urls.add(v); }
+    else if (v && typeof v === 'object') for (const k in v) walk(v[k]); };
+  walk(w);
+  const dirs = new Set([...urls].map(u => (u.match(/^\/tarea\/stories\/([^/]+)\//) || [])[1]).filter(Boolean));
+  for (const p of Object.values(window.VOICE || {})) { const d = (p.match(/\/voice\/([^/]+)\//) || [])[1]; if (d === 'common' || dirs.has(d)) urls.add(p); }
+  swReady.then(r => { if (r && r.active) r.active.postMessage({ warm: [...urls] }); });
 }
 
 function finish() {

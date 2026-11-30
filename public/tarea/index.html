@@ -65,6 +65,12 @@
         </span>
       </button>
 
+      <button class="album-btn card" id="albumBtn" type="button">
+        <span class="ab-peek" id="albumPeek" aria-hidden="true"></span>
+        <span class="ab-txt"><b>My stickers</b><small id="albumStat">Mi álbum de stickers</small></span>
+        <span class="ab-go" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+
       <section class="cal card" aria-label="Calendario">
         <div class="cal-head">
           <button class="circ" id="calPrev" aria-label="Mes anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -113,6 +119,18 @@
     <p class="center"><a class="link" id="printStory" hidden target="_blank" rel="noopener">Imprimir el cuento (PDF)</a></p>
   </section>
 
+  <!-- 3c. sticker album -->
+  <section class="view" id="album">
+    <div class="wk-bar"><button class="back-pill" id="albumBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Calendario</button><img class="ck-logo sm" src="/tarea/ck-kids.png" alt="CK Kids"></div>
+    <div class="wk-card card album-head">
+      <span class="eyebrow pink">Mi álbum</span>
+      <h1>My stickers</h1>
+      <span class="prog"><span class="track"><i id="albumFill"></i></span><span id="albumCount"></span></span>
+    </div>
+    <p class="note pad-x">Cada tarjeta terminada regala un sticker. Toquen un sticker para escuchar la palabra.</p>
+    <div id="albumPages"></div>
+  </section>
+
   <!-- 4. activity -->
   <section class="view" id="play">
     <div class="pad play-pad">
@@ -139,7 +157,7 @@
         <div id="cdate" class="note"></div>
       </div>
       <p class="note center">¡Listo! La maestra ya puede ver la tarea.</p>
-      <div class="center"><button class="btn white" id="home2">Calendario</button></div>
+      <div class="center"><button class="btn pink" id="toAlbum">Ver mi álbum</button> <button class="btn white" id="home2">Calendario</button></div>
     </div>
   </section>
 </div>
