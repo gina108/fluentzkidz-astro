@@ -145,7 +145,10 @@ let token = store.get('k3:token', '');
 { const m = location.hash.match(/^#t=([a-z0-9]{8,24})$/);
   if (m) { if (m[1] !== token) { store.del('k3:kid'); store.del('k3:class'); } token = m[1]; store.set('k3:token', token);
     try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
-function forgetToken() { token = ''; store.del('k3:token'); store.del('k3:kid'); store.del('k3:class'); kid = null; }
+function forgetToken() { token = ''; store.del('k3:token'); store.del('k3:kid'); store.del('k3:class'); kid = null; setManifest(); }
+/* the home-screen icon opens this child's personal link (see /api/tarea/manifest) */
+function setManifest() { const l = document.getElementById('manifest'); if (l) l.href = '/api/tarea/manifest' + (token ? '?t=' + encodeURIComponent(token) : ''); }
+setManifest();
 let kid = store.get('k3:kid', null);   // {id, name}
 async function api(path, opts = {}) {
   const auth = token ? { 'X-Student-Token': token } : { 'X-Class-Code': classCode };
@@ -606,4 +609,46 @@ else if (!classCode) show('code'); else if (!kid) loadKids(); else {
   api('/api/tarea/students').then(r => { const changed = !sameClass(klass, r.class); useClass(r.class); store.set('k3:class', r.class);
     if (!r.students.some(s => s.id === kid.id)) { store.del('k3:kid'); kid = null; loadKids(); } else if (changed) openHome(); }).catch(() => {});
 }
+/* ---------- "Agregar a la pantalla de inicio" ---------- */
+(() => {
+  const ua = navigator.userAgent;
+  const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const iosOther = iOS && /CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line\//.test(ua);   // not Safari
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let deferred = null;
+  const btn = $('a2hs'), sheet = $('a2hsSheet');
+  const update = () => { btn.hidden = standalone || !!PREVIEW || !(iOS || android || deferred); };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; update(); });
+  addEventListener('appinstalled', () => { btn.hidden = true; });
+  update();
+  const share = '<svg class="ic-inline" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  const link = () => location.origin + '/tarea/' + (token ? '#t=' + token : '');
+  const steps = () => {
+    if (iosOther) return `<li>Este navegador no puede agregar íconos en iPhone. Copien el enlace y ábranlo en <b>Safari</b>.</li>
+      <li><button class="btn white sm" id="a2hsCopy" type="button">Copiar enlace</button></li>
+      <li>En Safari, sigan los pasos de este mismo botón.</li>`;
+    if (iOS) return `<li>Toquen el botón <b>Compartir</b> ${share} (el cuadro con una flecha hacia arriba), abajo en Safari. En iPad está arriba.</li>
+      <li>Bajen un poco y elijan <b>«Agregar a inicio»</b> <span aria-hidden="true">➕</span>.</li>
+      <li>Toquen <b>«Agregar»</b>. ¡Listo! Busquen el ícono <b>«Tarea CK»</b> en su pantalla.</li>`;
+    if (android) return `<li>Toquen el menú <b>⋮</b> (tres puntitos) arriba a la derecha en Chrome.</li>
+      <li>Elijan <b>«Agregar a la pantalla principal»</b> o <b>«Instalar aplicación»</b>.</li>
+      <li>Toquen <b>«Agregar»</b> o <b>«Instalar»</b>. ¡Listo! Busquen el ícono <b>«Tarea CK»</b>.</li>
+      <li class="muted">Si abrieron el enlace dentro de WhatsApp, primero toquen ⋮ y <b>«Abrir en Chrome»</b>.</li>`;
+    return `<li>En el menú del navegador elijan <b>«Instalar»</b> o <b>«Agregar a la pantalla de inicio»</b>.</li>`;
+  };
+  btn.onclick = async () => {
+    if (deferred) {
+      deferred.prompt();
+      const r = await deferred.userChoice.catch(() => null); deferred = null;
+      if (r && r.outcome === 'accepted') { btn.hidden = true; return; }
+      update(); return;
+    }
+    $('a2hsSteps').innerHTML = steps(); sheet.hidden = false;
+    const c = document.getElementById('a2hsCopy');
+    if (c) c.onclick = () => { navigator.clipboard.writeText(link()).then(() => { c.textContent = '¡Copiado!'; }, () => { prompt('Copien este enlace:', link()); }); };
+  };
+  $('a2hsOk').onclick = () => { sheet.hidden = true; };
+  sheet.onclick = e => { if (e.target === sheet) sheet.hidden = true; };
+})();
 }

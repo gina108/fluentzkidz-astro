@@ -420,3 +420,18 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 
 /* teacher preview */
 .preview-bar{position:fixed;left:0;right:0;bottom:0;z-index:200;background:#10301F;color:#fff;font:700 13px/1.2 system-ui;text-align:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+
+/* add to home screen */
+.a2hs{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 12px;padding:14px 16px;border:0;border-radius:18px;background:#fff;color:#0B6B3F;font:800 16px/1.2 Nunito,system-ui;box-shadow:0 4px 0 var(--g-dk);cursor:pointer}
+.a2hs[hidden]{display:none}
+.a2hs span{font-size:22px}
+.sheet-bg{position:fixed;inset:0;z-index:150;background:rgba(0,40,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.sheet-bg[hidden]{display:none}
+.sheet{width:min(100%,460px);padding:22px 20px 18px;border-radius:24px;animation:pop .3s ease-out;text-align:left}
+.sheet-ic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.sheet h2{font:400 26px/1.1 'Luckiest Guy',system-ui;color:#0084C5;text-align:center;margin:4px 0 6px}
+.sheet .muted{text-align:center;margin:0 0 10px;color:#4E6358;font:700 14px/1.35 Nunito,system-ui}
+.sheet ol{margin:0 0 16px;padding-left:22px;font:700 16px/1.45 Nunito,system-ui}
+.sheet li{margin:8px 0}
+.sheet .ic-inline{vertical-align:-4px;color:#0084C5}
+.sheet .btn{width:100%}

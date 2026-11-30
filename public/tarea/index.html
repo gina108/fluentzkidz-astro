@@ -7,6 +7,11 @@
 <meta name="theme-color" content="#02D176">
 <title>CK Kids · English homework</title>
 <link rel="icon" href="/tarea/ck-kids.png">
+<link rel="manifest" id="manifest" href="/api/tarea/manifest">
+<link rel="apple-touch-icon" href="/tarea/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tarea CK">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -71,6 +76,7 @@
         <div class="legend"><span><i class="lg-now"></i>Esta semana</span><span><i class="lg-done"></i>Terminada</span><span><i class="lg-soon"></i>Pronto</span></div>
       </section>
       <p class="note center">Toquen una semana del calendario para hacer o repetir esa tarea.</p>
+      <button class="a2hs" id="a2hs" type="button" hidden><span aria-hidden="true">📲</span> Agregar la tarea a la pantalla de inicio</button>
       <div class="voice" id="voiceBox" hidden>
         <label for="voiceSel">Voz en inglés</label>
         <select id="voiceSel"></select>
@@ -79,6 +85,17 @@
       <p class="err" id="netErr" role="alert"></p>
     </div>
   </section>
+
+  <!-- "add to home screen" help (Spanish, for parents) -->
+  <div class="sheet-bg" id="a2hsSheet" hidden>
+    <div class="sheet card" role="dialog" aria-modal="true" aria-labelledby="a2hsTitle">
+      <img src="/tarea/apple-touch-icon.png" alt="" class="sheet-ic">
+      <h2 id="a2hsTitle">Tener la tarea en el celular</h2>
+      <p class="muted">Así aparece un ícono de CK Kids en la pantalla de inicio y la tarea se abre con un solo toque.</p>
+      <ol id="a2hsSteps"></ol>
+      <button class="btn pink" id="a2hsOk" type="button">Entendido</button>
+    </div>
+  </div>
 
   <!-- 3b. one week's sticker book -->
   <section class="view" id="wk">
