@@ -116,6 +116,10 @@ K2: [
     id: '2026-k2-w1-caterpillar', start: '2026-11-30', title: 'Little Caterpillar', es: 'La pequeña oruga',
     icon: '/tarea/stories/caterpillar/caterpillar.jpg',
     acts: ['story','bubble','listen','count','quiz'],
+    /* pictures used in Listen & tap: words from the list below, or [word, picture, '', spoken line] */
+    listen: ['caterpillar','leaf','butterfly',
+             ['eat',   '/tarea/stories/caterpillar/eat.jpg',   '', 'Tap eat!'],
+             ['sleep', '/tarea/stories/caterpillar/sleep.jpg', '', 'Tap sleep!']],
     /* pictures used in the Bubbles game: words from the list above, or [word, picture, '', spoken line] */
     bubble: ['caterpillar','leaf','butterfly',
              ['eat',   '/tarea/stories/caterpillar/eat.jpg',   '', 'Pop eat!'],

@@ -270,7 +270,8 @@ $('home2').onclick = () => openHome();
 
 /* ---------- activities ---------- */
 function build(k) {
-  if (k === 'listen') { const k4 = W.words.length >= 4 ? 3 : 2; return pick(W.words, 6).map(w => ({ ans: w, opts: shuffle([w, ...pick(W.words.filter(x => x !== w), k4)]) })); }
+  if (k === 'listen') { const pool = W.listen ? W.listen.map(b => Array.isArray(b) ? b : W.words.find(w => w[0] === b)).filter(Boolean) : W.words;
+    const k4 = pool.length >= 4 ? 3 : 2; return pick(pool, 6).map(w => ({ ans: w, opts: shuffle([w, ...pick(pool.filter(x => x !== w), k4)]) })); }
   if (k === 'count' && W.countScene) return W.countScene.questions.map(q => {
     const near = shuffle([q.a - 2, q.a - 1, q.a + 1, q.a + 2].filter(x => x > 0)).slice(0, 2);
     return { q, n: q.a, opts: shuffle([q.a, ...near]) }; });
@@ -300,7 +301,7 @@ const balloon = c => `<svg viewBox="0 0 60 80" width="70%"><path d="M30 60q2 8-3
 let tries = 0;
 function draw() {
   dots(); locked = false; tries = 0; cur = rounds[round]; const st = $('stage'); let line = '';
-  if (act.k === 'listen') { line = `${/[^s]s$/i.test(cur.ans[0]) ? 'Which are' : 'Which is'} the ${cur.ans[0]}?`; st.innerHTML = promptHTML('Listen!', 'Escucha la palabra y toca el dibujo.', false) + `<div class="opts${cur.opts.length === 4 ? ' n4' : ''}">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`; }
+  if (act.k === 'listen') { line = cur.ans[3] || `${/[^s]s$/i.test(cur.ans[0]) ? 'Which are' : 'Which is'} the ${cur.ans[0]}?`; st.innerHTML = promptHTML('Listen!', 'Escucha la palabra y toca el dibujo.', false) + `<div class="opts${cur.opts.length === 4 ? ' n4' : ''}">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`; }
   if (act.k === 'count' && cur.q) { line = cur.q.q;
     st.innerHTML = promptHTML(line, 'Cuenta en el dibujo y toca el número.') + `<div class="cscene">${pic(W.countScene.img)}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`; }
   else if (act.k === 'count') { line = `How many ${cur.w[2]}?`; st.innerHTML = promptHTML(line, 'Cuenta y toca el número.') + `<div class="scene" aria-hidden="true">${cur.scene.map(x => `<span class="thing" style="left:${(x.c % 5) * 20 + 2 + Math.random() * 4}%;top:${(x.c / 5 | 0) * 25 + 2 + Math.random() * 4}%;transform:rotate(${x.r}deg) scale(${x.s.toFixed(2)})">${pic(x.it[1], 'sm')}</span>`).join('')}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`; }
