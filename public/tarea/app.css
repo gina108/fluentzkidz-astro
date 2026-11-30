@@ -389,10 +389,10 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .hero-img .emo[hidden],.wk-top .emo[hidden]{display:none}
 
 /* Bubbles game (same look as the Spanish-call Bubble Pop) */
-.bubbles{position:relative;height:min(58vh,480px);border-radius:28px;overflow:hidden;touch-action:none;background:radial-gradient(120% 80% at 50% 0%,#2a6fd6 0%,#174a9e 45%,#0d2a66 100%);box-shadow:0 6px 0 var(--g-dk)}
-.bubbles .bubble{position:absolute;top:0;left:0;z-index:1;width:clamp(72px,23vw,100px);aspect-ratio:1;margin:calc(clamp(72px,23vw,100px)/-2) 0 0 calc(clamp(72px,23vw,100px)/-2);cursor:pointer;will-change:transform;animation:bubble-in .25s ease-out;-webkit-tap-highlight-color:transparent}
-.bubbles .skin{position:relative;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,10vw,46px);user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,255,255,.22) 45%,rgba(120,180,255,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(60,110,200,.35),0 4px 12px rgba(0,0,0,.35);animation:bubble-bob 3.2s ease-in-out var(--bob,0s) infinite alternate}
-.bubbles .skin img{width:66%;height:66%;object-fit:cover;border-radius:50%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.bubbles{position:relative;height:min(62vh,540px);border-radius:28px;overflow:hidden;touch-action:none;background:radial-gradient(120% 80% at 50% 0%,#2a6fd6 0%,#174a9e 45%,#0d2a66 100%);box-shadow:0 6px 0 var(--g-dk)}
+.bubbles .bubble{position:absolute;top:0;left:0;z-index:1;width:clamp(100px,31vw,140px);aspect-ratio:1;margin:calc(clamp(100px,31vw,140px)/-2) 0 0 calc(clamp(100px,31vw,140px)/-2);cursor:pointer;will-change:transform;animation:bubble-in .25s ease-out;-webkit-tap-highlight-color:transparent}
+.bubbles .skin{position:relative;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(46px,13vw,62px);user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,255,255,.22) 45%,rgba(120,180,255,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(60,110,200,.35),0 4px 12px rgba(0,0,0,.35);animation:bubble-bob 3.2s ease-in-out var(--bob,0s) infinite alternate}
+.bubbles .skin img{width:74%;height:74%;object-fit:cover;border-radius:50%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .bubbles .skin.v1{background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(220,255,250,.22) 45%,rgba(85,220,200,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(20,150,140,.35),0 4px 12px rgba(0,0,0,.35)}
 .bubbles .skin.v2{background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,235,250,.22) 45%,rgba(225,140,235,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(160,70,190,.35),0 4px 12px rgba(0,0,0,.35)}
 .bubbles .skin::after{content:"";position:absolute;left:16%;top:11%;width:28%;height:16%;border-radius:50%;background:rgba(255,255,255,.8);filter:blur(1.5px);transform:rotate(-28deg);pointer-events:none}
@@ -474,3 +474,12 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .ns-row .ns-card:nth-child(n+2) .ns-img{width:min(26vw,110px);font-size:54px}
 .ns-card b{font-family:Fredoka,sans-serif;font-size:22px;color:var(--blue);text-transform:capitalize}
 .cheer:has(.new-stk){background:rgba(0,0,0,.35)}
+
+/* ---------- words page before the story ---------- */
+.rv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.rv-grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rv{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:24px;padding:8px 6px 8px;box-shadow:0 6px 0 var(--g-dk,#0E7A47);font-size:clamp(46px,13vw,64px);line-height:1}
+.rv .pic-img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;position:static;margin:0}
+.rv b{font-family:Fredoka,sans-serif;font-size:clamp(17px,4.8vw,21px);font-weight:600;color:var(--blue);text-transform:capitalize;line-height:1.1}
+.rv.heard{box-shadow:0 0 0 4px var(--yellow,#F2C428),0 6px 0 4px var(--yellow-dk,#C99A0E)}
+.rv.wig{animation:wig .5s}

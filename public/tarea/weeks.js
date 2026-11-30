@@ -67,7 +67,7 @@ K3: [
   },
   {
     id: '2026-w2-snowman', start: '2026-11-30', title: 'Our Snowman', es: 'Nuestro muñeco de nieve',
-    icon: '/tarea/stories/snowman/snowman.jpg',
+    icon: '/tarea/stories/snowman/snowman.jpg?v=2',
     acts: ['story','memory','listen','count','dress','quiz'],   // no Directions card this week (the Snowman game replaces it)
     story: {
       pages: [
@@ -77,9 +77,9 @@ K3: [
         { img: '/tarea/stories/snowman/p3.jpg',    text: 'The **teacher** gives him a **red** **scarf**.' }
       ]
     },
-    words: [['snowman','/tarea/stories/snowman/snowman.jpg','snowmen'],['boy','/tarea/stories/snowman/boy.jpg','boys'],['girl','/tarea/stories/snowman/girl.jpg','girls'],
-            ['teacher','/tarea/stories/snowman/teacher.jpg','teachers'],['nose','/tarea/stories/snowman/nose.jpg','noses'],['scarf','/tarea/stories/snowman/scarf.jpg','scarves'],
-            ['hat','/tarea/stories/snowman/hat.jpg','hats']],
+    words: [['snowman','/tarea/stories/snowman/snowman.jpg?v=2','snowmen'],['boy','/tarea/stories/snowman/boy.jpg?v=2','boys'],['girl','/tarea/stories/snowman/girl.jpg?v=2','girls'],
+            ['teacher','/tarea/stories/snowman/teacher.jpg?v=2','teachers'],['nose','/tarea/stories/snowman/carrot.jpg','noses'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],
+            ['hat','/tarea/stories/snowman/hat.jpg?v=2','hats']],
     questions: [
       { q: 'Who makes the snowman?',       a: 'boy',  opts: ['boy','girl','teacher'] },
       { q: 'What does the girl give him?', a: 'nose', opts: ['nose','scarf','hat'] }
@@ -104,7 +104,7 @@ K3: [
       ]
     },
     /* no count picture yet (countScene): Count mixes these in a random scene */
-    count: [['snowman','⛄','snowmen'],['carrot','🥕','carrots'],['scarf','🧣','scarves'],['snowflake','❄️','snowflakes'],['hat','🎩','hats']],
+    count: [['snowman','/tarea/stories/snowman/snowman.jpg?v=2','snowmen'],['carrot','/tarea/stories/snowman/carrot.jpg','carrots'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],['snowflake','/tarea/stories/snowman/snowflake.jpg','snowflakes'],['hat','/tarea/stories/snowman/hat.jpg?v=2','hats']],
     say: ['snowman','nose','scarf','boy'],
     colors: ['red','orange','white','blue'], countMax: 6, trace: ['S','s','3']
   }
@@ -116,14 +116,14 @@ K2: [
     id: '2026-k2-w1-caterpillar', start: '2026-11-30', title: 'Little Caterpillar', es: 'La pequeña oruga',
     icon: '/tarea/stories/caterpillar/caterpillar.jpg',
     acts: ['story','bubble','listen','count','quiz'],
-    /* pictures used in Listen & tap: words from the list below, or [word, picture, '', spoken line] */
+    /* pictures used in Listen & tap: words from the list below, or [word, picture] */
     listen: ['caterpillar','leaf','butterfly',
              ['eat',   '/tarea/stories/caterpillar/eat.jpg',   '', 'Tap eat!'],
              ['sleep', '/tarea/stories/caterpillar/sleep.jpg', '', 'Tap sleep!']],
-    /* pictures used in the Bubbles game: words from the list above, or [word, picture, '', spoken line] */
+    /* pictures used in the Bubbles game: words from the list above, or [word, picture] */
     bubble: ['caterpillar','leaf','butterfly',
-             ['eat',   '/tarea/stories/caterpillar/eat.jpg',   '', 'Pop eat!'],
-             ['sleep', '/tarea/stories/caterpillar/sleep.jpg', '', 'Pop sleep!']],
+             ['eat',   '/tarea/stories/caterpillar/eat.jpg',   ''],
+             ['sleep', '/tarea/stories/caterpillar/sleep.jpg', '']],
     story: {
       pages: [
         { img: '/tarea/stories/caterpillar/cover.jpg', text: 'Little Caterpillar' },
@@ -154,13 +154,13 @@ K2: [
     id: '2026-k2-w2-bee', start: '2026-12-07', title: 'Little Bee', es: 'La pequeña abeja',
     icon: '/tarea/stories/bee/bee.jpg',
     acts: ['story','bubble','listen','count','quiz','colors'],
-    /* story pages use the stickers until the illustrations arrive */
     story: {
+      review: ['bee','wings','flower','honey'],
       pages: [
-        { img: '/tarea/stories/bee/bee.jpg', text: 'Little Bee' },
-        { img: '/tarea/stories/bee/bee.jpg', text: 'The **bee** is **yellow**.' },
-        { img: '/tarea/stories/bee/wings.jpg', text: 'The **bee** has **wings**.' },
-        { img: '/tarea/stories/bee/flower.jpg', text: 'The **bee** can **fly**!' }
+        { img: '/tarea/stories/bee/cover.jpg', text: 'Little Bee' },
+        { img: '/tarea/stories/bee/p1.jpg', text: 'The **bee** is **yellow**.' },
+        { img: '/tarea/stories/bee/p2.jpg', text: 'The **bee** has **wings**.' },
+        { img: '/tarea/stories/bee/p3.jpg', text: 'The **bee** can **fly**!' }
       ]
     },
     words: [['bee','/tarea/stories/bee/bee.jpg','bees'],['wings','/tarea/stories/bee/wings.jpg','wings'],['flower','/tarea/stories/bee/flower.jpg','flowers'],

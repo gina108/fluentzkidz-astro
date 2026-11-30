@@ -293,7 +293,7 @@ function build(k) {
   if (k === 'colors') { const pool = [...new Set([...W.colors, ...Object.keys(HEX)])]; return shuffle([...W.colors, ...pick(W.colors, 1)]).map(c => ({ c, opts: shuffle([c, ...pick(pool.filter(x => x !== c), 2)]) })); }
   if (k === 'say') return W.say.map(s => ({ w: W.words.find(x => x[0] === s) || [s, '⭐', s] }));
   if (k === 'trace') return W.trace.map(g => ({ g }));
-  if (k === 'story') return W.story.pages.map((p, i) => ({ p, i }));
+  if (k === 'story') { const rv = reviewOf(W); return (rv.length >= 2 ? [{ review: rv, p: {} }] : []).concat(W.story.pages.map((p, i) => ({ p, i }))); }
 }
 function start(k) { act = ACTS.find(a => a.k === k); rounds = build(k); round = 0; log = []; $('actName').textContent = tOf(act); show('play'); draw(); }
 function dots() { $('actCount').textContent = act.k === 'story' ? '' : `${Math.min(round + 1, rounds.length)} / ${rounds.length}`; $('ptrackFill').style.width = (round / rounds.length * 100) + '%'; }
@@ -338,18 +338,26 @@ function draw() {
   }
   if (act.k === 'colors') { line = `Which one is ${cur.c}?`; st.innerHTML = promptHTML('Listen!', 'Toca el globo del color.', false) + `<div class="opts">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o)}">${balloon(HEX[o])}</button>`).join('')}</div>`; }
   if (act.k === 'say') { line = `Say: ${cur.w[0]}.`; st.innerHTML = promptHTML(cur.w[0], 'Escucha y graba tu voz diciendo la palabra.') + `<div class="big" aria-hidden="true">${pic(cur.w[1])}</div><div class="rec" id="rec"></div><div class="recmsg" id="recmsg"></div>`; recUI('idle'); }
-  if (act.k === 'story') {
+  if (act.k === 'story' && cur.review) {   // words page before the story
+    line = cur.review.map(x => x[0]).join('. ') + '.';
+    st.innerHTML = promptHTML('Words', 'Toca cada dibujo para escuchar la palabra.') +
+      `<div class="rv-grid${cur.review.length === 4 ? ' n4' : ''}">${cur.review.map(x => `<button class="rv" data-w="${esc(x[0])}">${pic(x[1])}<b>${esc(x[0])}</b></button>`).join('')}</div>
+      <div class="snav"><button class="circ white" id="sPrev" disabled aria-label="Página anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span class="sdots">${rounds.map((_, i) => `<i class="${i === round ? 'c' : ''}"></i>`).join('')}</span>
+        <button class="btn pink" id="sNext">Story<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+    $('sNext').onclick = () => { log.push({ item: 'words', tries: 1 }); next(); };
+  } else if (act.k === 'story') {
     line = cur.p.text.replace(/\*\*/g, '');
     const txt = esc(cur.p.text).replace(/\*\*(.+?)\*\*/g, (_, w) => `<button class="kw" data-w="${w}">${w}</button>`);
     const last = round === rounds.length - 1;
     st.innerHTML = `<div class="spic">${pic(cur.p.img)}</div>
       <div class="stext-card"><button class="say pulse" id="say" aria-label="Escuchar otra vez">${SPK}</button><p class="stext">${txt}</p></div>
       ${cur.p.text.includes('**') ? '<p class="note">Toca una palabra rosa para escucharla.</p>' : ''}
-      <div class="snav"><button class="circ white" id="sPrev" ${round ? '' : 'disabled'} aria-label="Página anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="snav"><button class="circ white" id="sPrev" ${round && !rounds[round - 1].review ? '' : 'disabled'} aria-label="Página anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <span class="sdots" aria-label="Página ${round + 1} de ${rounds.length}">${rounds.map((_, i) => `<i class="${i < round ? 'd' : i === round ? 'c' : ''}"></i>`).join('')}</span>
         <button class="btn pink" id="sNext">${last ? 'The end!' : 'Next'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
     $('sPrev').onclick = () => { if (round) { round--; log.pop(); draw(); } };
-    $('sNext').onclick = () => { log.push({ item: 'page ' + (round + 1), tries: 1 }); if (last) say('The end!'); setTimeout(next, last ? 900 : 0); };
+    $('sNext').onclick = () => { log.push({ item: 'page ' + (cur.i + 1), tries: 1 }); if (last) say('The end!'); setTimeout(next, last ? 900 : 0); };
   }
   if (act.k === 'trace') { line = `Trace the ${/\d/.test(cur.g) ? 'number' : 'letter'} ${cur.g}.`; st.innerHTML = promptHTML(line) + `<div class="trace" id="tr"><canvas id="cv"></canvas></div><div class="tools"><button class="btn white sm" id="clr">Borrar</button></div>`; setupTrace(); }
   const src = act.k === 'story' ? cur.p.audio : null;
@@ -359,6 +367,8 @@ function draw() {
 $('stage').addEventListener('click', e => {
   const cd = e.target.closest('.card-m'); if (cd && act.k === 'memory') { flip(cd); return; }
   const hr = e.target.closest('.hear'); if (hr) { say(hr.dataset.w); return; }
+  const rv = e.target.closest('.rv'); if (rv) { rv.classList.add('heard'); rv.classList.remove('wig'); void rv.offsetWidth; rv.classList.add('wig'); say(rv.dataset.w, soundOf(rv.dataset.w));
+    if (!$('stage').querySelector('.rv:not(.heard)')) $('sNext').classList.add('pulse'); return; }
   const kw = e.target.closest('.kw'); if (kw) { say(kw.dataset.w, soundOf(kw.dataset.w)); return; }
   const b = e.target.closest('.opt'); if (!b || locked) return; const i = +b.dataset.i; let ok = false, item = '';
   if (act.k === 'listen') { ok = cur.opts[i] === cur.ans; item = cur.ans[0]; }
@@ -371,8 +381,8 @@ $('stage').addEventListener('click', e => {
 });
 /* ---------- Bubbles (like the Spanish-call Bubble Pop): picture bubbles drift and bounce;
    each round names one picture, the child pops as many of it as they can before time runs out ---------- */
-const popLine = w => w[3] || `Pop the ${w[0]}!`;   // a word can bring its own line, e.g. ['sleep', img, '', 'Pop sleep!']
-const BUB_ROUND_MS = 15000, BUB_REPEAT_MS = 3500, BUB_N = 10, BUB_R = 0.1;
+const popLine = w => w[0].charAt(0).toUpperCase() + w[0].slice(1) + '!';   // just the word: "Butterfly!"
+const BUB_ROUND_MS = 15000, BUB_REPEAT_MS = 3500, BUB_N = 8, BUB_R = 0.15;
 let actx = null;
 function sfx(kind) {
   try {
@@ -391,7 +401,13 @@ function setupBubbles() {
   const area = $('bub'), st = $('stage'), words = rounds.map(r => r.w), bubs = new Map();
   let id = 1, score = 0, misses = 0, pops = 0, t0 = performance.now(), last = t0, raf = 0, speakT = 0, ended = false;
   sfx('init');
-  const spawn = w => { const b = { id: id++, w, x: BUB_R + Math.random() * (1 - 2 * BUB_R), y: BUB_R + Math.random() * (1 - 2 * BUB_R),
+  const W0 = area.clientWidth || 1, H0 = area.clientHeight || 1;
+  const spot = () => { let best = null, bd = -1;   // pick the emptiest of a few random places, so bubbles don't start on top of each other
+    for (let t = 0; t < 24; t++) { const x = BUB_R + Math.random() * (1 - 2 * BUB_R), y = BUB_R + Math.random() * (1 - 2 * BUB_R);
+      let d = 1e9; for (const o of bubs.values()) d = Math.min(d, Math.hypot((o.x - x) * W0, (o.y - y) * H0));
+      if (d > bd) { bd = d; best = { x, y }; } }
+    return best; };
+  const spawn = w => { const p0 = spot(); const b = { id: id++, w, x: p0.x, y: p0.y,
       vx: (Math.random() * 2 - 1) * .12, vy: (Math.random() * 2 - 1) * .12 };
     b.el = document.createElement('div'); b.el.className = 'bubble'; b.el.dataset.id = b.id;
     b.el.innerHTML = `<div class="skin v${b.id % 3}" style="--bob:${(b.id % 5) * -.7}s">${pic(w[1])}</div>`;
@@ -419,6 +435,19 @@ function setupBubbles() {
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.x < BUB_R) { b.x = BUB_R; b.vx = Math.abs(b.vx); } if (b.x > 1 - BUB_R) { b.x = 1 - BUB_R; b.vx = -Math.abs(b.vx); }
       if (b.y < BUB_R) { b.y = BUB_R; b.vy = Math.abs(b.vy); } if (b.y > 1 - BUB_R) { b.y = 1 - BUB_R; b.vy = -Math.abs(b.vy); }
+    }
+    /* bubbles bounce off each other instead of piling up */
+    const list = [...bubs.values()], D = ((list[0] && list[0].el.offsetWidth) || 100) * .92;
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], c = list[j], dx = (c.x - a.x) * W, dy = (c.y - a.y) * H, d = Math.hypot(dx, dy);
+      if (d >= D || d === 0) continue;
+      const nx = dx / d, ny = dy / d, push = (D - d) / 2;
+      a.x -= nx * push / W; a.y -= ny * push / H; c.x += nx * push / W; c.y += ny * push / H;
+      const va = a.vx * W * nx + a.vy * H * ny, vc = c.vx * W * nx + c.vy * H * ny;
+      if (va - vc > 0) { const k = va - vc; a.vx -= k * nx / W; a.vy -= k * ny / H; c.vx += k * nx / W; c.vy += k * ny / H; }
+    }
+    for (const b of list) {
+      b.x = Math.min(1 - BUB_R, Math.max(BUB_R, b.x)); b.y = Math.min(1 - BUB_R, Math.max(BUB_R, b.y));
       b.el.style.transform = `translate(${b.x * W}px,${b.y * H}px)`;
     }
     const left = 1 - (now - t0) / BUB_ROUND_MS; $('bpT').style.width = Math.max(0, left * 100) + '%';
@@ -580,6 +609,13 @@ function setupTrace() {
 }
 
 /* ---------- sticker album: every finished activity gives one of the week's word stickers ---------- */
+/* the words page before a story: the week's pictures whose word is in the story (or story.review: ['boy','girl',...]) */
+function reviewOf(w) {
+  const pool = stickersOf(w), find = x => pool.find(p => p[0] === x);
+  if (Array.isArray(w.story.review)) return w.story.review.map(x => Array.isArray(x) ? x : find(x)).filter(Boolean);
+  const text = ' ' + w.story.pages.map(p => p.text || '').join(' ').toLowerCase().replace(/[^a-z']+/g, ' ') + ' ';
+  return pool.filter(p => new RegExp(`\\b${p[0].toLowerCase().replace(/[^a-z ]/g, '')}(s|es)?\\b`).test(text)).slice(0, 8);
+}
 function stickersOf(w) {
   const seen = new Set(), out = [];
   for (const x of [...(w.words || []), ...[w.bubble, w.listen].flat().filter(Array.isArray)])
