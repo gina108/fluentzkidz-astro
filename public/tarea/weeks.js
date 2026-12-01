@@ -11,6 +11,8 @@
            (Without it, Count builds a random picture from `count` / `words`.)
    questions: story questions — the child hears q and taps the picture of a (opts: 3 words from `words`).
               With colors: true the opts are color names and show as colored squares.
+              With record: true the child presses the microphone and says the answer (say: 'The boy');
+              img shows a picture, after: is what the teacher's voice says once it's sent.
            Optional img: a picture shown with the question. names: true → the choices are spoken
            name buttons instead of pictures (each has a speaker to hear the name first).
    directions: "Put the X in the Y" — item and to must be words from `words`
@@ -82,7 +84,7 @@ K3: [
             ['teacher','/tarea/stories/snowman/teacher.jpg?v=2','teachers'],['nose','/tarea/stories/snowman/carrot.jpg','noses'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],
             ['hat','/tarea/stories/snowman/hat.jpg?v=2','hats']],
     questions: [
-      { q: 'Who makes the snowman?',       a: 'boy',  opts: ['boy','girl','teacher'] },
+      { q: 'Who makes the snowman?', record: true, say: 'The boy', img: '/tarea/stories/snowman/p1.jpg', after: 'The boy makes a snowman.' },   // answered out loud
       { q: 'What does the girl give him?', a: 'nose', opts: ['nose','scarf','hat'] }
     ],
     directions: [

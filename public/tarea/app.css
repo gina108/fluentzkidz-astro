@@ -487,3 +487,7 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 /* quiz answers that are just colors */
 .opt.swatch{padding:14px}
 .opt.swatch i{display:block;width:100%;aspect-ratio:1;border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15),0 0 0 3px rgba(0,0,0,.06)}
+
+/* a question the child answers out loud */
+.rec-ans{text-align:center;font-weight:800;color:var(--ink);margin:12px 0 4px;font-size:15px}
+.rec-ans b{font-family:Fredoka,sans-serif;font-size:22px;color:var(--blue)}

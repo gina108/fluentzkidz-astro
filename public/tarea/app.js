@@ -141,6 +141,7 @@ function say(text, src) {
   });
 }
 let sayDone = null;
+const talking = () => !!sayDone;   // a recorded line is still playing
 const VOICE_RATE = 0.9;   // her recordings play a little slower than recorded (1 = normal)
 /* go on to the next question only after the voice finishes (at least `min` ms, at most 5 s) */
 function sayThen(text, min, fn) {
@@ -293,7 +294,7 @@ function build(k) {
     const items = [...Array(n).fill(w)]; for (const d of pick(pool.filter(x => x !== w), 3)) items.push(...Array(1 + (Math.random() * 4 | 0)).fill(d));
     const cells = shuffle([...Array(20).keys()]);  // 5 x 4 grid, one thing per cell
     return { w, n, opts: shuffle([n, ...others]), scene: shuffle(items).slice(0, 20).map((it, i) => ({ it, c: cells[i], r: (Math.random() * 40 - 20) | 0, s: .85 + Math.random() * .3 })) }; }); }
-  if (k === 'quiz') return W.questions.map(q => ({ q, opts: shuffle(q.names || q.colors ? q.opts.slice() : q.opts.map(o => W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
+  if (k === 'quiz') return W.questions.map(q => q.record ? { q, opts: [] } : ({ q, opts: shuffle(q.names || q.colors ? q.opts.slice() : q.opts.map(o => W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
   if (k === 'tpr') return shuffle(W.directions).map(d => ({ d }));
   if (k === 'dress') return shuffle(W.dress.items).map(it => {
     if (!it.colors) return { it, c: '' };
@@ -320,7 +321,12 @@ function draw() {
   else if (act.k === 'count') { line = `How many ${cur.w[2]}?`; st.innerHTML = promptHTML(line, 'Cuenta y toca el número.') + `<div class="scene" aria-hidden="true">${cur.scene.map(x => `<span class="thing" style="left:${(x.c % 5) * 20 + 2 + Math.random() * 4}%;top:${(x.c / 5 | 0) * 25 + 2 + Math.random() * 4}%;transform:rotate(${x.r}deg) scale(${x.s.toFixed(2)})">${pic(x.it[1], 'sm')}</span>`).join('')}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`; }
   if (act.k === 'quiz') { line = cur.q.q;
     const img = cur.q.img ? `<div class="qpic">${pic(cur.q.img)}</div>` : '';
-    st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : cur.q.colors ? 'Escucha y toca el color.' : 'Escucha y toca la respuesta.') + img + (cur.q.colors
+    if (cur.q.record) {   // the child answers out loud: press the mic and say it
+      st.innerHTML = promptHTML(line, 'Toquen el micrófono y su hijo/a contesta en voz alta.') + img +
+        `<p class="rec-ans">Respuesta: <b>“${esc(cur.q.say || cur.q.a)}”</b></p><div class="rec" id="rec"></div><div class="recmsg" id="recmsg"></div>`;
+      recUI('idle');
+    } else
+      st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : cur.q.colors ? 'Escucha y toca el color.' : 'Escucha y toca la respuesta.') + img + (cur.q.colors
       ? `<div class="opts">${cur.opts.map((o, i) => `<button class="opt swatch" data-i="${i}" aria-label="${esc(o)}"><i style="background:${HEX[o] || o}"></i></button>`).join('')}</div>`
       : cur.q.names
       ? `<div class="names">${cur.opts.map((o, i) => `<div class="nrow"><button class="hear" data-w="${esc(o)}" aria-label="Escuchar ${esc(o)}">${SPK}</button><button class="opt name" data-i="${i}">${esc(o)}</button></div>`).join('')}</div>`
@@ -544,7 +550,7 @@ function setupDress() {
     d.onpointermove = e => { if (!down) return; d.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px) scale(1.12)`; box.classList.toggle('hot', over(e.clientX, e.clientY)); };
     d.onpointerup = e => {
       if (!down) return; down = false; d.classList.remove('lift'); box.classList.remove('hot');
-      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10) { d.style.transform = ''; unsel(); sel = d; d.classList.add('sel'); box.classList.add('hot'); say(d.getAttribute('aria-label')); return; }
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10) { d.style.transform = ''; unsel(); sel = d; d.classList.add('sel'); box.classList.add('hot'); if (!talking()) say(d.getAttribute('aria-label')); return; }   // don't cut off the instruction
       if (over(e.clientX, e.clientY)) drop(d); else d.style.transform = '';
     };
     d.onpointercancel = () => { down = false; d.classList.remove('lift'); d.style.transform = ''; box.classList.remove('hot'); };
@@ -557,7 +563,7 @@ function yay(t) { const y = document.createElement('div'); y.className = 'yay'; 
 function next() {
   round++; if (round < rounds.length) { draw(); return; }
   const had = earned(W); done[act.k] = true; saveAll(); const fresh = stickersOf(W).slice(had, earned(W));
-  const firstTry = act.k === 'say' ? log.filter(l => l.sent).length : log.filter(l => l.tries === 1).length;
+  const firstTry = act.k === 'say' ? log.filter(l => l.sent).length : log.filter(l => l.tries === 1 || l.sent).length;
   sendResult({ student_id: kid.id, week: W.id, activity: act.k, total: rounds.length, first_try: firstTry, details: log });
   const c = $('cheer'); c.innerHTML = fresh.length ? newStk(fresh) : star(act.col); c.classList.add('on'); say('You did it! Here is your sticker!');
   setTimeout(() => { c.classList.remove('on'); renderBook(); if (actsOf(W).every(a => done[a.k])) finish(); else show('wk'); }, fresh.length ? 2600 : 1800);
@@ -568,14 +574,15 @@ let mr = null, chunks = [], blob = null, stream = null, recTimer = null, audioEl
 const MIME = (() => { try { return ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; } })();
 function recUI(state) {
   const r = $('rec'), m = $('recmsg'); if (!r) return;
-  if (state === 'idle') { r.innerHTML = `<button class="mic" id="micBtn" aria-label="Grabar">${MIC}</button>`; m.textContent = 'Toquen el micrófono y su hijo/a dice la palabra.'; $('micBtn').onclick = startRec; }
+  if (state === 'idle') { r.innerHTML = `<button class="mic" id="micBtn" aria-label="Grabar">${MIC}</button>`; m.textContent = act.k === 'quiz' ? 'Toquen el micrófono y su hijo/a dice la respuesta.' : 'Toquen el micrófono y su hijo/a dice la palabra.'; $('micBtn').onclick = startRec; }
   if (state === 'live') { r.innerHTML = `<button class="mic live" id="stopBtn" aria-label="Detener">${STOP}</button>`; m.textContent = 'Grabando… toquen para terminar.'; $('stopBtn').onclick = stopRec; }
   if (state === 'review') { r.innerHTML = `<button class="btn white sm" id="playBtn">Escuchar</button><button class="btn white sm" id="againBtn">Otra vez</button><button class="btn teal sm" id="sendBtn">Enviar</button>`; m.textContent = '¿Se escucha bien? Envíen o graben otra vez.';
     $('playBtn').onclick = () => { try { audioEl && audioEl.pause(); audioEl = new Audio(URL.createObjectURL(blob)); audioEl.play(); } catch (e) {} };
     $('againBtn').onclick = () => recUI('idle'); $('sendBtn').onclick = sendRec; }
   if (state === 'sending') { r.innerHTML = '<button class="btn white sm" disabled>Enviando…</button>'; m.textContent = ''; }
-  if (state === 'nomic') { r.innerHTML = `<button class="btn white sm" id="skipBtn">Saltar esta palabra</button>`; m.textContent = 'No se pudo usar el micrófono. Permitan el micrófono en el navegador, o salten esta palabra.'; $('skipBtn').onclick = () => { log.push({ item: cur.w[0], sent: false }); next(); }; }
+  if (state === 'nomic') { r.innerHTML = `<button class="btn white sm" id="skipBtn">Saltar esta palabra</button>`; m.textContent = 'No se pudo usar el micrófono. Permitan el micrófono en el navegador, o salten esta palabra.'; $('skipBtn').onclick = () => { log.push({ item: recWord(), sent: false }); next(); }; }
 }
+const recWord = () => act.k === 'quiz' ? (cur.q.say || cur.q.a) : cur.w[0];
 async function startRec() {
   try { speechSynthesis.cancel(); } catch (e) {}
   try {
@@ -590,8 +597,8 @@ function stopRec() { clearTimeout(recTimer); try { if (mr && mr.state === 'recor
 async function sendRec() {
   recUI('sending');
   try {
-    if (!PREVIEW) await api(`/api/tarea/recording?student=${kid.id}&week=${encodeURIComponent(W.id)}&word=${encodeURIComponent(cur.w[0])}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
-    log.push({ item: cur.w[0], sent: true }); sayThen('Great job!', 900, next);
+    if (!PREVIEW) await api(`/api/tarea/recording?student=${kid.id}&week=${encodeURIComponent(W.id)}&word=${encodeURIComponent(recWord())}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
+    log.push({ item: recWord(), sent: true }); sayThen(act.k === 'quiz' && cur.q.after ? cur.q.after + ' Great job!' : 'Great job!', 900, next);
   } catch (e) { recUI('review'); $('recmsg').textContent = 'No se pudo enviar. Revisen el internet e intenten otra vez.'; }
 }
 
