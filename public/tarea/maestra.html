@@ -142,9 +142,12 @@ function render() {
       const r = latest[s.id + ':' + k];
       if (k === 'say') { const btns = (w.say || []).filter(x => clips[s.id + ':' + x]).map(x => `<button class="clip" data-id="${clips[s.id + ':' + x].id}">▶ ${esc(x)}</button>`).join('');
         return `<td><div class="clips">${btns || '<span class="c n">—</span>'}</div></td>`; }
-      if (!r) return '<td><span class="c n">—</span></td>';
+      /* questions the child answers out loud: a ▶ button for each voice answer */
+      const spoken = k === 'quiz' ? (w.questions || []).filter(q => q.record).map(q => q.say || q.a).filter(x => clips[s.id + ':' + x])
+        .map(x => `<button class="clip" data-id="${clips[s.id + ':' + x].id}">▶ ${esc(x)}</button>`).join('') : '';
+      if (!r) return spoken ? `<td><div class="clips">${spoken}</div></td>` : '<td><span class="c n">—</span></td>';
       const p = r.total ? r.first_try / r.total : 0, cls = p >= .8 ? 'g' : p >= .5 ? 'y' : 'r';
-      return `<td><span class="c ${cls}" title="${esc(fmt(r.created_at))}">${r.first_try}/${r.total}</span></td>`;
+      return `<td><span class="c ${cls}" title="${esc(fmt(r.created_at))}">${r.first_try}/${r.total}</span>${spoken ? `<div class="clips">${spoken}</div>` : ''}</td>`;
     }).join('')}</tr>`).join('') || `<tr><td colspan="${A.length + 1}" class="muted">Agrega alumnos abajo.</td></tr>`}</tbody>`;
   const miss = {}; for (const r of Object.values(latest)) { let d = []; try { d = JSON.parse(r.details || '[]'); } catch (e) {} for (const x of d) if (x.tries > 1) miss[x.item] = (miss[x.item] || 0) + 1; }
   const hard = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 12);

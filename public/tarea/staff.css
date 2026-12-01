@@ -78,3 +78,4 @@ th{font-size:14px;color:var(--muted);font-weight:800}
 .lesson input[type=date]{min-height:44px}
 details.more{margin-top:12px}
 details.more summary{cursor:pointer;font-weight:800;color:var(--blue);padding:6px 0}
+.c + .clips{margin-top:6px}
