@@ -10,6 +10,7 @@
    countScene: one picture full of things + "How many…?" questions with the right number (a).
            (Without it, Count builds a random picture from `count` / `words`.)
    questions: story questions — the child hears q and taps the picture of a (opts: 3 words from `words`).
+              With colors: true the opts are color names and show as colored squares.
            Optional img: a picture shown with the question. names: true → the choices are spoken
            name buttons instead of pictures (each has a speaker to hear the name first).
    directions: "Put the X in the Y" — item and to must be words from `words`
@@ -104,7 +105,7 @@ K3: [
       ]
     },
     /* no count picture yet (countScene): Count mixes these in a random scene */
-    count: [['snowman','/tarea/stories/snowman/snowman.jpg?v=2','snowmen'],['carrot','/tarea/stories/snowman/carrot.jpg','carrots'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],['snowflake','/tarea/stories/snowman/snowflake.jpg','snowflakes'],['hat','/tarea/stories/snowman/hat.jpg?v=2','hats']],
+    count: [['snowman','/tarea/stories/snowman/snowman.jpg?v=2','snowmen'],['boy','/tarea/stories/snowman/boy.jpg?v=2','boys'],['girl','/tarea/stories/snowman/girl.jpg?v=2','girls'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],['hat','/tarea/stories/snowman/hat.jpg?v=2','hats']],
     say: ['snowman','nose','scarf','boy'],
     colors: ['red','orange','white','blue'], countMax: 6, trace: ['S','s','3']
   }
@@ -136,6 +137,7 @@ K2: [
     words: [['caterpillar','/tarea/stories/caterpillar/caterpillar.jpg','caterpillars'],['leaf','/tarea/stories/caterpillar/leaf.jpg','leaves'],['butterfly','/tarea/stories/caterpillar/butterfly.jpg','butterflies'],
             ['flower','/tarea/stories/caterpillar/flower.jpg','flowers'],['apple','/tarea/stories/caterpillar/apple.jpg','apples'],['sun','/tarea/stories/caterpillar/sun.jpg','suns']],
     questions: [
+      { q: 'What color is the caterpillar?', a: 'green', colors: true, opts: ['green','red','blue'] },
       { q: 'What does she eat?', a: 'leaf',      opts: ['leaf','apple','flower'] },
       { q: 'What is she now?',   a: 'butterfly', opts: ['butterfly','caterpillar','flower'] }
     ],

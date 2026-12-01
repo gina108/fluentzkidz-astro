@@ -103,7 +103,7 @@ function tts(text) {
   if (!HAS_TTS) { soundHint(true); return; }
   try {
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    const mk = () => { const u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-US'; u.rate = .8; u.pitch = 1.05; if (voice) u.voice = voice;
+    const mk = () => { const u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-US'; u.rate = .75; u.pitch = 1.05; if (voice) u.voice = voice;
       u.onstart = () => { heardOnce = true; clearTimeout(hintTimer); soundHint(false); }; return u; };
     speechSynthesis.resume(); speechSynthesis.speak(mk());
     setTimeout(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending && !heardOnce) { try { speechSynthesis.speak(mk()); } catch (e) {} } }, 300);
@@ -128,13 +128,25 @@ let sayId = 0;
 function say(text, src) {
   try { speechSynthesis.cancel(); } catch (e) {}
   if (player) { player.pause(); player = null; }
+  if (sayDone) sayDone();   // anything waiting on the previous line can go on
   const list = src ? [src] : clipsFor(text);
-  if (!list) { tts(text); return; }
   const id = ++sayId;
-  const play = i => { if (id !== sayId || i >= list.length) return;
-    player = new Audio(list[i]); player.onended = () => play(i + 1);
-    player.play().then(() => { heardOnce = true; soundHint(false); }).catch(() => { if (id === sayId) tts(text); }); };
-  play(0);
+  return new Promise(res => {
+    sayDone = () => { if (sayDone && id === sayId) sayDone = null; res(); };
+    if (!list) { tts(text); setTimeout(res, Math.min(4500, 700 + text.length * 75)); return; }
+    const play = i => { if (id !== sayId) return res(); if (i >= list.length) { if (id === sayId) sayDone = null; return res(); }
+      player = new Audio(list[i]); player.playbackRate = VOICE_RATE; player.preservesPitch = true; player.onended = () => play(i + 1); player.onerror = () => play(i + 1);
+      player.play().then(() => { heardOnce = true; soundHint(false); }).catch(() => { if (id === sayId) { tts(text); setTimeout(res, Math.min(4500, 700 + text.length * 75)); } else res(); }); };
+    play(0);
+  });
+}
+let sayDone = null;
+const VOICE_RATE = 0.9;   // her recordings play a little slower than recorded (1 = normal)
+/* go on to the next question only after the voice finishes (at least `min` ms, at most 5 s) */
+function sayThen(text, min, fn) {
+  let gone = false; const go = () => { if (!gone) { gone = true; fn(); } };
+  Promise.all([say(text), new Promise(r => setTimeout(r, min))]).then(() => setTimeout(go, 250));
+  setTimeout(go, 5000);
 }
 const soundOf = w => (W && W.sounds && W.sounds[w.toLowerCase()]) || null;
 
@@ -281,7 +293,7 @@ function build(k) {
     const items = [...Array(n).fill(w)]; for (const d of pick(pool.filter(x => x !== w), 3)) items.push(...Array(1 + (Math.random() * 4 | 0)).fill(d));
     const cells = shuffle([...Array(20).keys()]);  // 5 x 4 grid, one thing per cell
     return { w, n, opts: shuffle([n, ...others]), scene: shuffle(items).slice(0, 20).map((it, i) => ({ it, c: cells[i], r: (Math.random() * 40 - 20) | 0, s: .85 + Math.random() * .3 })) }; }); }
-  if (k === 'quiz') return W.questions.map(q => ({ q, opts: shuffle(q.names ? q.opts.slice() : q.opts.map(o => W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
+  if (k === 'quiz') return W.questions.map(q => ({ q, opts: shuffle(q.names || q.colors ? q.opts.slice() : q.opts.map(o => W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
   if (k === 'tpr') return shuffle(W.directions).map(d => ({ d }));
   if (k === 'dress') return shuffle(W.dress.items).map(it => {
     if (!it.colors) return { it, c: '' };
@@ -308,7 +320,9 @@ function draw() {
   else if (act.k === 'count') { line = `How many ${cur.w[2]}?`; st.innerHTML = promptHTML(line, 'Cuenta y toca el número.') + `<div class="scene" aria-hidden="true">${cur.scene.map(x => `<span class="thing" style="left:${(x.c % 5) * 20 + 2 + Math.random() * 4}%;top:${(x.c / 5 | 0) * 25 + 2 + Math.random() * 4}%;transform:rotate(${x.r}deg) scale(${x.s.toFixed(2)})">${pic(x.it[1], 'sm')}</span>`).join('')}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`; }
   if (act.k === 'quiz') { line = cur.q.q;
     const img = cur.q.img ? `<div class="qpic">${pic(cur.q.img)}</div>` : '';
-    st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : 'Escucha y toca la respuesta.') + img + (cur.q.names
+    st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : cur.q.colors ? 'Escucha y toca el color.' : 'Escucha y toca la respuesta.') + img + (cur.q.colors
+      ? `<div class="opts">${cur.opts.map((o, i) => `<button class="opt swatch" data-i="${i}" aria-label="${esc(o)}"><i style="background:${HEX[o] || o}"></i></button>`).join('')}</div>`
+      : cur.q.names
       ? `<div class="names">${cur.opts.map((o, i) => `<div class="nrow"><button class="hear" data-w="${esc(o)}" aria-label="Escuchar ${esc(o)}">${SPK}</button><button class="opt name" data-i="${i}">${esc(o)}</button></div>`).join('')}</div>`
       : `<div class="opts">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`); }
   if (act.k === 'bubble' && round === 0) { line = popLine(cur.w);
@@ -357,7 +371,7 @@ function draw() {
         <span class="sdots" aria-label="Página ${round + 1} de ${rounds.length}">${rounds.map((_, i) => `<i class="${i < round ? 'd' : i === round ? 'c' : ''}"></i>`).join('')}</span>
         <button class="btn pink" id="sNext">${last ? 'The end!' : 'Next'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
     $('sPrev').onclick = () => { if (round) { round--; log.pop(); draw(); } };
-    $('sNext').onclick = () => { log.push({ item: 'page ' + (cur.i + 1), tries: 1 }); if (last) say('The end!'); setTimeout(next, last ? 900 : 0); };
+    $('sNext').onclick = () => { log.push({ item: 'page ' + (cur.i + 1), tries: 1 }); if (last) sayThen('The end!', 900, next); else next(); };
   }
   if (act.k === 'trace') { line = `Trace the ${/\d/.test(cur.g) ? 'number' : 'letter'} ${cur.g}.`; st.innerHTML = promptHTML(line) + `<div class="trace" id="tr"><canvas id="cv"></canvas></div><div class="tools"><button class="btn white sm" id="clr">Borrar</button></div>`; setupTrace(); }
   const src = act.k === 'story' ? cur.p.audio : null;
@@ -372,11 +386,11 @@ $('stage').addEventListener('click', e => {
   const kw = e.target.closest('.kw'); if (kw) { say(kw.dataset.w, soundOf(kw.dataset.w)); return; }
   const b = e.target.closest('.opt'); if (!b || locked) return; const i = +b.dataset.i; let ok = false, item = '';
   if (act.k === 'listen') { ok = cur.opts[i] === cur.ans; item = cur.ans[0]; }
-  if (act.k === 'quiz') { ok = (cur.q.names ? cur.opts[i] : cur.opts[i][0]) === cur.q.a; item = cur.q.a; }
+  if (act.k === 'quiz') { ok = (cur.q.names || cur.q.colors ? cur.opts[i] : cur.opts[i][0]) === cur.q.a; item = cur.q.a; }
   if (act.k === 'count') { ok = cur.opts[i] === cur.n; item = String(cur.n); }
   if (act.k === 'colors') { ok = cur.opts[i] === cur.c; item = cur.c; }
   tries++;
-  if (ok) { locked = true; b.classList.add('ok'); log.push({ item, tries }); say(`Yes! ${item}! Great job!`); yay(`Yes! ${item}! Great job!`); setTimeout(next, 1500); }
+  if (ok) { locked = true; b.classList.add('ok'); log.push({ item, tries }); yay(`Yes! ${item}! Great job!`); sayThen(`Yes! ${item}! Great job!`, 1200, next); }
   else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); say('Try again!'); }
 });
 /* ---------- Bubbles (like the Spanish-call Bubble Pop): picture bubbles drift and bounce;
@@ -477,7 +491,7 @@ function flip(cd) {
   if (a.dataset.w === cd.dataset.w) {
     a.classList.add('done'); cd.classList.add('done'); mem.matched++;
     log.push({ item: cd.dataset.w, tries: 1 + mem.misses }); mem.misses = 0;
-    if (mem.matched < rounds.length) { round++; dots(); } else setTimeout(() => { say('Great job!'); next(); }, 900);
+    if (mem.matched < rounds.length) { round++; dots(); } else setTimeout(() => sayThen('Great job!', 600, next), 600);
   } else { mem.misses++; mem.busy = true; setTimeout(() => { a.classList.remove('up'); cd.classList.remove('up'); mem.busy = false; }, 1100); }
 }
 
@@ -489,7 +503,7 @@ function setupDrag() {
     d.style.transform = ''; d.classList.remove('sel'); sel = null;
     if (!z || locked) return; tries++;
     if (d.dataset.it === cur.d.item && z.dataset.z === cur.d.to) {
-      locked = true; d.classList.add('gone'); z.classList.add('ok'); log.push({ item: cur.d.say, tries }); say('Yes! Great job!'); yay('Yes! Great job!'); setTimeout(next, 1500);
+      locked = true; d.classList.add('gone'); z.classList.add('ok'); log.push({ item: cur.d.say, tries }); yay('Yes! Great job!'); sayThen('Yes! Great job!', 1200, next);
     } else { d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); say('Try again!'); }
   };
   for (const d of st.querySelectorAll('.drag')) {
@@ -521,7 +535,7 @@ function setupDress() {
       im.style.cssText = `left:${it.x}%;top:${it.y}%;width:${it.wd}%;z-index:${2 + W.dress.items.indexOf(it)}`;
       box.append(im); const name = (cur.c ? cur.c + ' ' : '') + it.w; log.push({ item: name, tries });
       const last = round === rounds.length - 1, msg = last ? (W.dress.done || 'Great job!') : `Yes! The ${name}!`;
-      say(msg); yay(msg); setTimeout(() => { const y = st.querySelector('.yay'); if (y) y.remove(); next(); }, last ? 2200 : 1300);
+      yay(msg); sayThen(msg, last ? 2200 : 1300, () => { const y = st.querySelector('.yay'); if (y) y.remove(); next(); });
     } else { d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); say('Try again! ' + dressLine(cur)); }
   };
   for (const d of st.querySelectorAll('.drag')) {
@@ -577,7 +591,7 @@ async function sendRec() {
   recUI('sending');
   try {
     if (!PREVIEW) await api(`/api/tarea/recording?student=${kid.id}&week=${encodeURIComponent(W.id)}&word=${encodeURIComponent(cur.w[0])}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
-    log.push({ item: cur.w[0], sent: true }); say('Great job!'); setTimeout(next, 900);
+    log.push({ item: cur.w[0], sent: true }); sayThen('Great job!', 900, next);
   } catch (e) { recUI('review'); $('recmsg').textContent = 'No se pudo enviar. Revisen el internet e intenten otra vez.'; }
 }
 
@@ -604,7 +618,7 @@ function setupTrace() {
   function check() {
     if (!targets.length) return; const d = ux.getImageData(0, 0, S, S).data; let hit = 0;
     for (const [x, y] of targets) if (d[(y * S + x) * 4 + 3] > 0) hit++;
-    if (hit / targets.length >= .72) { ok = true; log.push({ item: cur.g, tries: tries + 1, strokes }); say(`Yes! ${cur.g}! Great job!`); setTimeout(next, 1500); }
+    if (hit / targets.length >= .72) { ok = true; log.push({ item: cur.g, tries: tries + 1, strokes }); sayThen(`Yes! ${cur.g}! Great job!`, 1200, next); }
   }
 }
 
