@@ -332,7 +332,7 @@ function draw() {
       ? `<div class="names">${cur.opts.map((o, i) => `<div class="nrow"><button class="hear" data-w="${esc(o)}" aria-label="Escuchar ${esc(o)}">${SPK}</button><button class="opt name" data-i="${i}">${esc(o)}</button></div>`).join('')}</div>`
       : `<div class="opts">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`); }
   if (act.k === 'bubble' && round === 0) { line = popLine(cur.w);
-    st.innerHTML = promptHTML(line, 'Revienta todas las burbujas con ese dibujo.') + `<div class="bubbles" id="bub"></div>`; setupBubbles(); }
+    st.innerHTML = `<div class="bp-ask">${promptHTML(line)}</div><div class="bubbles" id="bub"></div>`; setupBubbles(); }
   if (act.k === 'tpr') {
     line = cur.d.say; const zones = [...new Set(W.directions.map(d => d.to))], items = [...new Set(W.directions.map(d => d.item))];
     const P = w => (W.words.find(x => x[0] === w) || [w, '⭐'])[1];
@@ -421,6 +421,7 @@ function setupBubbles() {
   const area = $('bub'), st = $('stage'), words = rounds.map(r => r.w), bubs = new Map();
   let id = 1, score = 0, misses = 0, pops = 0, t0 = performance.now(), last = t0, raf = 0, speakT = 0, ended = false;
   sfx('init');
+  area.style.height = Math.round(Math.min(760, Math.max(400, innerHeight - area.getBoundingClientRect().top - 16))) + 'px';   // fill the rest of the screen
   const W0 = area.clientWidth || 1, H0 = area.clientHeight || 1;
   const spot = () => { let best = null, bd = -1;   // pick the emptiest of a few random places, so bubbles don't start on top of each other
     for (let t = 0; t < 24; t++) { const x = BUB_R + Math.random() * (1 - 2 * BUB_R), y = BUB_R + Math.random() * (1 - 2 * BUB_R);

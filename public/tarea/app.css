@@ -491,3 +491,9 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 /* a question the child answers out loud */
 .rec-ans{text-align:center;font-weight:800;color:var(--ink);margin:12px 0 4px;font-size:15px}
 .rec-ans b{font-family:Fredoka,sans-serif;font-size:22px;color:var(--blue)}
+
+/* bubble pop: a slim instruction bar so the bubbles get the room */
+.bp-ask .ask{padding:6px 14px 6px 6px;border-radius:999px;gap:12px;box-shadow:0 5px 0 var(--g-dk);margin-bottom:10px}
+.bp-ask .ask.row .say{width:48px;height:48px;box-shadow:0 4px 0 var(--blue-dk)}
+.bp-ask .say svg{width:24px;height:24px}
+.bp-ask .ask-txt b{font-size:26px}
