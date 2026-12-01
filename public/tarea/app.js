@@ -323,7 +323,7 @@ function draw() {
     const img = cur.q.img ? `<div class="qpic">${pic(cur.q.img)}</div>` : '';
     if (cur.q.record) {   // the child answers out loud: press the mic and say it
       st.innerHTML = promptHTML(line, 'Toquen el micrófono y su hijo/a contesta en voz alta.') + img +
-        `<p class="rec-ans">Respuesta: ${(cur.q.answers || [cur.q.say || cur.q.a]).map(x => `<b>“${esc(x)}”</b>`).join(' o ')}</p><div class="rec" id="rec"></div><div class="recmsg" id="recmsg"></div>`;
+        `<div class="rec" id="rec"></div><div class="recmsg" id="recmsg"></div>`;
       recUI('idle');
     } else
       st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : cur.q.colors ? 'Escucha y toca el color.' : 'Escucha y toca la respuesta.') + img + (cur.q.colors
