@@ -248,7 +248,13 @@ window.ALL_LESSONS = (() => { const seen = {}, out = [];
   for (const [set, list] of Object.entries(window.WEEK_SETS))
     for (const w of list) if (!seen[w.id]) { seen[w.id] = 1; out.push(Object.assign({ set }, w)); }
   return out; })();
+/* "Prueba" = test class: every lesson of every group, all open now, for trying out the activities */
+window.WEEK_SETS.Prueba = window.ALL_LESSONS;
 window.lessonsFor = (content, schedule) => {
+  if (content === 'Prueba') {   // one lesson per week from Nov 23, so each has its own row on the calendar
+    const d0 = new Date(2026, 10, 23), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return window.ALL_LESSONS.map((w, i) => Object.assign({}, w, { open: true, start: ymd(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7 * i)) }));
+  }
   const rows = {}; for (const r of schedule || []) rows[r.lesson_id] = r;
   const own = new Set((window.WEEK_SETS[content] || window.WEEK_SETS.K3 || []).map(w => w.id));
   const out = [];

@@ -213,7 +213,7 @@ const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const TODAY = ymd(new Date());
 const weekOf = day => { const k = ymd(day); return WEEKS.find(w => w.start && k >= w.start && k <= ymd(addDays(parse(w.start), 6))); };
-const isOpen = w => !w.start || w.start <= TODAY;
+const isOpen = w => !w.start || w.start <= TODAY || !!w.open;   // open: test class sees everything now
 const latest = () => WEEKS.filter(isOpen).sort((a, b) => (b.start || '').localeCompare(a.start || ''))[0] || WEEKS[0];
 const nDone = w => actsOf(w).filter(a => (allDone[w.id] || {})[a.k]).length;
 const saveAll = () => { if (!PREVIEW) store.set(`k3:all:${kid.id}`, allDone); };
@@ -223,9 +223,14 @@ async function openHome() {
   $('hiName').textContent = kid.name; $('hiAva').textContent = (kid.name || '?').trim().charAt(0).toUpperCase();
   allDone = PREVIEW ? allDone : store.get(`k3:all:${kid.id}`, {});
   const L = latest(); calMonth = calMonth || (L.start ? parse(L.start) : new Date());
-  renderHome(); show('home'); if (PREVIEW) return; flush();
-  try { const p = await api(`/api/tarea/progress?student=${kid.id}`);
-    for (const [w, acts] of Object.entries(p.weeks || {})) { allDone[w] = allDone[w] || {}; for (const a of acts) allDone[w][a] = true; }
+  renderHome(); show('home'); if (PREVIEW) return;
+  const id = kid.id; await flush();
+  try { const p = await api(`/api/tarea/progress?student=${id}`); if (!kid || kid.id !== id) return;
+    /* the server's list is the truth (so a reset by the teacher also clears the phone); results still waiting to be sent count too */
+    const fresh = {}, mark = (w, a) => { (fresh[w] = fresh[w] || {})[a] = true; };
+    for (const [w, acts] of Object.entries(p.weeks || {})) for (const a of acts) mark(w, a);
+    for (const r of queue) if (r.student_id === id) mark(r.week, r.activity);
+    allDone = fresh; done = allDone[W.id] = allDone[W.id] || {};
     saveAll(); renderHome(); } catch (e) {}
 }
 function renderHome() {
