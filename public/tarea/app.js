@@ -294,7 +294,7 @@ function build(k) {
     const items = [...Array(n).fill(w)]; for (const d of pick(pool.filter(x => x !== w), 3)) items.push(...Array(1 + (Math.random() * 4 | 0)).fill(d));
     const cells = shuffle([...Array(20).keys()]);  // 5 x 4 grid, one thing per cell
     return { w, n, opts: shuffle([n, ...others]), scene: shuffle(items).slice(0, 20).map((it, i) => ({ it, c: cells[i], r: (Math.random() * 40 - 20) | 0, s: .85 + Math.random() * .3 })) }; }); }
-  if (k === 'quiz') return W.questions.map(q => q.record ? { q, opts: [] } : ({ q, opts: shuffle(q.names || q.colors ? q.opts.slice() : q.opts.map(o => W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
+  if (k === 'quiz') return W.questions.map(q => q.record ? { q, opts: [] } : ({ q, opts: shuffle(q.names || q.colors ? q.opts.slice() : q.opts.map(o => Array.isArray(o) ? o : W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
   if (k === 'tpr') return shuffle(W.directions).map(d => ({ d }));
   if (k === 'dress') return shuffle(W.dress.items).map(it => {
     if (!it.colors) return { it, c: '' };
@@ -323,7 +323,7 @@ function draw() {
     const img = cur.q.img ? `<div class="qpic">${pic(cur.q.img)}</div>` : '';
     if (cur.q.record) {   // the child answers out loud: press the mic and say it
       st.innerHTML = promptHTML(line, 'Toquen el micrófono y su hijo/a contesta en voz alta.') + img +
-        `<p class="rec-ans">Respuesta: <b>“${esc(cur.q.say || cur.q.a)}”</b></p><div class="rec" id="rec"></div><div class="recmsg" id="recmsg"></div>`;
+        `<p class="rec-ans">Respuesta: ${(cur.q.answers || [cur.q.say || cur.q.a]).map(x => `<b>“${esc(x)}”</b>`).join(' o ')}</p><div class="rec" id="rec"></div><div class="recmsg" id="recmsg"></div>`;
       recUI('idle');
     } else
       st.innerHTML = promptHTML(line, cur.q.names ? 'Escucha los nombres y toca el correcto.' : cur.q.colors ? 'Escucha y toca el color.' : 'Escucha y toca la respuesta.') + img + (cur.q.colors

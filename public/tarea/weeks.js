@@ -12,7 +12,8 @@
    questions: story questions — the child hears q and taps the picture of a (opts: 3 words from `words`).
               With colors: true the opts are color names and show as colored squares.
               With record: true the child presses the microphone and says the answer (say: 'The boy');
-              img shows a picture, after: is what the teacher's voice says once it's sent.
+              img shows a picture, after: is what the teacher's voice says once it's sent,
+              answers: ['Sleeping','She is sleeping'] shows more than one good answer for the parents.
            Optional img: a picture shown with the question. names: true → the choices are spoken
            name buttons instead of pictures (each has a speaker to hear the name first).
    directions: "Put the X in the Y" — item and to must be words from `words`
@@ -81,11 +82,11 @@ K3: [
       ]
     },
     words: [['snowman','/tarea/stories/snowman/snowman.jpg?v=2','snowmen'],['boy','/tarea/stories/snowman/boy.jpg?v=2','boys'],['girl','/tarea/stories/snowman/girl.jpg?v=2','girls'],
-            ['teacher','/tarea/stories/snowman/teacher.jpg?v=2','teachers'],['nose','/tarea/stories/snowman/carrot.jpg','noses'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],
+            ['teacher','/tarea/stories/snowman/teacher.jpg?v=2','teachers'],['nose','/tarea/stories/snowman/nose.jpg?v=2','noses'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],
             ['hat','/tarea/stories/snowman/hat.jpg?v=2','hats']],
     questions: [
       { q: 'Who makes the snowman?', record: true, say: 'The boy', img: '/tarea/stories/snowman/p1.jpg', after: 'The boy makes a snowman.' },   // answered out loud
-      { q: 'What does the girl give him?', a: 'nose', opts: ['nose','scarf','hat'] }
+      { q: 'What does the girl give him?', a: 'nose', opts: [['nose','/tarea/stories/snowman/carrot.jpg'],'scarf','hat'] }   // the snowman's nose is the carrot
     ],
     directions: [
       { say: 'Put the nose on the snowman.',  item: 'nose',  to: 'snowman' },
@@ -121,8 +122,8 @@ K2: [
     acts: ['story','bubble','listen','count','quiz'],
     /* pictures used in Listen & tap: words from the list below, or [word, picture] */
     listen: ['caterpillar','leaf','butterfly',
-             ['eat',   '/tarea/stories/caterpillar/eat.jpg',   '', 'Tap eat!'],
-             ['sleep', '/tarea/stories/caterpillar/sleep.jpg', '', 'Tap sleep!']],
+             ['eat',   '/tarea/stories/caterpillar/eat.jpg',   '', 'Which picture is eat?'],
+             ['sleep', '/tarea/stories/caterpillar/sleep.jpg', '', 'Which picture is sleep?']],
     /* pictures used in the Bubbles game: words from the list above, or [word, picture] */
     bubble: ['caterpillar','leaf','butterfly',
              ['eat',   '/tarea/stories/caterpillar/eat.jpg',   ''],
@@ -139,9 +140,10 @@ K2: [
     words: [['caterpillar','/tarea/stories/caterpillar/caterpillar.jpg','caterpillars'],['leaf','/tarea/stories/caterpillar/leaf.jpg','leaves'],['butterfly','/tarea/stories/caterpillar/butterfly.jpg','butterflies'],
             ['flower','/tarea/stories/caterpillar/flower.jpg','flowers'],['apple','/tarea/stories/caterpillar/apple.jpg','apples'],['sun','/tarea/stories/caterpillar/sun.jpg','suns']],
     questions: [
-      { q: 'What color is the caterpillar?', a: 'green', colors: true, opts: ['green','red','blue'] },
+      { q: 'What color is the caterpillar?', record: true, say: 'Green', img: '/tarea/stories/caterpillar/p1.jpg', after: 'The caterpillar is green.' },   // answered out loud
+      { q: 'What color is the butterfly?', record: true, say: 'The butterfly is purple', img: '/tarea/stories/caterpillar/p4.jpg' },   // answered out loud
       { q: 'What does she eat?', a: 'leaf',      opts: ['leaf','apple','flower'] },
-      { q: 'What is she now?',   a: 'butterfly', opts: ['butterfly','caterpillar','flower'] }
+      { q: 'What is the caterpillar doing?', record: true, say: 'Sleeping', answers: ['Sleeping', 'She is sleeping'], img: '/tarea/stories/caterpillar/p3.jpg' }   // answered out loud, one word or the sentence
     ],
     countScene: {
       img: '/tarea/stories/caterpillar/count.jpg',
