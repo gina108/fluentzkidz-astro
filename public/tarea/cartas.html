@@ -13,7 +13,7 @@
   header img { height: 48px; } header b { display: block; font-size: 17pt; color: #0E7A47; } header span { color: #555; }
   .box { display: flex; gap: 16px; align-items: center; border: 2px solid #0E7A47; border-radius: 12px; padding: 12px; margin: 12px 0; }
   .qr { flex: none; width: 42mm; height: 42mm; } .qr svg { width: 100%; height: 100%; display: block; }
-  .big { font-size: 13pt; margin: 0 0 4px; } .link { font-family: monospace; font-size: 11pt; word-break: break-all; margin: 0 0 6px; color: #005A87; }
+  .big { font-size: 13pt; margin: 0 0 4px; } .link { font-family: monospace; font-size: 11pt; word-break: break-all; margin: 0 0 6px; } .link a { color: #005A87; }
   .small { font-size: 10.5pt; margin: 0; color: #333; }
   h3 { color: #0E7A47; font-size: 13pt; margin: 12px 0 4px; } ol, ul { margin: 0 0 8px; padding-left: 20px; } li { margin: 3px 0; }
   .sign { margin-top: 14px; font-weight: 700; }
@@ -81,7 +81,7 @@ const page = k => { const t = content(k);
   <header><img src="/tarea/ck-kids.png" alt="CK Kids"><div><b>Tarea de inglés en línea</b><span>${esc(k.cls)}</span></div></header>
   <p>${bold(t.hello)}</p><p>${bold(t.intro)}</p>
   <div class="box"><div class="qr">${window.qrSVG(k.link)}</div>
-    <div><p class="big">${bold(t.boxTitle)}</p><p class="link">${esc(k.link)}</p><p class="small">${bold(t.boxText)}</p></div></div>
+    <div><p class="big">${bold(t.boxTitle)}</p><p class="link"><a href="${esc(k.link)}">${esc(k.link)}</a></p><p class="small">${bold(t.boxText)}</p></div></div>
   <h3>¿Cómo funciona?</h3><ol>${t.how.map(x => `<li>${bold(x)}</li>`).join('')}</ol>
   <h3>Recomendaciones</h3><ul>${t.tips.map(x => `<li>${bold(x)}</li>`).join('')}</ul>
   <p>${esc(t.thanks)}</p><p class="sign">${esc(D.teacher)}</p>
@@ -152,13 +152,15 @@ async function drawLetter(k, logo) {
 const enc = new TextEncoder();
 function pdfOf(jpeg, w, h, link, rect) {
   const pt = v => (v * 72 / 150).toFixed(2), H = 792;
-  const [x, y, rw, rh] = rect, R = [pt(x), (H - (y + rh) * 72 / 150).toFixed(2), pt(x + rw), (H - y * 72 / 150).toFixed(2)];
+  const [x0, y0, rw0, rh0] = rect, x = x0 - 6, y = y0 - 8, rw = rw0 + 12, rh = rh0 + 16, R = [pt(x), (H - (y + rh) * 72 / 150).toFixed(2), pt(x + rw), (H - y * 72 / 150).toFixed(2)];
   const uri = link.replace(/[\\()]/g, m => '\\' + m);
-  const content = 'q 612 0 0 792 0 0 cm /Im0 Do Q';
+  /* the address as real text (invisible, over the picture): viewers that ignore link boxes still find the link in the text */
+  const fs = Math.min(10, (R[2] - R[0]) / (link.length * 0.6)).toFixed(2);
+  const content = `q 612 0 0 792 0 0 cm /Im0 Do Q BT 3 Tr /F1 ${fs} Tf ${R[0]} ${(+R[1] + 4).toFixed(2)} Td (${uri}) Tj ET`;
   const objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R] >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> >> >> /Contents 5 0 R /Annots [6 0 R] >>`,
     null,   // the picture, written as bytes below
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
     `<< /Type /Annot /Subtype /Link /Rect [${R.join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`
