@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Cartas para papás</title>
+<style>
+  @page { size: letter; margin: 14mm; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1d2a3a; margin: 0; background: #eef3f6; }
+  .bar { position: sticky; top: 0; background: #0E7A47; color: #fff; padding: 10px 16px; display: flex; gap: 12px; align-items: center; font-size: 15px; }
+  .bar button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 18px; background: #fff; color: #0E7A47; cursor: pointer; }
+  .letter { background: #fff; max-width: 190mm; margin: 16px auto; padding: 12mm 14mm; box-sizing: border-box; font-size: 12pt; line-height: 1.4; }
+  header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #0E7A47; padding-bottom: 8px; margin-bottom: 12px; }
+  header img { height: 48px; } header b { display: block; font-size: 17pt; color: #0E7A47; } header span { color: #555; }
+  .box { display: flex; gap: 16px; align-items: center; border: 2px solid #0E7A47; border-radius: 12px; padding: 12px; margin: 12px 0; }
+  .qr { flex: none; width: 42mm; height: 42mm; } .qr svg { width: 100%; height: 100%; display: block; }
+  .big { font-size: 13pt; margin: 0 0 4px; } .link { font-family: monospace; font-size: 11pt; word-break: break-all; margin: 0 0 6px; color: #005A87; }
+  .small { font-size: 10.5pt; margin: 0; color: #333; }
+  h3 { color: #0E7A47; font-size: 13pt; margin: 12px 0 4px; } ol, ul { margin: 0 0 8px; padding-left: 20px; } li { margin: 3px 0; }
+  .sign { margin-top: 14px; font-weight: 700; }
+  @media print { body { background: #fff; } .bar { display: none; } .letter { margin: 0; padding: 0; max-width: none; break-after: page; } .letter:last-child { break-after: auto; } }
+</style></head><body>
+<div class="bar"><span id="count"></span><button onclick="print()">Imprimir o guardar PDF</button></div>
+<main id="letters"></main>
+<script src="/tarea/qr.js?v=__V__"></script>
+<script>
+/* Letters for parents. The teacher page leaves the class list here (localStorage 'ckletters') and opens this page. */
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const first = s => String(s.name).trim().split(/\s+/)[0];
+let D = null; try { D = JSON.parse(localStorage.getItem('ckletters') || 'null'); } catch (e) {}
+if (!D || !D.kids || !D.kids.length) document.getElementById('letters').innerHTML = '<p style="text-align:center;margin:40px">Abran esta página desde su página de maestra con el botón “Cartas para papás”.</p>';
+else {
+  const page = s => { const link = s.link, n = esc(first(s));
+    return `<section class="letter">
+  <header><img src="/tarea/ck-kids.png" alt="CK Kids"><div><b>Tarea de inglés en línea</b><span>${esc(D.cls)}</span></div></header>
+  <p>Estimada familia de <b>${n}</b>:</p>
+  <p>A partir de ahora, la tarea de inglés será en una aplicación que pueden abrir en el celular o la tableta. Cada semana hay un cuento nuevo en inglés, leído en voz alta, con juegos cortos para practicar las palabras. Los niños todavía no leen ni escriben, así que todo se hace tocando dibujos, escuchando y hablando.</p>
+  <div class="box">
+    <div class="qr">${window.qrSVG(link)}</div>
+    <div><p class="big">Enlace personal de <b>${n}</b></p>
+      <p class="link">${esc(link)}</p>
+      <p class="small">Escaneen el código con la cámara del celular, o escriban el enlace en el navegador. La aplicación se abre directo con el nombre de ${n}: no necesitan contraseña ni código.</p></div>
+  </div>
+  <h3>¿Cómo funciona?</h3>
+  <ol>
+    <li><b>Cada lunes</b> se abre una tarea nueva. El botón grande de la pantalla principal lleva a la tarea de la semana; en el calendario están las anteriores.</li>
+    <li>Primero escuchan el <b>cuento</b>, y luego hacen los juegos: <b>burbujas, memoria, escuchar y tocar, contar y preguntas</b>.</li>
+    <li>En algunas preguntas, su hijo/a contesta <b>en voz alta</b>: toquen el micrófono, digan la respuesta y toquen enviar. Solo la maestra escucha las grabaciones.</li>
+    <li>Por cada juego terminado, su hijo/a gana un <b>sticker</b> para su álbum.</li>
+    <li>Para tenerla siempre a la mano, toquen <b>“Agregar a la pantalla de inicio”</b> dentro de la aplicación.</li>
+  </ol>
+  <h3>Recomendaciones</h3>
+  <ul>
+    <li>Con 10 a 15 minutos, dos o tres veces por semana, es suficiente. Pueden repetir los juegos las veces que quieran.</li>
+    <li>Acompañen a su hijo/a, suban el volumen y celebren cada intento: no importa equivocarse.</li>
+    <li><b>Este enlace es solo para ${n}.</b> Por favor no lo compartan: así la maestra puede ver su avance. Si se pierde, pídanle uno nuevo a la maestra.</li>
+  </ul>
+  <p>¡Gracias por su apoyo!</p>
+  <p class="sign">${esc(D.teacher)}</p>
+</section>`; };
+  document.title = 'Cartas · ' + D.cls;
+  document.getElementById('count').textContent = D.kids.length + ' cartas · ' + D.cls;
+  document.getElementById('letters').innerHTML = D.kids.map(page).join('');
+}
+}
+</script>
+</body></html>

@@ -61,7 +61,7 @@
       <div class="card">
         <form class="row" id="addForm"><label class="sr" for="newName">Nombre</label><input id="newName" placeholder="Nombre e inicial (ej. Yeimi R.)" maxlength="40" required style="flex:1"><button class="btn">Agregar</button></form>
         <p class="muted">Cada alumno tiene su <b>enlace personal</b>: los papás lo abren y entran directo, sin código. "Ocultar" lo quita de la lista y desactiva su enlace, pero guarda sus resultados. "Nuevo enlace" cambia el enlace si se compartió por error.</p>
-        <div class="row" style="margin:8px 0"><button class="btn" id="copyAll" type="button">Copiar todos los enlaces</button><span class="ok-msg" id="copied" role="status"></span></div>
+        <div class="row" style="margin:8px 0"><button class="btn" id="copyAll" type="button">Copiar todos los enlaces</button><button class="btn" id="letters" type="button">Cartas para papás (imprimir)</button><span class="ok-msg" id="copied" role="status"></span></div>
         <div id="students"></div>
       </div>
     </section>
@@ -153,9 +153,39 @@ function render() {
   const hard = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 12);
   $('hard').innerHTML = hard.length ? hard.map(([k, n]) => `<span>${esc(k)} · ${n}</span>`).join('') : '<span class="muted plain">Nada todavía.</span>';
   $('students').innerHTML = data.students.map(s => `<div class="st ${s.active ? '' : 'off'}"><span class="sname">${esc(s.name)}${s.active && s.token ? `<small class="link">${esc(linkOf(s))}</small>` : ''}</span>
-    <span class="inline">${s.active && s.token ? `<button class="ghost" data-copy="${s.id}">Copiar enlace</button>` : ''}${s.active ? `<button class="ghost" data-new="${s.id}">Nuevo enlace</button>` : ''}<button class="ghost" data-sid="${s.id}" data-a="${s.active ? 0 : 1}">${s.active ? 'Ocultar' : 'Mostrar'}</button></span></div>`).join('') || '<p class="muted">Sin alumnos todavía.</p>';
+    <span class="inline">${s.active && s.token ? `<button class="ghost wa" data-wa="${s.id}">WhatsApp</button><button class="ghost" data-copy="${s.id}">Copiar enlace</button>` : ''}${s.active ? `<button class="ghost" data-new="${s.id}">Nuevo enlace</button>` : ''}<button class="ghost" data-sid="${s.id}" data-a="${s.active ? 0 : 1}">${s.active ? 'Ocultar' : 'Mostrar'}</button></span></div>`).join('') || '<p class="muted">Sin alumnos todavía.</p>';
 }
 const linkOf = s => `${location.origin}/tarea/#t=${s.token}`;
+
+/* ---------- WhatsApp message for each family: opens WhatsApp with the text ready, the teacher picks the chat ---------- */
+const first = s => String(s.name).trim().split(/\s+/)[0];   // "Yeimi R." -> "Yeimi"
+const waText = s => { const n = first(s);
+  return `Hola, familia de ${n} 👋
+
+A partir de esta semana, la tarea de inglés será en una aplicación en el celular o la tableta. Cada semana hay un cuento nuevo en inglés, leído en voz alta, con juegos cortos. Los niños no necesitan leer: solo tocan dibujos, escuchan y hablan.
+
+👉 Enlace personal de ${n}:
+${linkOf(s)}
+
+• Al abrirlo entra directo con el nombre de ${n}, sin contraseña.
+• Cada lunes se abre una tarea nueva (en el calendario están las anteriores).
+• En algunas preguntas ${n} contesta en voz alta: toquen el micrófono, digan la respuesta y toquen enviar. Solo la maestra escucha las grabaciones.
+• Por cada juego terminado gana un sticker para su álbum ⭐
+• Dentro de la app pueden tocar "Agregar a la pantalla de inicio" para tenerla siempre a la mano.
+
+Con 10 a 15 minutos, dos o tres veces por semana, es suficiente. Este enlace es solo para ${n}, por favor no lo compartan.
+
+¡Gracias por su apoyo!
+${me.name || ''}`.trim(); };
+
+/* ---------- Letters for parents: cartas.html prints one page per child (name, personal link, QR code) ---------- */
+$('letters').onclick = () => {
+  const c = curClass(), kids = data.students.filter(s => s.active && s.token);
+  if (!kids.length) { alert('Esta clase no tiene alumnos con enlace todavía.'); return; }
+  try { localStorage.setItem('ckletters', JSON.stringify({ cls: c.name, teacher: me.name || '', kids: kids.map(s => ({ name: s.name, link: linkOf(s) })) })); } catch (e) {}
+  window.open('/tarea/cartas.html', '_blank');
+};
+
 
 /* ---------- Lessons: preview + assign to weeks ---------- */
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -218,6 +248,7 @@ $('addForm').addEventListener('submit', async e => {
   $('newName').value = ''; load();
 });
 $('students').addEventListener('click', async e => {
+  const wa = e.target.closest('[data-wa]'); if (wa) { const s = data.students.find(x => x.id === +wa.dataset.wa); window.open('https://wa.me/?text=' + encodeURIComponent(waText(s)), '_blank'); return; }
   const cp = e.target.closest('[data-copy]'); if (cp) { const s = data.students.find(x => x.id === +cp.dataset.copy); copy(linkOf(s), `Enlace de ${s.name} copiado.`); return; }
   const nw = e.target.closest('[data-new]'); if (nw) { const s = data.students.find(x => x.id === +nw.dataset.new);
     if (!confirm(`¿Crear un enlace nuevo para ${s.name}? El enlace anterior dejará de funcionar.`)) return;
