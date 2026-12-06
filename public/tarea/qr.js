@@ -1260,6 +1260,12 @@ module.exports = QRCode;
 return module.exports; })();
 M['QRCode'] = M['index'];
 var QRCode = M['index'], EC = M['QRErrorCorrectLevel'];
+window.qrMatrix = function (text) {   // rows of true/false, for drawing on a canvas
+  var q = new QRCode(-1, EC.M); q.addData(text); q.make();
+  var n = q.getModuleCount(), m = [];
+  for (var r = 0; r < n; r++) { m.push([]); for (var c = 0; c < n; c++) m[r].push(q.isDark(r, c)); }
+  return m;
+};
 window.qrSVG = function (text) {
   var q = new QRCode(-1, EC.M); q.addData(text); q.make();
   var n = q.getModuleCount(), pad = 4, s = n + pad * 2, d = '';

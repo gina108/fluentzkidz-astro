@@ -61,7 +61,7 @@
       <div class="card">
         <form class="row" id="addForm"><label class="sr" for="newName">Nombre</label><input id="newName" placeholder="Nombre e inicial (ej. Yeimi R.)" maxlength="40" required style="flex:1"><button class="btn">Agregar</button></form>
         <p class="muted">Cada alumno tiene su <b>enlace personal</b>: los papás lo abren y entran directo, sin código. "Ocultar" lo quita de la lista y desactiva su enlace, pero guarda sus resultados. "Nuevo enlace" cambia el enlace si se compartió por error.</p>
-        <div class="row" style="margin:8px 0"><button class="btn" id="copyAll" type="button">Copiar todos los enlaces</button><button class="btn" id="letters" type="button">Cartas para papás (imprimir)</button><span class="ok-msg" id="copied" role="status"></span></div>
+        <div class="row" style="margin:8px 0"><button class="btn" id="copyAll" type="button">Copiar todos los enlaces</button><button class="btn" id="letters" type="button">Cartas para papás</button><button class="btn" id="lettersAll" type="button">Cartas de todas mis clases</button><span class="ok-msg" id="copied" role="status"></span></div>
         <div id="students"></div>
       </div>
     </section>
@@ -179,11 +179,25 @@ Con 10 a 15 minutos, dos o tres veces por semana, es suficiente. Este enlace es 
 ${me.name || ''}`.trim(); };
 
 /* ---------- Letters for parents: cartas.html prints one page per child (name, personal link, QR code) ---------- */
-$('letters').onclick = () => {
-  const c = curClass(), kids = data.students.filter(s => s.active && s.token);
-  if (!kids.length) { alert('Esta clase no tiene alumnos con enlace todavía.'); return; }
-  try { localStorage.setItem('ckletters', JSON.stringify({ cls: c.name, teacher: me.name || '', kids: kids.map(s => ({ name: s.name, link: linkOf(s) })) })); } catch (e) {}
+const openLetters = kids => {
+  if (!kids.length) { alert('No hay alumnos con enlace todavía.'); return; }
+  try { localStorage.setItem('ckletters', JSON.stringify({ teacher: me.name || '', kids })); } catch (e) {}
   window.open('/tarea/cartas.html', '_blank');
+};
+const kidsOf = (c, list) => list.filter(s => s.active && s.token).map(s => ({ name: s.name, cls: c.name, link: linkOf(s) }));
+$('letters').onclick = () => openLetters(kidsOf(curClass(), data.students));
+$('lettersAll').onclick = async () => {   // every class this teacher sees, in one go
+  const b = $('lettersAll'), was = b.textContent; b.disabled = true; b.textContent = 'Cargando…';
+  try {
+    const all = [];
+    for (const c of me.classes) {
+      const wk = (weeksOf(c)[0] || window.ALL_LESSONS[0] || {}).id || 'x';
+      const d = await (await api(`/api/tarea/teacher/results?class=${c.id}&week=${encodeURIComponent(wk)}`)).json();
+      all.push(...kidsOf(c, d.students || []));
+    }
+    openLetters(all);
+  } catch (e) { alert('No se pudieron cargar las clases.'); }
+  b.disabled = false; b.textContent = was;
 };
 
 

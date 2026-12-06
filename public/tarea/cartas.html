@@ -4,8 +4,10 @@
 <style>
   @page { size: letter; margin: 14mm; }
   body { font-family: Arial, Helvetica, sans-serif; color: #1d2a3a; margin: 0; background: #eef3f6; }
-  .bar { position: sticky; top: 0; background: #0E7A47; color: #fff; padding: 10px 16px; display: flex; gap: 12px; align-items: center; font-size: 15px; }
+  .bar { position: sticky; top: 0; background: #0E7A47; color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 15px; z-index: 2; }
+  .bar span { margin-right: auto; }
   .bar button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 18px; background: #fff; color: #0E7A47; cursor: pointer; }
+  .bar button:disabled { opacity: .6; cursor: default; }
   .letter { background: #fff; max-width: 190mm; margin: 16px auto; padding: 12mm 14mm; box-sizing: border-box; font-size: 12pt; line-height: 1.4; }
   header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #0E7A47; padding-bottom: 8px; margin-bottom: 12px; }
   header img { height: 48px; } header b { display: block; font-size: 17pt; color: #0E7A47; } header span { color: #555; }
@@ -17,49 +19,211 @@
   .sign { margin-top: 14px; font-weight: 700; }
   @media print { body { background: #fff; } .bar { display: none; } .letter { margin: 0; padding: 0; max-width: none; break-after: page; } .letter:last-child { break-after: auto; } }
 </style></head><body>
-<div class="bar"><span id="count"></span><button onclick="print()">Imprimir o guardar PDF</button></div>
+<div class="bar"><span id="count"></span>
+  <button id="zip" type="button">Descargar PDFs (ZIP)</button>
+  <button type="button" onclick="print()">Imprimir</button></div>
 <main id="letters"></main>
 <script src="/tarea/qr.js?v=__V__"></script>
 <script>
-/* Letters for parents. The teacher page leaves the class list here (localStorage 'ckletters') and opens this page. */
+/* Letters for parents. The teacher page leaves the children here (localStorage 'ckletters': teacher, kids [{name, cls, link}])
+   and opens this page. "Descargar PDFs" makes one PDF per child, "K3 - Yeimi R.pdf", with a clickable link and the QR code,
+   plus "Mensajes WhatsApp.txt", all in one ZIP so they can be forwarded one by one. */
 {
+const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const first = s => String(s.name).trim().split(/\s+/)[0];
 let D = null; try { D = JSON.parse(localStorage.getItem('ckletters') || 'null'); } catch (e) {}
-if (!D || !D.kids || !D.kids.length) document.getElementById('letters').innerHTML = '<p style="text-align:center;margin:40px">Abran esta página desde su página de maestra con el botón “Cartas para papás”.</p>';
-else {
-  const page = s => { const link = s.link, n = esc(first(s));
-    return `<section class="letter">
-  <header><img src="/tarea/ck-kids.png" alt="CK Kids"><div><b>Tarea de inglés en línea</b><span>${esc(D.cls)}</span></div></header>
-  <p>Estimada familia de <b>${n}</b>:</p>
-  <p>A partir de ahora, la tarea de inglés será en una aplicación que pueden abrir en el celular o la tableta. Cada semana hay un cuento nuevo en inglés, leído en voz alta, con juegos cortos para practicar las palabras. Los niños todavía no leen ni escriben, así que todo se hace tocando dibujos, escuchando y hablando.</p>
-  <div class="box">
-    <div class="qr">${window.qrSVG(link)}</div>
-    <div><p class="big">Enlace personal de <b>${n}</b></p>
-      <p class="link">${esc(link)}</p>
-      <p class="small">Escaneen el código con la cámara del celular, o escriban el enlace en el navegador. La aplicación se abre directo con el nombre de ${n}: no necesitan contraseña ni código.</p></div>
-  </div>
-  <h3>¿Cómo funciona?</h3>
-  <ol>
-    <li><b>Cada lunes</b> se abre una tarea nueva. El botón grande de la pantalla principal lleva a la tarea de la semana; en el calendario están las anteriores.</li>
-    <li>Primero escuchan el <b>cuento</b>, y luego hacen los juegos: <b>burbujas, memoria, escuchar y tocar, contar y preguntas</b>.</li>
-    <li>En algunas preguntas, su hijo/a contesta <b>en voz alta</b>: toquen el micrófono, digan la respuesta y toquen enviar. Solo la maestra escucha las grabaciones.</li>
-    <li>Por cada juego terminado, su hijo/a gana un <b>sticker</b> para su álbum.</li>
-    <li>Para tenerla siempre a la mano, toquen <b>“Agregar a la pantalla de inicio”</b> dentro de la aplicación.</li>
-  </ol>
-  <h3>Recomendaciones</h3>
-  <ul>
-    <li>Con 10 a 15 minutos, dos o tres veces por semana, es suficiente. Pueden repetir los juegos las veces que quieran.</li>
-    <li>Acompañen a su hijo/a, suban el volumen y celebren cada intento: no importa equivocarse.</li>
-    <li><b>Este enlace es solo para ${n}.</b> Por favor no lo compartan: así la maestra puede ver su avance. Si se pierde, pídanle uno nuevo a la maestra.</li>
-  </ul>
-  <p>¡Gracias por su apoyo!</p>
-  <p class="sign">${esc(D.teacher)}</p>
+
+/* ---- the letter, written once; **bold** marks bold words ---- */
+const content = k => { const n = first(k);
+  return {
+    hello: `Estimada familia de **${n}**:`,
+    intro: 'A partir de ahora, la tarea de inglés será en una aplicación que pueden abrir en el celular o la tableta. Cada semana hay un cuento nuevo en inglés, leído en voz alta, con juegos cortos para practicar las palabras. Los niños todavía no leen ni escriben, así que todo se hace tocando dibujos, escuchando y hablando.',
+    boxTitle: `Enlace personal de **${n}**`,
+    boxText: `Escaneen el código con la cámara del celular, o toquen o escriban el enlace. La aplicación se abre directo con el nombre de ${n}: no necesitan contraseña ni código.`,
+    how: [
+      '**Cada lunes** se abre una tarea nueva. El botón grande de la pantalla principal lleva a la tarea de la semana; en el calendario están las anteriores.',
+      'Primero escuchan el **cuento**, y luego hacen los juegos: **burbujas, memoria, escuchar y tocar, contar y preguntas**.',
+      'En algunas preguntas, su hijo/a contesta **en voz alta**: toquen el micrófono, digan la respuesta y toquen enviar. Solo la maestra escucha las grabaciones.',
+      'Por cada juego terminado, su hijo/a gana un **sticker** para su álbum.',
+      'Para tenerla siempre a la mano, toquen **“Agregar a la pantalla de inicio”** dentro de la aplicación.'
+    ],
+    tips: [
+      'Con 10 a 15 minutos, dos o tres veces por semana, es suficiente. Pueden repetir los juegos las veces que quieran.',
+      'Acompañen a su hijo/a, suban el volumen y celebren cada intento: no importa equivocarse.',
+      `**Este enlace es solo para ${n}.** Por favor no lo compartan: así la maestra puede ver su avance. Si se pierde, pídanle uno nuevo a la maestra.`
+    ],
+    thanks: '¡Gracias por su apoyo!'
+  };
+};
+const waText = k => { const n = first(k);
+  return `Hola, familia de ${n} 👋
+
+A partir de esta semana, la tarea de inglés será en una aplicación en el celular o la tableta. Cada semana hay un cuento nuevo en inglés, leído en voz alta, con juegos cortos. Los niños no necesitan leer: solo tocan dibujos, escuchan y hablan.
+
+👉 Enlace personal de ${n}:
+${k.link}
+
+• Al abrirlo entra directo con el nombre de ${n}, sin contraseña.
+• Cada lunes se abre una tarea nueva (en el calendario están las anteriores).
+• En algunas preguntas ${n} contesta en voz alta: toquen el micrófono, digan la respuesta y toquen enviar. Solo la maestra escucha las grabaciones.
+• Por cada juego terminado gana un sticker para su álbum ⭐
+• Dentro de la app pueden tocar "Agregar a la pantalla de inicio" para tenerla siempre a la mano.
+
+Con 10 a 15 minutos, dos o tres veces por semana, es suficiente. Este enlace es solo para ${n}, por favor no lo compartan.
+
+¡Gracias por su apoyo!
+${D.teacher || ''}`.trim(); };
+
+const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const page = k => { const t = content(k);
+  return `<section class="letter">
+  <header><img src="/tarea/ck-kids.png" alt="CK Kids"><div><b>Tarea de inglés en línea</b><span>${esc(k.cls)}</span></div></header>
+  <p>${bold(t.hello)}</p><p>${bold(t.intro)}</p>
+  <div class="box"><div class="qr">${window.qrSVG(k.link)}</div>
+    <div><p class="big">${bold(t.boxTitle)}</p><p class="link">${esc(k.link)}</p><p class="small">${bold(t.boxText)}</p></div></div>
+  <h3>¿Cómo funciona?</h3><ol>${t.how.map(x => `<li>${bold(x)}</li>`).join('')}</ol>
+  <h3>Recomendaciones</h3><ul>${t.tips.map(x => `<li>${bold(x)}</li>`).join('')}</ul>
+  <p>${esc(t.thanks)}</p><p class="sign">${esc(D.teacher)}</p>
 </section>`; };
-  document.title = 'Cartas · ' + D.cls;
-  document.getElementById('count').textContent = D.kids.length + ' cartas · ' + D.cls;
-  document.getElementById('letters').innerHTML = D.kids.map(page).join('');
+
+if (!D || !D.kids || !D.kids.length) { $('letters').innerHTML = '<p style="text-align:center;margin:40px">Abran esta página desde su página de maestra con el botón “Cartas para papás”.</p>'; $('zip').hidden = true; }
+else {
+  const classes = [...new Set(D.kids.map(k => k.cls))];
+  document.title = 'Cartas · ' + classes.join(', ');
+  $('count').textContent = `${D.kids.length} cartas · ${classes.join(', ')}`;
+  $('letters').innerHTML = D.kids.map(page).join('');
 }
+
+/* ---------- drawing one letter on a canvas (letter size, 150 dpi) ---------- */
+const PW = 1275, PH = 1650, M = 105, GREEN = '#0E7A47', INK = '#1d2a3a';
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function words(s) { const out = []; let b = false; for (const part of s.split('**')) { for (const w of part.split(/(\s+)/)) if (w) out.push({ w, b }); b = !b; } return out; }
+/* writes rich text from x within width; returns the new y */
+function para(ctx, s, x, y, width, size, lh, color) {
+  const toks = words(s); let line = [], lw = 0;
+  const font = b => `${b ? 'bold ' : ''}${size}px Arial, Helvetica, sans-serif`;
+  const flush = () => { let cx = x; for (const t of line) { ctx.font = font(t.b); ctx.fillStyle = color; ctx.fillText(t.w, cx, y); cx += ctx.measureText(t.w).width; } y += lh; line = []; lw = 0; };
+  for (const t of toks) {
+    ctx.font = font(t.b); const w = ctx.measureText(t.w).width;
+    if (/^\s+$/.test(t.w)) { if (line.length) { line.push(t); lw += w; } continue; }
+    if (lw + w > width && line.length) { while (line.length && /^\s+$/.test(line[line.length - 1].w)) line.pop(); flush(); }
+    line.push(t); lw += w;
+  }
+  if (line.length) flush();
+  return y;
+}
+async function drawLetter(k, logo) {
+  const t = content(k), c = document.createElement('canvas'); c.width = PW; c.height = PH;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH); ctx.textBaseline = 'alphabetic';
+  let y = M;
+  if (logo) { const h = 90, w = logo.width * h / logo.height; ctx.drawImage(logo, M, y - 10, w, h); }
+  ctx.fillStyle = GREEN; ctx.font = 'bold 40px Arial, Helvetica, sans-serif'; ctx.fillText('Tarea de inglés en línea', M + 175, y + 35);
+  ctx.fillStyle = '#555'; ctx.font = '26px Arial, Helvetica, sans-serif'; ctx.fillText(k.cls, M + 175, y + 72);
+  y += 100; ctx.fillStyle = GREEN; ctx.fillRect(M, y, PW - 2 * M, 5); y += 52;
+  const W = PW - 2 * M, S = 25, LH = 36;
+  y = para(ctx, t.hello, M, y, W, S, LH, INK) + 10;
+  y = para(ctx, t.intro, M, y, W, S, LH, INK) + 6;
+  /* the box with the QR code and the link */
+  const bx = M, by = y, bw = W, bh = 300, q = 252;
+  ctx.strokeStyle = GREEN; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 22); ctx.stroke();
+  const mtx = window.qrMatrix(k.link), n = mtx.length, cell = Math.floor(q / (n + 4)), qx = bx + 24, qy = by + (bh - cell * (n + 4)) / 2;
+  ctx.fillStyle = '#000'; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (mtx[r][cc]) ctx.fillRect(qx + (cc + 2) * cell, qy + (r + 2) * cell, cell, cell);
+  const tx = qx + cell * (n + 4) + 26, tw = bx + bw - tx - 24;
+  let ty = by + 62; ty = para(ctx, t.boxTitle, tx, ty, tw, 28, 38, INK) + 4;
+  ctx.font = '23px "Courier New", monospace'; ctx.fillStyle = '#005A87';
+  const linkTop = ty - 24, chunks = []; let cur = '';
+  for (const ch of k.link) { if (ctx.measureText(cur + ch).width > tw) { chunks.push(cur); cur = ''; } cur += ch; } chunks.push(cur);
+  for (const ch of chunks) { ctx.fillText(ch, tx, ty); ty += 32; }
+  ctx.fillRect(tx, ty - 28, ctx.measureText(chunks[chunks.length - 1]).width, 2);   // underline, so it reads as a link
+  const linkRect = [tx, linkTop, tw, ty - linkTop];
+  para(ctx, t.boxText, tx, ty + 10, tw, 21, 29, '#333');
+  y = by + bh + 58;
+  ctx.fillStyle = GREEN; ctx.font = 'bold 28px Arial, Helvetica, sans-serif'; ctx.fillText('¿Cómo funciona?', M, y); y += 44;
+  t.how.forEach((s, i) => { ctx.fillStyle = INK; ctx.font = '25px Arial, Helvetica, sans-serif'; ctx.fillText((i + 1) + '.', M + 4, y); y = para(ctx, s, M + 40, y, W - 40, S, 34, INK) + 6; });
+  y += 14; ctx.fillStyle = GREEN; ctx.font = 'bold 28px Arial, Helvetica, sans-serif'; ctx.fillText('Recomendaciones', M, y); y += 44;
+  t.tips.forEach(s => { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(M + 12, y - 8, 5, 0, 7); ctx.fill(); y = para(ctx, s, M + 40, y, W - 40, S, 34, INK) + 6; });
+  y += 20; y = para(ctx, t.thanks, M, y, W, S, LH, INK) + 14;
+  para(ctx, `**${D.teacher || ''}**`, M, y, W, S, LH, INK);
+  return { canvas: c, linkRect };
+}
+
+/* ---------- a one-page PDF: the letter as a picture, plus a clickable link over the link text ---------- */
+const enc = new TextEncoder();
+function pdfOf(jpeg, w, h, link, rect) {
+  const pt = v => (v * 72 / 150).toFixed(2), H = 792;
+  const [x, y, rw, rh] = rect, R = [pt(x), (H - (y + rh) * 72 / 150).toFixed(2), pt(x + rw), (H - y * 72 / 150).toFixed(2)];
+  const uri = link.replace(/[\\()]/g, m => '\\' + m);
+  const content = 'q 612 0 0 792 0 0 cm /Im0 Do Q';
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R] >>`,
+    null,   // the picture, written as bytes below
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    `<< /Type /Annot /Subtype /Link /Rect [${R.join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`
+  ];
+  const parts = [], offs = []; let len = 0;
+  const push = b => { parts.push(b); len += b.length; };
+  push(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10]));   // %PDF-1.4 + binary marker
+  objs.forEach((o, i) => {
+    offs.push(len);
+    if (i === 3) { push(enc.encode(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`)); push(jpeg); push(enc.encode('\nendstream\nendobj\n')); }
+    else push(enc.encode(`${i + 1} 0 obj\n${o}\nendobj\n`));
+  });
+  const xref = len;
+  push(enc.encode(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+    `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+  return concat(parts);
+}
+function concat(parts) { let n = 0; for (const p of parts) n += p.length; const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; }
+
+/* ---------- a plain ZIP (no compression) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipOf(files) {
+  const parts = [], central = []; let off = 0;
+  const now = new Date(), time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true);
+    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, f.data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true); cd.setUint16(10, 0, true);
+    cd.setUint16(12, time, true); cd.setUint16(14, date, true); cd.setUint32(16, crc, true); cd.setUint32(20, f.data.length, true); cd.setUint32(24, f.data.length, true);
+    cd.setUint16(28, name.length, true); cd.setUint32(42, off, true);
+    central.push(new Uint8Array(cd.buffer), name);
+    off += 30 + name.length + f.data.length;
+  }
+  const cdLen = central.reduce((n, p) => n + p.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdLen, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+
+const fileName = s => String(s).replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');   // "Sofía L." -> "Sofía L" (no "..pdf")
+$('zip').onclick = async () => {
+  const b = $('zip'); b.disabled = true;
+  try {
+    const logo = await loadImg('/tarea/ck-kids.png'), files = [], used = new Set();
+    for (let i = 0; i < D.kids.length; i++) {
+      const k = D.kids[i]; b.textContent = `Preparando ${i + 1} de ${D.kids.length}…`;
+      const { canvas, linkRect } = await drawLetter(k, logo);
+      const jpeg = new Uint8Array(await (await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
+      let name = fileName(`${k.cls} - ${k.name}`) || 'Carta', n = name, j = 2; while (used.has(n)) n = `${name} (${j++})`; used.add(n);
+      files.push({ name: n + '.pdf', data: pdfOf(jpeg, PW, PH, k.link, linkRect) });
+    }
+    const msgs = D.kids.map(k => `===== ${k.cls} - ${k.name} =====\n\n${waText(k)}\n`).join('\n');
+    files.push({ name: 'Mensajes WhatsApp.txt', data: enc.encode('﻿' + msgs) });
+    const classes = [...new Set(D.kids.map(k => k.cls))];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(zipOf(files));
+    a.download = fileName(`Cartas tarea de inglés - ${classes.length > 3 ? 'todas las clases' : classes.join(', ')}`) + '.zip';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    b.textContent = 'Listo ✓ Descargar otra vez';
+  } catch (e) { alert('No se pudieron preparar los PDFs: ' + e.message); b.textContent = 'Descargar PDFs (ZIP)'; }
+  b.disabled = false;
+};
 }
 </script>
 </body></html>
