@@ -142,7 +142,7 @@ K3: [
 /* ---------- Kinder 2 ---------- */
 K2: [
   {
-    id: '2026-k2-w1-caterpillar', start: '2026-11-30', title: 'Little Caterpillar', es: 'La pequeña oruga',
+    id: '2026-k2-w1-caterpillar', start: '2026-12-07', title: 'Little Caterpillar', es: 'La pequeña oruga',
     icon: '/tarea/stories/caterpillar/caterpillar.jpg',
     acts: ['story','bubble','listen','count','quiz'],
     /* pictures used in Listen & tap: words from the list below, or [word, picture] */
@@ -182,7 +182,7 @@ K2: [
     colors: ['green','red','yellow','blue'], countMax: 5, trace: ['C','c','1']
   },
   {
-    id: '2026-k2-w2-bee', start: '2026-12-07', title: 'Little Bee', es: 'La pequeña abeja',
+    id: '2026-k2-w2-bee', start: '2026-12-14', title: 'Little Bee', es: 'La pequeña abeja',
     icon: '/tarea/stories/bee/bee.jpg',
     acts: ['story','bubble','listen','count','quiz','colors'],
     story: {
@@ -209,7 +209,7 @@ K2: [
 /* ---------- Kinder 1 ---------- */
 K1: [
   {
-    id: '2026-k1-w1-crayons', start: '2026-11-30', title: 'My Crayons', es: 'Mis crayolas',
+    id: '2026-k1-w1-crayons', start: '2026-12-07', title: 'My Crayons', es: 'Mis crayolas',
     icon: '/tarea/stories/crayons/red-crayon.jpg',
     acts: ['story','bubble','listen','count','colors'],
     story: {
@@ -237,7 +237,7 @@ K1: [
     colors: ['red','blue','yellow','green'], countMax: 4, trace: ['1','2','3']
   },
   {
-    id: '2026-k1-w2-our-crayons', start: '2026-12-07', title: 'Our Crayons', es: 'Nuestras crayolas',
+    id: '2026-k1-w2-our-crayons', start: '2026-12-14', title: 'Our Crayons', es: 'Nuestras crayolas',
     icon: '/tarea/stories/crayons2/cover.jpg',
     acts: ['story','bubble','listen','count','quiz'],
     story: {
