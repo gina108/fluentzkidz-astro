@@ -60,6 +60,11 @@
       <h2>Alumnos de <span id="clsName2"></span></h2>
       <div class="card">
         <form class="row" id="addForm"><label class="sr" for="newName">Nombre</label><input id="newName" placeholder="Nombre e inicial (ej. Yeimi R.)" maxlength="40" required style="flex:1"><button class="btn">Agregar</button></form>
+        <details class="more"><summary>Agregar varios alumnos a la vez</summary>
+          <form id="bulkForm"><label class="sr" for="bulkNames">Nombres</label>
+            <textarea id="bulkNames" rows="6" placeholder="Un nombre por renglón, por ejemplo:&#10;Yeimi R.&#10;Diego M.&#10;Sofía L." style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #ccc"></textarea>
+            <div class="row" style="margin-top:6px"><button class="btn">Agregar a la clase</button><span class="ok-msg" id="bulkMsg" role="status"></span></div>
+          </form></details>
         <p class="muted">Cada alumno tiene su <b>enlace personal</b>: los papás lo abren y entran directo, sin código. "Ocultar" lo quita de la lista y desactiva su enlace, pero guarda sus resultados. "Nuevo enlace" cambia el enlace si se compartió por error.</p>
         <div class="row" style="margin:8px 0"><button class="btn" id="copyAll" type="button">Copiar todos los enlaces</button><button class="btn" id="letters" type="button">Cartas para papás</button><button class="btn" id="lettersAll" type="button">Cartas de todas mis clases</button><span class="ok-msg" id="copied" role="status"></span></div>
         <div id="students"></div>
@@ -256,6 +261,21 @@ $('grid').addEventListener('click', async e => {
     const blob = await (await api('/api/tarea/teacher/audio?id=' + b.dataset.id)).blob();
     audioEl = new Audio(URL.createObjectURL(blob)); audioEl.onended = () => b.classList.remove('on'); await audioEl.play();
   } catch (err) { b.classList.remove('on'); }
+});
+$('bulkForm').addEventListener('submit', async e => {   // paste a whole class list: one child per line
+  e.preventDefault();
+  const have = new Set(data.students.map(s => s.name.trim().toLowerCase()));
+  const names = [...new Set($('bulkNames').value.split(/\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean))].filter(n => n.length <= 40);
+  const todo = names.filter(n => !have.has(n.toLowerCase())), skipped = names.length - todo.length;
+  if (!todo.length) { $('bulkMsg').textContent = skipped ? 'Esos alumnos ya están en la clase.' : 'Escriban al menos un nombre.'; return; }
+  const b = e.submitter || $('bulkForm').querySelector('button'); b.disabled = true; let ok = 0;
+  for (const name of todo) {
+    $('bulkMsg').textContent = `Agregando ${ok + 1} de ${todo.length}…`;
+    try { const r = await api('/api/tarea/teacher/students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, class_id: curClass().id }) }); if (r.ok) ok++; } catch (err) {}
+  }
+  b.disabled = false; $('bulkNames').value = '';
+  $('bulkMsg').textContent = `Listo: ${ok} agregado${ok === 1 ? '' : 's'}` + (skipped ? `, ${skipped} ya estaba${skipped === 1 ? '' : 'n'}` : '') + (ok < todo.length ? `, ${todo.length - ok} no se pudo` : '') + '.';
+  load();
 });
 $('addForm').addEventListener('submit', async e => {
   e.preventDefault(); const name = $('newName').value.trim(); if (!name) return;
