@@ -146,7 +146,7 @@ const VOICE_RATE = 0.9;   // the Pollo voice plays a little slower than recorded
 const OWN_VOICE = /(^|\/)voice\/(christmas)\//;   // folders Gina recorded herself: these play at normal speed
 /* go on to the next question only after the voice finishes (at least `min` ms, at most 5 s) */
 function sayThen(text, min, fn) {
-  let gone = false; const go = () => { if (!gone) { gone = true; fn(); } };
+  const g = actGen; let gone = false; const go = () => { if (!gone && g === actGen) { gone = true; fn(); } };
   Promise.all([say(text), new Promise(r => setTimeout(r, min))]).then(() => setTimeout(go, 250));
   setTimeout(go, 5000);
 }
@@ -189,7 +189,13 @@ function sendResult(r) { if (PREVIEW) return; queue.push(r); store.set('k3:queue
 /* ---------- navigation ---------- */
 let W = WEEKS[0], done = {}, allDone = {}, calMonth = null, act = null, round = 0, rounds = [], cur = null, locked = false, log = [];
 const VIEWS = ['code', 'who', 'home', 'wk', 'album', 'play', 'done'];
-function show(v) { for (const s of VIEWS) $(s).classList.toggle('on', s === v); window.scrollTo(0, 0); }
+/* leaving an activity stops everything it was doing: its voice, repeating words, animation and pending "next" */
+let actGen = 0, actStop = null;
+function quietAll() {
+  actGen++; if (actStop) { try { actStop(); } catch (e) {} actStop = null; }
+  sayId++; try { speechSynthesis.cancel(); } catch (e) {} if (player) { player.pause(); player = null; } if (sayDone) sayDone();
+}
+function show(v) { if (v !== 'play' && $('play').classList.contains('on')) quietAll(); for (const s of VIEWS) $(s).classList.toggle('on', s === v); window.scrollTo(0, 0); }
 
 $('codeForm').addEventListener('submit', async e => {
   e.preventDefault(); forgetToken(); $('switch').hidden = false; classCode = $('codeIn').value.trim().toUpperCase(); $('codeErr').textContent = '';
@@ -425,6 +431,7 @@ function sfx(kind) {
 function setupBubbles() {
   const area = $('bub'), st = $('stage'), words = rounds.map(r => r.w), bubs = new Map();
   let id = 1, score = 0, misses = 0, pops = 0, t0 = performance.now(), last = t0, raf = 0, speakT = 0, ended = false;
+  const g = actGen; actStop = () => { ended = true; clearTimeout(speakT); cancelAnimationFrame(raf); };
   sfx('init');
   area.style.height = Math.round(Math.min(760, Math.max(400, innerHeight - area.getBoundingClientRect().top - 16))) + 'px';   // fill the rest of the screen
   const W0 = area.clientWidth || 1, H0 = area.clientHeight || 1;
@@ -452,7 +459,7 @@ function setupBubbles() {
     const ban = document.createElement('div'); ban.className = 'bp-win'; ban.textContent = `🎉 ${score} ${score === 1 ? 'point' : 'points'}! Great job! 🎉`; area.append(ban);
     const cf = document.createElement('div'); cf.className = 'bp-confetti'; const cols = ['#f472b6', '#facc15', '#4ade80', '#60a5fa', '#c084fc'];
     for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${2.4 + Math.random() * 1.8}s;animation-delay:${Math.random() * .9}s;--spin:${(Math.random() * 720 - 360) | 0}deg`; cf.append(p); }
-    area.append(cf); say('Great job!'); setTimeout(next, 3200);
+    area.append(cf); say('Great job!'); setTimeout(() => { if (g === actGen) next(); }, 3200);
   };
   const tick = now => {
     if (!document.body.contains(area)) { clearTimeout(speakT); return; }
