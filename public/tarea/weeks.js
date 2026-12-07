@@ -259,6 +259,8 @@ K1: [
     colors: ['red','blue','green'], countMax: 4
   }
 ],
+/* ES = Spanish class (K2A Español). No lessons of its own yet: its teacher assigns them on the Teacher page -> Lecciones */
+ES: [],
 };
 window.WEEKS = window.WEEK_SETS.K3;   // default set
 
