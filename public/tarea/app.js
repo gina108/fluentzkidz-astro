@@ -78,7 +78,7 @@ function loadVoice() {
 }
 function renderVoices() {
   const sel = $('voiceSel'); if (!sel) return;
-  $('voiceBox').hidden = voices.length < 2;
+  if ($('voiceBox')) $('voiceBox').hidden = voices.length < 2;
   sel.innerHTML = voices.slice(0, 12).map(v => `<option value="${esc(v.name)}">${esc(v.name.replace(/^(Microsoft|Google|Apple)\s+/, '').replace(/\s*-\s*English.*$/, ''))}</option>`).join('');
   if (voice) sel.value = voice.name;
 }
@@ -282,8 +282,7 @@ function renderBook() {
   $('book').innerHTML = list.map(a => `<button class="act${done[a.k] ? ' done' : ''}${a === nxt ? ' next' : ''}" data-k="${a.k}" style="background:${a.col};color:${a.fg};--sh:${a.sh}">${a === nxt ? '<span class="badge">¡Sigue!</span>' : ''}${done[a.k] ? `<span class="stk">${star('', false)}</span>` : ''}
     <span class="ic">${icSvg(a)}</span><span class="t">${esc(tOf(a))}</span><span class="s">${esc(sOf(a))}</span></button>`).join(''); }
 $('book').addEventListener('click', e => { const b = e.target.closest('.act'); if (b) start(b.dataset.k); });
-$('voiceSel').onchange = e => { voice = voices.find(v => v.name === e.target.value) || voice; store.set('k3:voice', voice ? voice.name : ''); tts('Hello! Let\'s read a story.'); };
-$('voiceTest').onclick = () => tts('Hello! Let\'s read a story.');
+/* (the voice picker was removed: recorded clips cover the lessons, and the phone's best English voice is chosen automatically) */
 $('toCal').onclick = () => openHome();
 $('back').onclick = () => { stopRec(); try { speechSynthesis.cancel(); } catch (e) {} if (player) player.pause(); renderBook(); show('wk'); };
 $('home2').onclick = () => openHome();
