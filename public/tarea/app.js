@@ -189,13 +189,13 @@ function sendResult(r) { if (PREVIEW) return; queue.push(r); store.set('k3:queue
 /* ---------- navigation ---------- */
 let W = WEEKS[0], done = {}, allDone = {}, calMonth = null, act = null, round = 0, rounds = [], cur = null, locked = false, log = [];
 const VIEWS = ['code', 'who', 'home', 'wk', 'album', 'play', 'done'];
-/* leaving an activity stops everything it was doing: its voice, repeating words, animation and pending "next" */
+/* closing an activity (the back button) stops everything it was doing: its voice, repeating words, animation and pending "next" */
 let actGen = 0, actStop = null;
 function quietAll() {
   actGen++; if (actStop) { try { actStop(); } catch (e) {} actStop = null; }
   sayId++; try { speechSynthesis.cancel(); } catch (e) {} if (player) { player.pause(); player = null; } if (sayDone) sayDone();
 }
-function show(v) { if (v !== 'play' && $('play').classList.contains('on')) quietAll(); for (const s of VIEWS) $(s).classList.toggle('on', s === v); window.scrollTo(0, 0); }
+function show(v) { for (const s of VIEWS) $(s).classList.toggle('on', s === v); window.scrollTo(0, 0); }
 
 $('codeForm').addEventListener('submit', async e => {
   e.preventDefault(); forgetToken(); $('switch').hidden = false; classCode = $('codeIn').value.trim().toUpperCase(); $('codeErr').textContent = '';
@@ -290,7 +290,7 @@ function renderBook() {
 $('book').addEventListener('click', e => { const b = e.target.closest('.act'); if (b) start(b.dataset.k); });
 /* (the voice picker was removed: recorded clips cover the lessons, and the phone's best English voice is chosen automatically) */
 $('toCal').onclick = () => openHome();
-$('back').onclick = () => { stopRec(); try { speechSynthesis.cancel(); } catch (e) {} if (player) player.pause(); renderBook(); show('wk'); };
+$('back').onclick = () => { stopRec(); quietAll(); renderBook(); show('wk'); };   // the child closed the activity: stop every sound now
 $('home2').onclick = () => openHome();
 
 /* ---------- activities ---------- */
@@ -574,12 +574,13 @@ function setupDress() {
 function yay(t) { const y = document.createElement('div'); y.className = 'yay'; y.innerHTML = star('', false); y.append(t.charAt(0).toUpperCase() + t.slice(1)); $('stage').append(y); }
 
 function next() {
+  if (round >= rounds.length) return;   // already finished (e.g. "The end" tapped twice)
   round++; if (round < rounds.length) { draw(); return; }
   const had = earned(W); done[act.k] = true; saveAll(); const fresh = stickersOf(W).slice(had, earned(W));
   const firstTry = act.k === 'say' ? log.filter(l => l.sent).length : log.filter(l => l.tries === 1 || l.sent).length;
   sendResult({ student_id: kid.id, week: W.id, activity: act.k, total: rounds.length, first_try: firstTry, details: log });
-  const c = $('cheer'); c.innerHTML = fresh.length ? newStk(fresh) : star(act.col); c.classList.add('on'); say('You did it! Here is your sticker!');
-  setTimeout(() => { c.classList.remove('on'); renderBook(); if (actsOf(W).every(a => done[a.k])) finish(); else show('wk'); }, fresh.length ? 2600 : 1800);
+  const c = $('cheer'); c.innerHTML = fresh.length ? newStk(fresh) : star(act.col); c.classList.add('on'); 
+  sayThen('You did it! Here is your sticker!', fresh.length ? 2600 : 1800, () => { c.classList.remove('on'); renderBook(); if (actsOf(W).every(a => done[a.k])) finish(); else show('wk'); });   // let the whole sentence play
 }
 
 /* ---------- Say it: record the child's voice ---------- */
