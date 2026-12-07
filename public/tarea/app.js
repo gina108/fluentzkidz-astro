@@ -135,14 +135,15 @@ function say(text, src) {
     sayDone = () => { if (sayDone && id === sayId) sayDone = null; res(); };
     if (!list) { tts(text); setTimeout(res, Math.min(4500, 700 + text.length * 75)); return; }
     const play = i => { if (id !== sayId) return res(); if (i >= list.length) { if (id === sayId) sayDone = null; return res(); }
-      player = new Audio(list[i]); player.playbackRate = VOICE_RATE; player.preservesPitch = true; player.onended = () => play(i + 1); player.onerror = () => play(i + 1);
+      player = new Audio(list[i]); player.playbackRate = OWN_VOICE.test(list[i]) ? 1 : VOICE_RATE; player.preservesPitch = true; player.onended = () => play(i + 1); player.onerror = () => play(i + 1);
       player.play().then(() => { heardOnce = true; soundHint(false); }).catch(() => { if (id === sayId) { tts(text); setTimeout(res, Math.min(4500, 700 + text.length * 75)); } else res(); }); };
     play(0);
   });
 }
 let sayDone = null;
 const talking = () => !!sayDone;   // a recorded line is still playing
-const VOICE_RATE = 0.9;   // her recordings play a little slower than recorded (1 = normal)
+const VOICE_RATE = 0.9;   // the Pollo voice plays a little slower than recorded (1 = normal)
+const OWN_VOICE = /(^|\/)voice\/(christmas)\//;   // folders Gina recorded herself: these play at normal speed
 /* go on to the next question only after the voice finishes (at least `min` ms, at most 5 s) */
 function sayThen(text, min, fn) {
   let gone = false; const go = () => { if (!gone) { gone = true; fn(); } };
