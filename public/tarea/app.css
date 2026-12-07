@@ -497,3 +497,18 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .bp-ask .ask.row .say{width:48px;height:48px;box-shadow:0 4px 0 var(--blue-dk)}
 .bp-ask .say svg{width:24px;height:24px}
 .bp-ask .ask-txt b{font-size:26px}
+
+/* ---------- Spanish syllable weeks: syllable cards ("mo"), emoji pictures, Build the word ---------- */
+.pic-syl{font-family:Fredoka,"Comic Sans MS",sans-serif;font-weight:700;color:var(--blue,#0084C5);line-height:1;letter-spacing:.01em;white-space:nowrap}
+.pic-emo{line-height:1}
+.opt .pic-syl{font-size:.85em}
+.bubble .pic-syl{font-size:clamp(30px,9vw,46px);color:#7a2a8a}
+.card-m .front .pic-syl{font-size:1em}
+.big .pic-syl{font-size:.75em}
+.spic .pic-syl{font-size:.6em}
+.rv .pic-emo{font-size:clamp(46px,14vw,70px);display:grid;place-items:center;aspect-ratio:1}
+.bslots{display:flex;justify-content:center;gap:12px;margin:14px 0 6px}
+.bslot{min-width:96px;height:78px;padding:0 10px;border:3px dashed #9fc7e0;border-radius:18px;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:44px;color:var(--blue,#0084C5);background:#fff}
+.bslot.on{border-style:solid;border-color:var(--teal,#00B866);background:var(--mint,#E6F6EE)}
+.btiles .opt{aspect-ratio:auto;min-height:84px}
+.btile.used{opacity:.25;pointer-events:none}

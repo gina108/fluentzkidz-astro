@@ -259,8 +259,49 @@ K1: [
     colors: ['red','blue','green'], countMax: 4
   }
 ],
-/* ES = Spanish class (K2A Español). No lessons of its own yet: its teacher assigns them on the Teacher page -> Lecciones */
-ES: [],
+/* ---------- ES = Spanish class (K2A Español) ----------
+   lang: 'es' = Spanish titles, Spanish voice and Spanish praise. Its teacher assigns the weeks on the Teacher page -> Lecciones.
+   Pictures are emoji for now; a [word, picture] can use an image file later, like the English weeks. */
+ES: [
+  {
+    id: 'es-silabas-m', start: '2026-12-07', lang: 'es', title: 'Ma, me, mi, mo, mu', es: 'Sílabas con M',
+    icon: 'Mm',
+    acts: ['story','listen','bubble','quiz','build','say','trace'],
+    /* the syllable book: one page per syllable */
+    story: {
+      review: [['mamá','👩‍👧'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['música','🎵']],
+      pages: [
+        { img: 'Mm',             text: 'Esta es la letra **m**.' },
+        { img: '👩‍👧',          text: '**ma**, **ma**, **mamá**.' },
+        { img: '🍈',             text: '**me**, **me**, **melón**.' },
+        { img: '🎤',             text: '**mi**, **mi**, **micrófono**.' },
+        { img: '🐒',             text: '**mo**, **mo**, **mono**.' },
+        { img: '🎵',             text: '**mu**, **mu**, **música**.' },
+        { img: 'ma me mi mo mu', text: '**ma**, **me**, **mi**, **mo**, **mu**.' }
+      ]
+    },
+    words: [['mamá','👩‍👧'],['mano','✋'],['mapa','🗺️'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['moto','🏍️'],['música','🎵']],
+    stickers: [['mamá','👩‍👧'],['mano','✋'],['mapa','🗺️'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['moto','🏍️'],['música','🎵']],
+    /* Listen & tap and Bubbles: syllable cards */
+    listen: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
+    bubble: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
+    /* which syllable does the picture start with? */
+    questions: [
+      { q: '¿Con qué sílaba empieza mono?',      a: 'mo', img: '🐒', opts: [['mo','mo'],['ma','ma'],['mu','mu']] },
+      { q: '¿Con qué sílaba empieza mamá?',      a: 'ma', img: '👩‍👧', opts: [['ma','ma'],['me','me'],['mo','mo']] },
+      { q: '¿Con qué sílaba empieza melón?',     a: 'me', img: '🍈', opts: [['me','me'],['mi','mi'],['ma','ma']] },
+      { q: '¿Con qué sílaba empieza micrófono?', a: 'mi', img: '🎤', opts: [['mi','mi'],['mu','mu'],['me','me']] },
+      { q: '¿Con qué sílaba empieza música?',    a: 'mu', img: '🎵', opts: [['mu','mu'],['mo','mo'],['mi','mi']] }
+    ],
+    /* Build the word: [word, picture, syllables in order] (two wrong syllables are added from the other words) */
+    build: [['mano','✋',['ma','no']], ['mapa','🗺️',['ma','pa']], ['moto','🏍️',['mo','to']], ['mono','🐒',['mo','no']], ['melón','🍈',['me','lón']], ['mamá','👩‍👧',['ma','má']]],
+    /* Memory: find the syllable that goes with each picture */
+    memory: [['ma','ma','👩‍👧'], ['me','me','🍈'], ['mi','mi','🎤'], ['mo','mo','🐒'], ['mu','mu','🎵']],
+    /* Read it out loud (recorded) */
+    say: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
+    trace: ['M','m','ma','mo']
+  }
+],
 };
 window.WEEKS = window.WEEK_SETS.K3;   // default set
 
