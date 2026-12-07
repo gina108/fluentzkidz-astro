@@ -71,27 +71,26 @@ K3: [
   },
   {
     id: '2026-w3-christmas-tree', start: '2026-12-07', title: 'Our Christmas Tree', es: 'Nuestro árbol de Navidad',
-    icon: '/tarea/stories/christmas/cover.jpg',
+    icon: '/tarea/stories/christmas/cover.jpg?v=2',
     acts: ['story','bubble','memory','listen','count','quiz'],
-    /* the pictures are the booklet's coloring pages for now; swap in the color illustrations when they're ready */
     story: {
       pages: [
-        { img: '/tarea/stories/christmas/cover.jpg', text: 'Our Christmas Tree' },
-        { img: '/tarea/stories/christmas/p1.jpg',    text: 'The **Christmas tree** is **green**.' },
-        { img: '/tarea/stories/christmas/p2.jpg',    text: 'The **girl** puts **lights** on the **tree**.' },
-        { img: '/tarea/stories/christmas/p3.jpg',    text: 'The **boy** puts a **yellow** **star** on the **tree**.' }
+        { img: '/tarea/stories/christmas/cover.jpg?v=2', text: 'Our Christmas Tree' },
+        { img: '/tarea/stories/christmas/p1.jpg?v=2',    text: 'The **Christmas tree** is **green**.' },
+        { img: '/tarea/stories/christmas/p2.jpg?v=2',    text: 'The **girl** puts **lights** on the **tree**.' },
+        { img: '/tarea/stories/christmas/p3.jpg?v=2',    text: 'The **boy** puts a **yellow** **star** on the **tree**.' }
       ]
     },
-    words: [['tree','🎄','trees'],['star','⭐','stars'],['lights','💡','lights'],['present','🎁','presents'],
+    words: [['tree','/tarea/stories/christmas/tree.jpg','trees'],['star','/tarea/stories/christmas/star.jpg','stars'],['lights','/tarea/stories/christmas/lights.jpg','lights'],['present','/tarea/stories/christmas/present.jpg','presents'],
             ['boy','/tarea/stories/snowman/boy.jpg?v=2','boys'],['girl','/tarea/stories/snowman/girl.jpg?v=2','girls'],['teacher','/tarea/stories/snowman/teacher.jpg?v=2','teachers']],
     bubble: ['tree','star','lights','present','boy','girl'],
     listen: ['tree','star','lights','present','boy','girl'],
     questions: [
-      { q: 'What color is the Christmas tree?', record: true, say: 'Green', img: '/tarea/stories/christmas/p1.jpg', after: 'The Christmas tree is green.' },   // answered out loud
-      { q: 'Who puts the lights on the tree?',  record: true, say: 'The girl', img: '/tarea/stories/christmas/p2.jpg' },                                     // answered out loud
+      { q: 'What color is the Christmas tree?', record: true, say: 'Green', img: '/tarea/stories/christmas/p1.jpg?v=2', after: 'The Christmas tree is green.' },   // answered out loud
+      { q: 'Who puts the lights on the tree?',  record: true, say: 'The girl', img: '/tarea/stories/christmas/p2.jpg?v=2' },                                     // answered out loud
       { q: 'What does the boy put on the tree?', a: 'star', opts: ['star','lights','present'] }
     ],
-    count: [['tree','🎄','trees'],['star','⭐','stars'],['present','🎁','presents'],['boy','/tarea/stories/snowman/boy.jpg?v=2','boys'],['girl','/tarea/stories/snowman/girl.jpg?v=2','girls']],
+    count: [['tree','/tarea/stories/christmas/tree.jpg','trees'],['star','/tarea/stories/christmas/star.jpg','stars'],['present','/tarea/stories/christmas/present.jpg','presents'],['boy','/tarea/stories/snowman/boy.jpg?v=2','boys'],['girl','/tarea/stories/snowman/girl.jpg?v=2','girls']],
     countMax: 6
   },
   {
