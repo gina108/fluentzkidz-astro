@@ -306,6 +306,49 @@ ES: [
     /* Read it out loud (recorded) */
     say: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
     trace: ['M','m','ma','mo']
+  },
+  /* ---------- Math sampler: shapes and counting to ten ---------- */
+  {
+    id: 'es-figuras-numeros', start: '2026-11-30', lang: 'es', title: 'Figuras y números', es: 'Matemáticas: figuras y contar hasta 10',
+    icon: '/tarea/stories/es/triangulo.svg', cover: '/tarea/stories/es/figuras.svg',
+    acts: ['story','listen','quiz','sort','memory','count','bubble','trace'],
+    story: {
+      review: ['círculo','cuadrado','triángulo','rectángulo'],
+      pages: [
+        { img: '/tarea/stories/es/circulo.svg',    text: 'Este es un **círculo**. Es redondo.' },
+        { img: '/tarea/stories/es/cuadrado.svg',   text: 'Este es un **cuadrado**. Tiene 4 lados iguales.' },
+        { img: '/tarea/stories/es/triangulo.svg',  text: 'Este es un **triángulo**. Tiene 3 lados.' },
+        { img: '/tarea/stories/es/rectangulo.svg', text: 'Este es un **rectángulo**. Tiene 2 lados largos y 2 lados cortos.' },
+        { img: '🍪',                text: 'La galleta es un **círculo**.' },
+        { img: '🍕',                text: 'La pizza es un **triángulo**.' }
+      ]
+    },
+    words: [['círculo','/tarea/stories/es/circulo.svg'],['cuadrado','/tarea/stories/es/cuadrado.svg'],['triángulo','/tarea/stories/es/triangulo.svg'],['rectángulo','/tarea/stories/es/rectangulo.svg']],
+    stickers: [['círculo','/tarea/stories/es/circulo.svg'],['cuadrado','/tarea/stories/es/cuadrado.svg'],['triángulo','/tarea/stories/es/triangulo.svg'],['rectángulo','/tarea/stories/es/rectangulo.svg'],
+               ['galleta','🍪'],['dado','🎲'],['pizza','🍕'],['puerta','🚪'],['globo','🎈']],
+    /* Listen & tap: ¿Dónde está el triángulo? */
+    listen: [['círculo','/tarea/stories/es/circulo.svg','','¿Dónde está el círculo?'],['cuadrado','/tarea/stories/es/cuadrado.svg','','¿Dónde está el cuadrado?'],
+             ['triángulo','/tarea/stories/es/triangulo.svg','','¿Dónde está el triángulo?'],['rectángulo','/tarea/stories/es/rectangulo.svg','','¿Dónde está el rectángulo?']],
+    /* which shape is it? (things from real life) */
+    questions: [
+      { q: '¿Qué figura es la galleta?', a: 'círculo',    img: '🍪', opts: ['círculo','cuadrado','triángulo'] },
+      { q: '¿Qué figura es el dado?',    a: 'cuadrado',   img: '🎲', opts: ['cuadrado','círculo','rectángulo'] },
+      { q: '¿Qué figura es la pizza?',   a: 'triángulo',  img: '🍕', opts: ['triángulo','círculo','cuadrado'] },
+      { q: '¿Qué figura es la puerta?',  a: 'rectángulo', img: '🚪', opts: ['rectángulo','triángulo','círculo'] },
+      { q: '¿Cuántos lados tiene el triángulo?', a: '3', img: '/tarea/stories/es/triangulo.svg', opts: [['3','3'],['4','4'],['2','2']] }
+    ],
+    /* Sort: round things to the circle, pointy things to the triangle */
+    sort: { say: 'Arrastra cada cosa a su figura.', boxes: [['círculo','/tarea/stories/es/circulo.svg'],['triángulo','/tarea/stories/es/triangulo.svg']],
+            items: [['galleta','🍪','círculo'], ['pelota','⚽','círculo'], ['dona','🍩','círculo'],
+                    ['pizza','🍕','triángulo'], ['casa de campaña','⛺','triángulo'], ['regla','📐','triángulo']] },
+    /* Memory: the shape with a thing that has that shape */
+    memory: [['círculo','/tarea/stories/es/circulo.svg','🍪'], ['cuadrado','/tarea/stories/es/cuadrado.svg','🎲'], ['triángulo','/tarea/stories/es/triangulo.svg','🍕'], ['rectángulo','/tarea/stories/es/rectangulo.svg','🚪']],
+    /* Count up to 10: [word, picture, plural, question] */
+    count: [['manzana','🍎','manzanas','¿Cuántas manzanas hay?'],['pez','🐟','peces'],['estrella','⭐','estrellas','¿Cuántas estrellas hay?'],
+            ['globo','🎈','globos'],['carro','🚗','carros'],['pato','🦆','patos']], countMax: 10,
+    /* Bubbles: pop the number you hear */
+    bubble: [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['10','10']],
+    trace: ['1','4','7','10']
   }
 ],
 };

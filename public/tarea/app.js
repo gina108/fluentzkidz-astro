@@ -38,7 +38,7 @@ const L = (en, es) => ES() ? es : en;
 const tOf = a => (a.k === 'dress' && W && W.dress && W.dress.t) || (ES() ? (a.es || a.s) : a.t), sOf = a => (a.k === 'dress' && W && W.dress && W.dress.es) || (ES() ? '' : a.s);
 const isImg = p => /\.(png|jpe?g|webp|svg)(\?[^/]*)?$/i.test(p || '');
 /* a picture can be an image file, an emoji (🐒) or a short piece of text such as a syllable ("mo") */
-const EMO = /\p{Extended_Pictographic}/u, SYL = /^[a-záéíóúñü ,]{1,20}$/i;
+const EMO = /\p{Extended_Pictographic}/u, SYL = /^[a-záéíóúñü0-9 ,]{1,20}$/i;
 const pic = (p, cls = '') => isImg(p) ? `<img class="pic-img ${cls}" src="${esc(p)}" alt="" draggable="false">`
   : EMO.test(p || '') ? `<span class="pic-emo ${cls}">${esc(p)}</span>` : SYL.test(p || '') ? `<span class="pic-syl ${cls}">${esc(p)}</span>` : esc(p);
 const icon = w => w.icon || w.words[0][1];
@@ -318,8 +318,9 @@ function build(k) {
   if (k === 'count') { const pool = W.count || W.words; return pick(pool, Math.min(5, pool.length)).map(w => {
     const n = 1 + (Math.random() * W.countMax | 0); const others = pick([...Array(W.countMax + 2).keys()].map(x => x + 1).filter(x => x !== n), 2);
     const items = [...Array(n).fill(w)]; for (const d of pick(pool.filter(x => x !== w), 3)) items.push(...Array(1 + (Math.random() * 4 | 0)).fill(d));
+    const keep = items.slice(0, n).concat(shuffle(items.slice(n)).slice(0, 20 - n));   // never drop the things to count
     const cells = shuffle([...Array(20).keys()]);  // 5 x 4 grid, one thing per cell
-    return { w, n, opts: shuffle([n, ...others]), scene: shuffle(items).slice(0, 20).map((it, i) => ({ it, c: cells[i], r: (Math.random() * 40 - 20) | 0, s: .85 + Math.random() * .3 })) }; }); }
+    return { w, n, opts: shuffle([n, ...others]), scene: shuffle(keep).map((it, i) => ({ it, c: cells[i], r: (Math.random() * 40 - 20) | 0, s: .85 + Math.random() * .3 })) }; }); }
   if (k === 'quiz') return W.questions.map(q => q.record ? { q, opts: [] } : ({ q, opts: shuffle(q.names || q.colors ? q.opts.slice() : q.opts.map(o => Array.isArray(o) ? o : W.words.find(x => x[0] === o) || [o, '⭐', o])) }));
   if (k === 'tpr') return shuffle(W.directions).map(d => ({ d }));
   if (k === 'dress') return shuffle(W.dress.items).map(it => {
@@ -368,7 +369,8 @@ function draw() {
   if (act.k === 'sort' && round === 0) {   // big boxes with a syllable on top; drag each picture into its box
     line = W.sort.say || 'Arrastra cada dibujo a su sílaba.';
     st.innerHTML = promptHTML(line, 'Toca un dibujo para escuchar la palabra y arrástralo a la caja correcta (o tócalo y luego toca la caja).') +
-      `<div class="sboxes">${W.sort.boxes.map(b => `<div class="zone sbox" data-z="${esc(b)}"><b class="sbox-h">${esc(b)}</b><div class="sbox-in"></div></div>`).join('')}</div>
+      `<div class="sboxes">${W.sort.boxes.map(b => Array.isArray(b) ? [b[0], `<span class="sbox-p">${pic(b[1])}</span><small class="sbox-w">${esc(b[0])}</small>`] : [b, `<b class="sbox-h">${esc(b)}</b>`])
+        .map(([k, h]) => `<div class="zone sbox" data-z="${esc(k)}">${h}<div class="sbox-in"></div></div>`).join('')}</div>
       <div class="tray">${rounds.map(r => `<div class="drag" data-it="${esc(r.it[0])}" role="button" aria-label="${esc(r.it[0])}">${pic(r.it[1])}</div>`).join('')}</div>`;
     setupSort(); }
   if (act.k === 'bubble' && round === 0) { line = popLine(cur.w);
@@ -419,7 +421,7 @@ function draw() {
     $('sPrev').onclick = () => { if (round) { round--; log.pop(); draw(); } };
     $('sNext').onclick = () => { log.push({ item: 'page ' + (cur.i + 1), tries: 1 }); if (last) sayThen(L('The end!', '¡Fin!'), 900, next); else next(); };
   }
-  if (act.k === 'trace') { line = ES() ? (cur.g.length > 1 ? `Traza ${cur.g}.` : `Traza la ${/\d/.test(cur.g) ? 'número' : 'letra'} ${cur.g}.`) : `Trace the ${/\d/.test(cur.g) ? 'number' : 'letter'} ${cur.g}.`; st.innerHTML = promptHTML(line) + `<div class="trace" id="tr"><canvas id="cv"></canvas></div><div class="tools"><button class="btn white sm" id="clr">Borrar</button></div>`; setupTrace(); }
+  if (act.k === 'trace') { line = ES() ? (cur.g.length > 1 && !/^\d+$/.test(cur.g) ? `Traza ${cur.g}.` : (/\d/.test(cur.g) ? `Traza el número ${cur.g}.` : `Traza la letra ${cur.g}.`)) : `Trace the ${/\d/.test(cur.g) ? 'number' : 'letter'} ${cur.g}.`; st.innerHTML = promptHTML(line) + `<div class="trace" id="tr"><canvas id="cv"></canvas></div><div class="tools"><button class="btn white sm" id="clr">Borrar</button></div>`; setupTrace(); }
   const src = act.k === 'story' ? cur.p.audio : null;
   if ((act.k === 'memory' || act.k === 'bubble' || act.k === 'sort') && round > 0) return;
   st.dataset.line = line; $('say').onclick = () => say(st.dataset.line, src); say(line, src);
