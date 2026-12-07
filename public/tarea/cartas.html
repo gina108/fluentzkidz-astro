@@ -16,7 +16,7 @@
   .big { font-size: 13pt; margin: 0 0 4px; } .link { font-family: monospace; font-size: 11pt; word-break: break-all; margin: 0 0 6px; } .link a { color: #005A87; }
   .small { font-size: 10.5pt; margin: 0; color: #333; }
   h3 { color: #0E7A47; font-size: 13pt; margin: 12px 0 4px; } ol, ul { margin: 0 0 8px; padding-left: 20px; } li { margin: 3px 0; }
-  .sign { margin-top: 14px; font-weight: 700; }
+  .sign { margin-top: 14px; font-weight: 700; } .sign span { font-weight: 400; color: #555; }
   @media print { body { background: #fff; } .bar { display: none; } .letter { margin: 0; padding: 0; max-width: none; break-after: page; } .letter:last-child { break-after: auto; } }
 </style></head><body>
 <div class="bar"><span id="count"></span>
@@ -32,6 +32,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const first = s => String(s.name).trim().split(/\s+/)[0];
+const SIGN = ['Regina Marie Cunningham', 'Maestra de Inglés'];   // how every letter and message is signed
 let D = null; try { D = JSON.parse(localStorage.getItem('ckletters') || 'null'); } catch (e) {}
 
 /* ---- the letter, written once; **bold** marks bold words ---- */
@@ -73,7 +74,7 @@ ${k.link}
 Con 10 a 15 minutos, dos o tres veces por semana, es suficiente. Este enlace es solo para ${n}, por favor no lo compartan.
 
 ¡Gracias por su apoyo!
-${D.teacher || ''}`.trim(); };
+${SIGN.join('\n')}`.trim(); };
 
 const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const page = k => { const t = content(k);
@@ -84,7 +85,7 @@ const page = k => { const t = content(k);
     <div><p class="big">${bold(t.boxTitle)}</p><p class="link"><a href="${esc(k.link)}">${esc(k.link)}</a></p><p class="small">${bold(t.boxText)}</p></div></div>
   <h3>¿Cómo funciona?</h3><ol>${t.how.map(x => `<li>${bold(x)}</li>`).join('')}</ol>
   <h3>Recomendaciones</h3><ul>${t.tips.map(x => `<li>${bold(x)}</li>`).join('')}</ul>
-  <p>${esc(t.thanks)}</p><p class="sign">${esc(D.teacher)}</p>
+  <p>${esc(t.thanks)}</p><p class="sign">${esc(SIGN[0])}<br><span>${esc(SIGN[1])}</span></p>
 </section>`; };
 
 if (!D || !D.kids || !D.kids.length) { $('letters').innerHTML = '<p style="text-align:center;margin:40px">Abran esta página desde su página de maestra con el botón “Cartas para papás”.</p>'; $('zip').hidden = true; }
@@ -144,7 +145,8 @@ async function drawLetter(k, logo) {
   y += 14; ctx.fillStyle = GREEN; ctx.font = 'bold 28px Arial, Helvetica, sans-serif'; ctx.fillText('Recomendaciones', M, y); y += 44;
   t.tips.forEach(s => { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(M + 12, y - 8, 5, 0, 7); ctx.fill(); y = para(ctx, s, M + 40, y, W - 40, S, 34, INK) + 6; });
   y += 20; y = para(ctx, t.thanks, M, y, W, S, LH, INK) + 14;
-  para(ctx, `**${D.teacher || ''}**`, M, y, W, S, LH, INK);
+  y = para(ctx, `**${SIGN[0]}**`, M, y, W, S, LH, INK);
+  para(ctx, SIGN[1], M, y, W, S, LH, '#555');
   return { canvas: c, linkRect };
 }
 
