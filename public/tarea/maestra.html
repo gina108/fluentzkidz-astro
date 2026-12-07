@@ -77,7 +77,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ACTS = [['story','Story'],['bubble','Bubbles'],['memory','Memory'],['listen','Listen & tap'],['count','Count'],['tpr','Directions'],['dress','Dress up'],['quiz','Questions'],['colors','Colors'],['say','Say it'],['build','Build the word'],['trace','Trace']];
+const ACTS = [['story','Story'],['bubble','Bubbles'],['memory','Memory'],['listen','Listen & tap'],['count','Count'],['tpr','Directions'],['dress','Dress up'],['quiz','Questions'],['colors','Colors'],['say','Say it'],['build','Build the word'],['sort','Sort'],['trace','Trace']];
 const SETS = window.WEEK_SETS || { K3: window.WEEKS || [] };
 let auth = null, me = null, data = null, audioEl = null; const sched = {};
 try { auth = JSON.parse(sessionStorage.getItem('ckstaff') || 'null'); } catch (e) {}
@@ -130,11 +130,13 @@ async function load() {
 }
 function render() {
   const w = weeksOf(curClass()).find(x => x.id === $('week').value) || {};
-  const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress', build: 'build' };
+  const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress', build: 'build', sort: 'sort' };
   const A = ACTS.filter(([k]) => (!NEEDS[k] || w[NEEDS[k]]) && (w.acts || ['story','listen','quiz','count','tpr','memory','dress']).includes(k));
   $('title').textContent = `${curClass().name} · ${w.title || 'Resultados'}`;
   const active = data.students.filter(s => s.active);
-  const latest = {}; for (const r of data.results) latest[r.student_id + ':' + r.activity] = r;
+  const latest = {}, tries = {}; for (const r of data.results) { const k = r.student_id + ':' + r.activity; latest[k] = r; (tries[k] = tries[k] || []).push(r); }
+  /* mistakes in one try = extra taps beyond the first, over all rounds */
+  const errs = r => { let d = []; try { d = JSON.parse(r.details || '[]'); } catch (e) {} return d.reduce((n, x) => n + Math.max(0, (x.tries || 1) - 1), 0); };
   const clips = {}; for (const c of data.recordings) clips[c.student_id + ':' + c.word] = c;
   const finished = active.filter(s => A.length && A.every(([k]) => latest[s.id + ':' + k])).length;
   const started = active.filter(s => A.some(([k]) => latest[s.id + ':' + k])).length;
@@ -152,7 +154,9 @@ function render() {
         .map(x => `<button class="clip" data-id="${clips[s.id + ':' + x].id}">▶ ${esc(x)}</button>`).join('') : '';
       if (!r) return spoken ? `<td><div class="clips">${spoken}</div></td>` : '<td><span class="c n">—</span></td>';
       const p = r.total ? r.first_try / r.total : 0, cls = p >= .8 ? 'g' : p >= .5 ? 'y' : 'r';
-      return `<td><span class="c ${cls}" title="${esc(fmt(r.created_at))}">${r.first_try}/${r.total}</span>${spoken ? `<div class="clips">${spoken}</div>` : ''}</td>`;
+      const all = tries[s.id + ':' + k] || [r], e = errs(r);
+      const hist = all.map((x, i) => `Intento ${i + 1}: ${x.first_try}/${x.total} a la primera, ${errs(x)} errores (${fmt(x.created_at)})`).join('\n');
+      return `<td><span class="c ${cls}" title="${esc(hist)}">${r.first_try}/${r.total}</span>${k !== 'story' ? `<small class="att">${e === 1 ? '1 error' : e + ' errores'}${all.length > 1 ? ` · ${all.length} intentos` : ''}</small>` : ''}${spoken ? `<div class="clips">${spoken}</div>` : ''}</td>`;
     }).join('')}</tr>`).join('') || `<tr><td colspan="${A.length + 1}" class="muted">Agrega alumnos abajo.</td></tr>`}</tbody>`;
   const miss = {}; for (const r of Object.values(latest)) { let d = []; try { d = JSON.parse(r.details || '[]'); } catch (e) {} for (const x of d) if (x.tries > 1) miss[x.item] = (miss[x.item] || 0) + 1; }
   const hard = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 12);

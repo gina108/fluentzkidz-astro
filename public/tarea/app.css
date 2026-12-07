@@ -512,3 +512,31 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .bslot.on{border-style:solid;border-color:var(--teal,#00B866);background:var(--mint,#E6F6EE)}
 .btiles .opt{aspect-ratio:auto;min-height:84px}
 .btile.used{opacity:.25;pointer-events:none}
+/* Sort (Clasifica): two big boxes with a syllable on top */
+.sboxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}
+.zone.sbox{aspect-ratio:auto;min-height:clamp(170px,44vw,240px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 6px;font-size:clamp(30px,9vw,42px);overflow:visible}
+.sbox-h{font-family:Fredoka,"Comic Sans MS",sans-serif;font-weight:700;font-size:clamp(40px,12vw,58px);color:var(--blue,#0084C5);line-height:1.1}
+.sbox-in{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
+.sbox-it{width:clamp(40px,11vw,52px);height:clamp(40px,11vw,52px);display:grid;place-items:center;animation:pop .35s}
+.sbox-it .pic-img{width:100%;height:100%;object-fit:contain;position:static}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.drag .pic-img[src$=".svg"]{object-fit:contain}
+.zone.sbox span{position:static;background:none;padding:0;border-radius:0;font-weight:inherit;font-size:inherit}
+.zone.sbox .sbox-it{font-size:clamp(34px,10vw,46px);line-height:1}
+/* results card after each activity */
+.cheer.res-on{pointer-events:auto;background:rgba(0,0,0,.4)}
+.res{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border-radius:28px;padding:18px 18px 16px;width:min(88vw,360px);box-shadow:0 12px 30px rgba(0,0,0,.3);animation:pop .5s ease-out;text-align:center}
+.res .new-stk{gap:8px}
+.res .ns-lbl{font-size:26px}
+.res .ns-img{width:min(32vw,130px);font-size:66px}
+.res .ns-row .ns-card:nth-child(n+2) .ns-img{width:min(20vw,84px);font-size:42px}
+.res .ns-card{box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.res-star svg{width:min(34vw,130px)}
+.res-stars{display:flex;gap:6px}
+.res-stars i svg{width:48px;height:48px;animation:none}
+.res-stars i.on svg{animation:pop .5s ease-out backwards}
+.res-stars i:nth-child(2) svg{animation-delay:.15s}.res-stars i:nth-child(3) svg{animation-delay:.3s}
+.res-main{font-family:Fredoka,sans-serif;font-size:24px;color:var(--ink,#10301F)}
+.res-sub{font-size:17px;font-weight:700;color:#6b7a72}
+.res-btns{display:flex;gap:10px;margin-top:4px}
+.res-btns .btn{min-width:120px}

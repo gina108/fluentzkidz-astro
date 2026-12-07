@@ -23,12 +23,13 @@ const ACTS = [
   {k:'colors',t:'Colors',       s:'Colores',        col:'#E5232A', fg:'#fff', sh:'#B3151B', ic:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'},
   {k:'say',   t:'Say it',       s:'Graba tu voz',   col:'#0084C5', fg:'#fff', sh:'#006497', ic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'},
   {k:'build', t:'Build the word', s:'Arma la palabra', es:'Arma la palabra', col:'#00B866', fg:'#fff', sh:'#008A4C', ic:'<rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/><rect x="8" y="4" width="8" height="7" rx="1.5"/>'},
+  {k:'sort', t:'Sort', s:'Clasifica', es:'Clasifica', col:'#8A3FD1', fg:'#fff', sh:'#6A2BA6', ic:'<rect x="3" y="11" width="8" height="10" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><path d="M12 3v5M9.5 5.5L12 8l2.5-2.5"/>'},
   {k:'trace', t:'Trace',        s:'Traza',          col:'#05C2DF', fg:'#10301F', sh:'#0496AD', ic:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>'}
 ];
 const $ = id => document.getElementById(id);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress', build: 'build' };
+const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress', build: 'build', sort: 'sort' };
 const DEFAULT_ACTS = ['story', 'listen', 'quiz', 'count', 'tpr', 'memory', 'dress'];   // colors, say, trace: only if a week lists them in `acts`
 const actsOf = w => ACTS.filter(a => w && (!NEEDS[a.k] || w[NEEDS[a.k]]) && (w.acts || DEFAULT_ACTS).includes(a.k));
 /* Spanish weeks (lang: 'es', e.g. the syllable weeks): Spanish titles, Spanish voice, Spanish praise */
@@ -328,6 +329,7 @@ function build(k) {
   if (k === 'memory' && W.memory) return pick(W.memory, Math.min(4, W.memory.length)).map(m => ({ w: [m[0], m[1]], w2: [m[0], m[2]] }));   // [key, card A, card B]: e.g. syllable + picture
   if (k === 'build') { const all = [...new Set(W.build.flatMap(b => b[2]))];
     return pick(W.build, Math.min(5, W.build.length)).map(b => ({ b, tiles: shuffle([...b[2], ...pick(all.filter(x => !b[2].some(y => fold(y) === fold(x))), 2)]) })); }
+  if (k === 'sort') return shuffle(W.sort.items).map(it => ({ it }));   // one round per picture
   if (k === 'memory') return pick(W.words, Math.min(4, W.words.length)).map(w => ({ w }));
   if (k === 'bubble') { const pool = W.bubble ? W.bubble.map(b => Array.isArray(b) ? b : W.words.find(w => w[0] === b)).filter(Boolean) : W.words;
     return pick(pool, Math.min(6, pool.length)).map(w => ({ w })); }
@@ -346,7 +348,7 @@ function draw() {
   if (act.k === 'listen') { line = cur.ans[3] || (ES() ? `¿Dónde dice ${cur.ans[0]}?` : `${/[^s]s$/i.test(cur.ans[0]) ? 'Which are' : 'Which is'} the ${cur.ans[0]}?`); st.innerHTML = promptHTML(L('Listen!', '¡Escucha!'), L('Escucha la palabra y toca el dibujo.', 'Escucha y toca la tarjeta correcta.'), false) + `<div class="opts${cur.opts.length === 4 ? ' n4' : ''}">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`; }
   if (act.k === 'count' && cur.q) { line = cur.q.q;
     st.innerHTML = promptHTML(line, 'Cuenta en el dibujo y toca el número.') + `<div class="cscene">${pic(W.countScene.img)}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`; }
-  else if (act.k === 'count') { line = `How many ${cur.w[2]}?`; st.innerHTML = promptHTML(line, 'Cuenta y toca el número.') + `<div class="scene" aria-hidden="true">${cur.scene.map(x => `<span class="thing" style="left:${(x.c % 5) * 20 + 2 + Math.random() * 4}%;top:${(x.c / 5 | 0) * 25 + 2 + Math.random() * 4}%;transform:rotate(${x.r}deg) scale(${x.s.toFixed(2)})">${pic(x.it[1], 'sm')}</span>`).join('')}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`; }
+  else if (act.k === 'count') { line = cur.w[3] || (ES() ? `¿Cuántos ${cur.w[2]} hay?` : `How many ${cur.w[2]}?`); st.innerHTML = promptHTML(line, 'Cuenta y toca el número.') + `<div class="scene" aria-hidden="true">${cur.scene.map(x => `<span class="thing" style="left:${(x.c % 5) * 20 + 2 + Math.random() * 4}%;top:${(x.c / 5 | 0) * 25 + 2 + Math.random() * 4}%;transform:rotate(${x.r}deg) scale(${x.s.toFixed(2)})">${pic(x.it[1], 'sm')}</span>`).join('')}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`; }
   if (act.k === 'quiz') { line = cur.q.q;
     const img = cur.q.img ? `<div class="qpic">${pic(cur.q.img)}</div>` : '';
     if (cur.q.record) {   // the child answers out loud: press the mic and say it
@@ -363,6 +365,12 @@ function draw() {
     st.innerHTML = promptHTML(line, 'Toca las sílabas en orden para armar la palabra.') + `<div class="big" aria-hidden="true">${pic(cur.b[1])}</div>
       <div class="bslots">${cur.b[2].map(() => '<span class="bslot"></span>').join('')}</div>
       <div class="opts n4 btiles">${cur.tiles.map((t, i) => `<button class="opt btile" data-t="${i}">${pic(t)}</button>`).join('')}</div>`; }
+  if (act.k === 'sort' && round === 0) {   // big boxes with a syllable on top; drag each picture into its box
+    line = W.sort.say || 'Arrastra cada dibujo a su sílaba.';
+    st.innerHTML = promptHTML(line, 'Toca un dibujo para escuchar la palabra y arrástralo a la caja correcta (o tócalo y luego toca la caja).') +
+      `<div class="sboxes">${W.sort.boxes.map(b => `<div class="zone sbox" data-z="${esc(b)}"><b class="sbox-h">${esc(b)}</b><div class="sbox-in"></div></div>`).join('')}</div>
+      <div class="tray">${rounds.map(r => `<div class="drag" data-it="${esc(r.it[0])}" role="button" aria-label="${esc(r.it[0])}">${pic(r.it[1])}</div>`).join('')}</div>`;
+    setupSort(); }
   if (act.k === 'bubble' && round === 0) { line = popLine(cur.w);
     st.innerHTML = `<div class="bp-ask">${promptHTML(line)}</div><div class="bubbles" id="bub"></div>`; setupBubbles(); }
   if (act.k === 'tpr') {
@@ -413,7 +421,7 @@ function draw() {
   }
   if (act.k === 'trace') { line = ES() ? (cur.g.length > 1 ? `Traza ${cur.g}.` : `Traza la ${/\d/.test(cur.g) ? 'número' : 'letra'} ${cur.g}.`) : `Trace the ${/\d/.test(cur.g) ? 'number' : 'letter'} ${cur.g}.`; st.innerHTML = promptHTML(line) + `<div class="trace" id="tr"><canvas id="cv"></canvas></div><div class="tools"><button class="btn white sm" id="clr">Borrar</button></div>`; setupTrace(); }
   const src = act.k === 'story' ? cur.p.audio : null;
-  if ((act.k === 'memory' || act.k === 'bubble') && round > 0) return;
+  if ((act.k === 'memory' || act.k === 'bubble' || act.k === 'sort') && round > 0) return;
   st.dataset.line = line; $('say').onclick = () => say(st.dataset.line, src); say(line, src);
 }
 $('stage').addEventListener('click', e => {
@@ -573,6 +581,36 @@ function setupDrag() {
   for (const z of st.querySelectorAll('.zone')) z.onclick = () => { if (sel) drop(sel, z); else say(z.dataset.z); };
 }
 
+/* ---------- Sort: drag each picture into the box of its syllable (mesa -> me, mango -> ma) ---------- */
+function setupSort() {
+  const st = $('stage'); let sel = null, placed = 0, misses = 0;
+  const zoneAt = (x, y) => [...st.querySelectorAll('.zone')].find(z => { const r = z.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  const drop = (d, z) => {
+    d.style.transform = ''; d.classList.remove('sel'); sel = null;
+    if (!z || locked) return;
+    const r = rounds.find(x => x.it[0] === d.dataset.it);
+    if (r.it[2] === z.dataset.z) {
+      d.remove(); placed++; log.push({ item: r.it[0], tries: 1 + misses }); misses = 0;
+      const t = document.createElement('span'); t.className = 'sbox-it'; t.innerHTML = pic(r.it[1]); z.querySelector('.sbox-in').append(t);
+      z.classList.remove('ok'); void z.offsetWidth; z.classList.add('ok');
+      if (placed < rounds.length) { round = placed; dots(); say(`¡Sí! ${r.it[0]}.`); }
+      else { locked = true; const m = L('Great job!', '¡Muy bien!'); yay(m); sayThen(m, 1200, next); }
+    } else { misses++; d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); say(L('Try again!', '¡Intenta otra vez!')); }
+  };
+  for (const d of st.querySelectorAll('.drag')) {
+    let sx = 0, sy = 0, down = false;
+    d.onpointerdown = e => { if (locked) return; down = true; sx = e.clientX; sy = e.clientY; try { d.setPointerCapture(e.pointerId); } catch (x) {} d.classList.add('lift'); };
+    d.onpointermove = e => { if (down) d.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px) scale(1.12)`; };
+    d.onpointerup = e => {
+      if (!down) return; down = false; d.classList.remove('lift');
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10) { d.style.transform = ''; sel = d; for (const x of st.querySelectorAll('.drag')) x.classList.toggle('sel', x === d); say(d.dataset.it); return; }
+      drop(d, zoneAt(e.clientX, e.clientY));
+    };
+    d.onpointercancel = () => { down = false; d.classList.remove('lift'); d.style.transform = ''; };
+  }
+  for (const z of st.querySelectorAll('.zone')) z.onclick = () => { if (sel) drop(sel, z); else say(z.dataset.z); };
+}
+
 /* ---------- Dress up: drag the hat, scarf and nose onto the snowman ---------- */
 const dressLine = r => r.c ? (W.dress.say || 'Give the snowman a {color} {thing}.').replace('{color}', r.c).replace('{thing}', r.it.w).replace(/\ba ([aeiou])/gi, 'an $1') : r.it.say;
 function setupDress() {
@@ -613,8 +651,21 @@ function next() {
   const had = earned(W); done[act.k] = true; saveAll(); const fresh = stickersOf(W).slice(had, earned(W));
   const firstTry = act.k === 'say' ? log.filter(l => l.sent).length : log.filter(l => l.tries === 1 || l.sent).length;
   sendResult({ student_id: kid.id, week: W.id, activity: act.k, total: rounds.length, first_try: firstTry, details: log });
-  const c = $('cheer'); c.innerHTML = fresh.length ? newStk(fresh) : star(act.col); c.classList.add('on'); 
-  sayThen(L('You did it! Here is your sticker!', '¡Lo lograste! ¡Aquí está tu sticker!'), fresh.length ? 2600 : 1800, () => { c.classList.remove('on'); renderBook(); if (actsOf(W).every(a => done[a.k])) finish(); else show('wk'); });   // let the whole sentence play
+  /* results card: stars, right on the first try, mistakes; Otra vez (try again) or Seguir (go on) */
+  const scored = act.k !== 'story' && act.k !== 'say', tot = rounds.length;
+  const mistakes = log.reduce((n, l) => n + Math.max(0, (l.tries || 1) - 1), 0);
+  const nStars = !tot || firstTry / tot >= .9 ? 3 : firstTry / tot >= .6 ? 2 : 1;
+  const c = $('cheer'), k = act.k;
+  c.innerHTML = `<div class="res">${fresh.length ? newStk(fresh) : `<div class="res-star">${star(act.col)}</div>`}
+    ${scored ? `<div class="res-stars" aria-label="${nStars} de 3 estrellas">${[0, 1, 2].map(i => `<i class="${i < nStars ? 'on' : ''}">${star('', i >= nStars)}</i>`).join('')}</div>
+      <b class="res-main">${firstTry} de ${tot} a la primera</b>
+      <span class="res-sub">${mistakes ? (mistakes === 1 ? '1 error' : mistakes + ' errores') : '¡Sin errores!'}</span>` : ''}
+    <div class="res-btns">${scored ? '<button class="btn white" id="resAgain">Otra vez</button>' : ''}<button class="btn pink" id="resGo">Seguir</button></div></div>`;
+  c.classList.add('on', 'res-on');
+  const close = () => { quietAll(); c.classList.remove('on', 'res-on'); c.innerHTML = ''; };
+  if ($('resAgain')) $('resAgain').onclick = () => { close(); start(k); };
+  $('resGo').onclick = () => { close(); renderBook(); if (actsOf(W).every(a => done[a.k])) finish(); else show('wk'); };
+  say(fresh.length || !scored || nStars === 3 ? L('You did it! Here is your sticker!', '¡Lo lograste! ¡Aquí está tu sticker!') : L('Good job! Want to try again?', '¡Bien hecho! ¿Quieres intentarlo otra vez?'));
 }
 
 /* ---------- Say it: record the child's voice ---------- */
@@ -666,9 +717,18 @@ function setupTrace() {
   try { document.fonts.load(font).then(paint, paint); } catch (e) { paint(); }
   const ux = user.getContext('2d'); ux.lineCap = ux.lineJoin = 'round'; ux.strokeStyle = ux.fillStyle = '#E8577F'; ux.lineWidth = S * .075;
   const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * S / r.width, (e.clientY - r.top) * S / r.height]; };
-  cv.onpointerdown = e => { if (ok) return; drawing = true; last = pt(e); cv.setPointerCapture(e.pointerId); ux.beginPath(); ux.arc(last[0], last[1], ux.lineWidth / 2, 0, 7); ux.fill(); redraw(); };
-  cv.onpointermove = e => { if (!drawing) return; const p = pt(e); ux.beginPath(); ux.moveTo(last[0], last[1]); ux.lineTo(p[0], p[1]); ux.stroke(); last = p; redraw(); };
-  cv.onpointerup = cv.onpointercancel = () => { if (!drawing) return; drawing = false; strokes++; check(); };
+  /* finger or held mouse button: draw while pressing. Trackpad tap (click without dragging): the pen stays down
+     and follows the pointer until the next click */
+  let follow = false, moved = 0;
+  const endStroke = () => { drawing = false; follow = false; strokes++; check(); };
+  cv.onpointerdown = e => { if (ok) return; if (follow) { endStroke(); return; }
+    drawing = true; moved = 0; last = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} ux.beginPath(); ux.arc(last[0], last[1], ux.lineWidth / 2, 0, 7); ux.fill(); redraw(); };
+  cv.onpointermove = e => { if (!drawing) return; const p = pt(e); moved += Math.hypot(p[0] - last[0], p[1] - last[1]); ux.beginPath(); ux.moveTo(last[0], last[1]); ux.lineTo(p[0], p[1]); ux.stroke(); last = p; redraw(); };
+  cv.onpointerup = e => { if (!drawing) return;
+    if (e.pointerType !== 'touch' && moved < 4) { follow = true; try { cv.releasePointerCapture(e.pointerId); } catch (x) {} return; }   // a click: keep drawing until the next click
+    endStroke(); };
+  cv.onpointercancel = () => { if (drawing) endStroke(); };
+  cv.onpointerleave = () => { if (follow) endStroke(); };
   $('clr').onclick = () => { ux.clearRect(0, 0, S, S); tries++; redraw(); };
   function check() {
     if (!targets.length) return; const d = ux.getImageData(0, 0, S, S).data; let hit = 0;

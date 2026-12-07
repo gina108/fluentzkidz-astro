@@ -266,7 +266,7 @@ ES: [
   {
     id: 'es-silabas-m', start: '2026-12-07', lang: 'es', title: 'Ma, me, mi, mo, mu', es: 'Sílabas con M',
     icon: 'Mm',
-    acts: ['story','listen','bubble','quiz','build','say','trace'],
+    acts: ['story','listen','bubble','quiz','build','sort','memory','count','say','trace'],   // a sampler of every kind of activity: the teacher picks what she likes
     /* the syllable book: one page per syllable */
     story: {
       review: [['mamá','👩‍👧'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['música','🎵']],
@@ -281,7 +281,7 @@ ES: [
       ]
     },
     words: [['mamá','👩‍👧'],['mano','✋'],['mapa','🗺️'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['moto','🏍️'],['música','🎵']],
-    stickers: [['mamá','👩‍👧'],['mano','✋'],['mapa','🗺️'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['moto','🏍️'],['música','🎵']],
+    stickers: [['mamá','👩‍👧'],['mano','✋'],['mapa','🗺️'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['moto','🏍️'],['música','🎵'],['maleta','🧳'],['mochila','🎒'],['mango','🥭'],['mesa','/tarea/stories/es/mesa.svg']],
     /* Listen & tap and Bubbles: syllable cards */
     listen: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
     bubble: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
@@ -297,6 +297,12 @@ ES: [
     build: [['mano','✋',['ma','no']], ['mapa','🗺️',['ma','pa']], ['moto','🏍️',['mo','to']], ['mono','🐒',['mo','no']], ['melón','🍈',['me','lón']], ['mamá','👩‍👧',['ma','má']]],
     /* Memory: find the syllable that goes with each picture */
     memory: [['ma','ma','👩‍👧'], ['me','me','🍈'], ['mi','mi','🎤'], ['mo','mo','🐒'], ['mu','mu','🎵']],
+    /* Sort: drag each picture into the box of the syllable it starts with. items: [word, picture, box] */
+    sort: { boxes: ['me','ma'],
+            items: [['mesa','/tarea/stories/es/mesa.svg','me'], ['melón','🍈','me'], ['medalla','🏅','me'],
+                    ['mango','🥭','ma'], ['mamá','👩‍👧','ma'], ['mano','✋','ma']] },
+    /* Count: ¿Cuántos monos hay? [word, picture, plural, question if it isn't "¿Cuántos … hay?"] */
+    count: [['mono','🐒','monos'],['melón','🍈','melones'],['moto','🏍️','motos','¿Cuántas motos hay?'],['mano','✋','manos','¿Cuántas manos hay?']], countMax: 5,
     /* Read it out loud (recorded) */
     say: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
     trace: ['M','m','ma','mo']

@@ -80,3 +80,4 @@ details.more{margin-top:12px}
 details.more summary{cursor:pointer;font-weight:800;color:var(--blue);padding:6px 0}
 .c + .clips{margin-top:6px}
 .ghost.wa{background:#25D366;color:#fff;border-color:#25D366}
+.att{display:block;font-size:11px;color:#6b7a72;margin-top:2px;white-space:nowrap}
