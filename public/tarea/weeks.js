@@ -257,6 +257,30 @@ K1: [
     ],
     count: [['red crayon','/tarea/stories/crayons2/red-crayon.jpg','red crayons'],['blue crayon','/tarea/stories/crayons2/blue-crayon.jpg','blue crayons'],['green crayon','/tarea/stories/crayons2/green-crayon.jpg','green crayons']],
     colors: ['red','blue','green'], countMax: 4
+  },
+  {
+    /* no date yet: the teacher gives it a week on the Teacher page -> Lecciones (draft = hidden from children until then).
+       Pictures are emoji for now; swap in illustrations later ('/tarea/stories/fruit/apple.jpg' etc.) */
+    id: '2026-k1-fruit', draft: true, title: 'My Fruit', es: 'Mi fruta',
+    icon: '🍎',
+    acts: ['story','bubble','listen','colors','count','quiz'],
+    story: {
+      pages: [
+        { img: '🧺',     text: 'My Fruit' },
+        { img: '🍎',     text: 'The **apple** is **red**.' },
+        { img: '🍌',     text: 'The **banana** is **yellow**.' },
+        { img: '🍊',     text: 'The **orange** is **orange**.' },
+        { img: '🍎🍌🍊', text: 'I like **fruit**!' }
+      ]
+    },
+    words: [['apple','🍎','apples'],['banana','🍌','bananas'],['orange','🍊','oranges']],
+    questions: [
+      { q: 'What color is the apple?',  a: 'red',    colors: true, img: '🍎', opts: ['red','yellow','orange'] },
+      { q: 'What color is the banana?', a: 'yellow', colors: true, img: '🍌', opts: ['red','yellow','orange'] },
+      { q: 'What color is the orange?', a: 'orange', colors: true, img: '🍊', opts: ['red','yellow','orange'] },
+      { q: 'Which fruit is yellow?',    a: 'banana', opts: ['apple','banana','orange'] }
+    ],
+    colors: ['red','yellow','orange'], countMax: 4
   }
 ],
 /* ---------- ES = Spanish class (K2A Español) ----------
@@ -377,7 +401,7 @@ window.lessonsFor = (content, schedule) => {
   for (const w of window.ALL_LESSONS) {
     const r = rows[w.id];
     if (r) { if (r.start) out.push(Object.assign({}, w, { start: r.start, assigned: true })); }
-    else if (own.has(w.id)) out.push(Object.assign({}, w));
+    else if (own.has(w.id) && !w.draft) out.push(Object.assign({}, w));   // a draft waits for the teacher to give it a week
   }
   return out.sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
 };

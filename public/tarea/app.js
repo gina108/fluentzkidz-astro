@@ -40,9 +40,10 @@ const L = (en, es) => ES() ? es : en;
 const tOf = a => (a.k === 'dress' && W && W.dress && W.dress.t) || (ES() ? (a.es || a.s) : a.t), sOf = a => (a.k === 'dress' && W && W.dress && W.dress.es) || (ES() ? '' : a.s);
 const isImg = p => /\.(png|jpe?g|webp|svg)(\?[^/]*)?$/i.test(p || '');
 /* a picture can be an image file, an emoji (🐒) or a short piece of text such as a syllable ("mo") */
+const nEmo = p => { try { return [...new Intl.Segmenter().segment(p)].length; } catch (e) { return 1; } };   // several emoji in one picture are drawn smaller
 const EMO = /\p{Extended_Pictographic}/u, SYL = /^[a-záéíóúñü0-9 ,]{1,20}$/i;
 const pic = (p, cls = '') => isImg(p) ? `<img class="pic-img ${cls}" src="${esc(p)}" alt="" draggable="false">`
-  : EMO.test(p || '') ? `<span class="pic-emo ${cls}">${esc(p)}</span>` : SYL.test(p || '') ? `<span class="pic-syl ${cls}">${esc(p)}</span>` : esc(p);
+  : EMO.test(p || '') ? `<span class="pic-emo${nEmo(p) > 1 ? ' multi' : ''} ${cls}">${esc(p)}</span>` : SYL.test(p || '') ? `<span class="pic-syl ${cls}">${esc(p)}</span>` : esc(p);
 const icon = w => w.icon || w.words[0][1];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
@@ -336,7 +337,7 @@ function build(k) {
   if (k === 'sort') return shuffle(W.sort.items).map(it => ({ it }));   // one round per picture
   if (k === 'memory') return pick(W.words, Math.min(4, W.words.length)).map(w => ({ w }));
   if (k === 'bubble') { const pool = W.bubble ? W.bubble.map(b => Array.isArray(b) ? b : W.words.find(w => w[0] === b)).filter(Boolean) : W.words;
-    return pick(pool, Math.min(6, pool.length)).map(w => ({ w })); }
+    return pick(pool, Math.min(4, pool.length)).map(w => ({ w })); }   // 4 rounds
   if (k === 'colors') { const pool = [...new Set([...W.colors, ...Object.keys(HEX)])]; return shuffle([...W.colors, ...pick(W.colors, 1)]).map(c => ({ c, opts: shuffle([c, ...pick(pool.filter(x => x !== c), 2)]) })); }
   if (k === 'say') return W.say.map(s => ({ w: Array.isArray(s) ? s : W.words.find(x => x[0] === s) || [s, '⭐', s] }));
   if (k === 'trace') return W.trace.map(g => ({ g }));
@@ -460,7 +461,7 @@ function buildTap(bt) {
 /* ---------- Bubbles (like the Spanish-call Bubble Pop): picture bubbles drift and bounce;
    each round names one picture, the child pops as many of it as they can before time runs out ---------- */
 const popLine = w => L('', '¡') + w[0].charAt(0).toUpperCase() + w[0].slice(1) + '!';   // just the word: "Butterfly!"
-const BUB_ROUND_MS = 15000, BUB_REPEAT_MS = 3500, BUB_N = 8, BUB_R = 0.15;
+const BUB_ROUND_MS = 12000, BUB_REPEAT_MS = 3500, BUB_N = 6, BUB_R = 0.12;   // shorter rounds, fewer and smaller bubbles with room to move
 let actx = null;
 function sfx(kind) {
   try {
@@ -488,7 +489,7 @@ function setupBubbles() {
       if (d > bd) { bd = d; best = { x, y }; } }
     return best; };
   const spawn = w => { const p0 = spot(); const b = { id: id++, w, x: p0.x, y: p0.y,
-      vx: (Math.random() * 2 - 1) * .12, vy: (Math.random() * 2 - 1) * .12 };
+      vx: (Math.random() * 2 - 1) * .16, vy: (Math.random() * 2 - 1) * .16 };
     b.el = document.createElement('div'); b.el.className = 'bubble'; b.el.dataset.id = b.id;
     b.el.innerHTML = `<div class="skin v${b.id % 3}" style="--bob:${(b.id % 5) * -.7}s">${pic(w[1])}</div>`;
     area.append(b.el); bubs.set(b.id, b); };

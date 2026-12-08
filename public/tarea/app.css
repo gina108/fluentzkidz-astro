@@ -390,7 +390,7 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 
 /* Bubbles game (same look as the Spanish-call Bubble Pop) */
 .bubbles{position:relative;height:min(62vh,540px);border-radius:28px;overflow:hidden;touch-action:none;background:radial-gradient(120% 80% at 50% 0%,#2a6fd6 0%,#174a9e 45%,#0d2a66 100%);box-shadow:0 6px 0 var(--g-dk)}
-.bubbles .bubble{position:absolute;top:0;left:0;z-index:1;width:clamp(100px,31vw,140px);aspect-ratio:1;margin:calc(clamp(100px,31vw,140px)/-2) 0 0 calc(clamp(100px,31vw,140px)/-2);cursor:pointer;will-change:transform;animation:bubble-in .25s ease-out;-webkit-tap-highlight-color:transparent}
+.bubbles .bubble{position:absolute;top:0;left:0;z-index:1;width:clamp(84px,25vw,116px);aspect-ratio:1;margin:calc(clamp(84px,25vw,116px)/-2) 0 0 calc(clamp(84px,25vw,116px)/-2);cursor:pointer;will-change:transform;animation:bubble-in .25s ease-out;-webkit-tap-highlight-color:transparent}
 .bubbles .skin{position:relative;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(46px,13vw,62px);user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,255,255,.22) 45%,rgba(120,180,255,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(60,110,200,.35),0 4px 12px rgba(0,0,0,.35);animation:bubble-bob 3.2s ease-in-out var(--bob,0s) infinite alternate}
 .bubbles .skin img{width:74%;height:74%;object-fit:cover;border-radius:50%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .bubbles .skin.v1{background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(220,255,250,.22) 45%,rgba(85,220,200,.35));box-shadow:inset 0 0 14px rgba(255,255,255,.55),inset -4px -6px 12px rgba(20,150,140,.35),0 4px 12px rgba(0,0,0,.35)}
@@ -502,7 +502,7 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .pic-syl{font-family:Fredoka,"Comic Sans MS",sans-serif;font-weight:700;color:var(--blue,#0084C5);line-height:1;letter-spacing:.01em;white-space:nowrap}
 .pic-emo{line-height:1}
 .opt .pic-syl{font-size:.85em}
-.bubble .pic-syl{font-size:clamp(30px,9vw,46px);color:#7a2a8a}
+.bubble .pic-syl{font-size:clamp(26px,7.5vw,40px);color:#7a2a8a}
 .card-m .front .pic-syl{font-size:1em}
 .big .pic-syl{font-size:.75em}
 .spic .pic-syl{font-size:.6em}
@@ -544,3 +544,4 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 .zone.sbox .sbox-p .pic-img{position:static;width:100%;height:100%;object-fit:contain;margin:0}
 .zone.sbox .sbox-w{font-family:Fredoka,sans-serif;font-size:17px;font-weight:700;color:var(--blue,#0084C5)}
 .opt .pic-img[src$=".svg"],.big .pic-img[src$=".svg"],.card-m .pic-img[src$=".svg"],.rv .pic-img[src$=".svg"]{object-fit:contain}
+.pic-emo.multi{font-size:.55em;white-space:nowrap}
