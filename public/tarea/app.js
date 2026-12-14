@@ -761,8 +761,11 @@ function setupTrace() {
   $('clr').onclick = () => { ux.clearRect(0, 0, S, S); tries++; redraw(); };
   function check() {
     if (!targets.length) return; const d = ux.getImageData(0, 0, S, S).data; let hit = 0;
-    for (const [x, y] of targets) if (d[(y * S + x) * 4 + 3] > 0) hit++;
-    if (hit / targets.length >= .72) { ok = true; log.push({ item: cur.g, tries: tries + 1, strokes }); sayThen(yesLine(cur.g), 1200, next); }
+    /* lenient: a point of the letter counts as done if the child's line passes near it (not exactly on it),
+       and about 6 out of 10 points are enough, so small children don't have to colour in every corner */
+    const t = Math.round(S * .055), on = (x, y) => x >= 0 && y >= 0 && x < S && y < S && d[(y * S + x) * 4 + 3] > 0;
+    for (const [x, y] of targets) if (on(x, y) || on(x + t, y) || on(x - t, y) || on(x, y + t) || on(x, y - t)) hit++;
+    if (hit / targets.length >= .6) { ok = true; log.push({ item: cur.g, tries: tries + 1, strokes }); sayThen(ES() && /^[a-z]$/i.test(cur.g) ? '¡Sí! ¡Muy bien!' : yesLine(cur.g), 1200, next); }
   }
 }
 
