@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#02D176">
-<title>Tarea de español · demostración</title>
+<title>Práctica de español · demostración</title>
 <link rel="icon" href="/tarea/ck-kids.png">
 <link rel="manifest" id="manifest" href="/api/tarea/manifest">
 <link rel="apple-touch-icon" href="/tarea/apple-touch-icon.png">
@@ -55,7 +55,7 @@
     </header>
     <div class="pad">
       <button class="hero card" id="hero">
-        <span class="hero-img"><img id="heroImg" alt=""><span class="emo" id="heroEmo" hidden></span><span class="tag">Tarea de la semana</span></span>
+        <span class="hero-img"><img id="heroImg" alt=""><span class="emo" id="heroEmo" hidden></span><span class="tag" id="heroTag">Tarea de la semana</span></span>
         <span class="hero-body">
           <span class="hero-row">
             <span class="hero-txt"><b id="heroTitle"></b><small id="heroSub"></small></span>
@@ -81,7 +81,7 @@
         <div id="calRows"></div>
         <div class="legend"><span><i class="lg-now"></i>Esta semana</span><span><i class="lg-done"></i>Terminada</span><span><i class="lg-soon"></i>Pronto</span></div>
       </section>
-      <p class="note center">Toquen una semana del calendario para hacer o repetir esa tarea.</p>
+      <p class="note center" id="calNote">Toquen una semana del calendario para hacer o repetir esa tarea.</p>
       <button class="a2hs" id="a2hs" type="button" hidden><span aria-hidden="true">📲</span> Agregar la tarea a la pantalla de inicio</button>
       <p class="err" id="netErr" role="alert"></p>
     </div>
@@ -164,6 +164,7 @@
 <div class="cheer" id="cheer"></div>
 <script src="/tarea/weeks.js?v=__V__"></script>
 <script src="/tarea/voice/clips.js?v=__V__"></script>
+<script src="/tarea/voice/clips-es.js?v=__V__"></script>
 <script src="/tarea/demo-es.js?v=__V__"></script>
 <script src="/tarea/app.js?v=__V__"></script>
 </body>

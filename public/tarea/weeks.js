@@ -291,44 +291,44 @@ K1: [
 ES: [
   {
     id: 'es-silabas-m', start: '2026-12-07', lang: 'es', title: 'Ma, me, mi, mo, mu', es: 'Sílabas con M',
-    icon: 'Mm',
+    icon: 'Mm', cover: '/tarea/stories/es/m/cover.jpg',
     acts: ['story','listen','bubble','quiz','build','sort','memory','count','say','trace'],   // a sampler of every kind of activity: the teacher picks what she likes
     /* the syllable book: one page per syllable */
     story: {
-      review: [['mamá','👩‍👧'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['música','🎵']],
+      review: [['mamá','/tarea/stories/es/m/mama.jpg'],['melón','/tarea/stories/es/m/melon.jpg'],['micrófono','/tarea/stories/es/m/microfono.jpg'],['mono','/tarea/stories/es/m/mono.jpg'],['música','/tarea/stories/es/m/musica.jpg']],
       pages: [
         { img: 'Mm',             text: 'Esta es la letra **m**.' },
-        { img: '👩‍👧',          text: '**ma**, **ma**, **mamá**.' },
-        { img: '🍈',             text: '**me**, **me**, **melón**.' },
-        { img: '🎤',             text: '**mi**, **mi**, **micrófono**.' },
-        { img: '🐒',             text: '**mo**, **mo**, **mono**.' },
-        { img: '🎵',             text: '**mu**, **mu**, **música**.' },
+        { img: '/tarea/stories/es/m/mama.jpg',          text: '**ma**, **ma**, **mamá**.' },
+        { img: '/tarea/stories/es/m/melon.jpg',             text: '**me**, **me**, **melón**.' },
+        { img: '/tarea/stories/es/m/microfono.jpg',             text: '**mi**, **mi**, **micrófono**.' },
+        { img: '/tarea/stories/es/m/mono.jpg',             text: '**mo**, **mo**, **mono**.' },
+        { img: '/tarea/stories/es/m/musica.jpg',             text: '**mu**, **mu**, **música**.' },
         { img: 'ma me mi mo mu', text: '**ma**, **me**, **mi**, **mo**, **mu**.' }
       ]
     },
-    words: [['mamá','👩‍👧'],['mano','✋'],['mapa','🗺️'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['moto','🏍️'],['música','🎵']],
-    stickers: [['mamá','👩‍👧'],['mano','✋'],['mapa','🗺️'],['melón','🍈'],['micrófono','🎤'],['mono','🐒'],['moto','🏍️'],['música','🎵'],['maleta','🧳'],['mochila','🎒'],['mango','🥭'],['mesa','/tarea/stories/es/mesa.svg']],
+    words: [['mamá','/tarea/stories/es/m/mama.jpg'],['mano','/tarea/stories/es/m/mano.jpg'],['mapa','/tarea/stories/es/m/mapa.jpg'],['melón','/tarea/stories/es/m/melon.jpg'],['micrófono','/tarea/stories/es/m/microfono.jpg'],['mono','/tarea/stories/es/m/mono.jpg'],['moto','/tarea/stories/es/m/moto.jpg'],['música','/tarea/stories/es/m/musica.jpg']],
+    stickers: [['mamá','/tarea/stories/es/m/mama.jpg'],['mano','/tarea/stories/es/m/mano.jpg'],['mapa','/tarea/stories/es/m/mapa.jpg'],['melón','/tarea/stories/es/m/melon.jpg'],['micrófono','/tarea/stories/es/m/microfono.jpg'],['mono','/tarea/stories/es/m/mono.jpg'],['moto','/tarea/stories/es/m/moto.jpg'],['música','/tarea/stories/es/m/musica.jpg'],['maleta','/tarea/stories/es/m/maleta.jpg'],['mochila','/tarea/stories/es/m/mochila.jpg'],['mango','/tarea/stories/es/m/mango.jpg'],['mesa','/tarea/stories/es/m/mesa.jpg']],
     /* Listen & tap and Bubbles: syllable cards */
     listen: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
     bubble: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
     /* which syllable does the picture start with? */
     questions: [
-      { q: '¿Con qué sílaba empieza mono?',      a: 'mo', img: '🐒', opts: [['mo','mo'],['ma','ma'],['mu','mu']] },
-      { q: '¿Con qué sílaba empieza mamá?',      a: 'ma', img: '👩‍👧', opts: [['ma','ma'],['me','me'],['mo','mo']] },
-      { q: '¿Con qué sílaba empieza melón?',     a: 'me', img: '🍈', opts: [['me','me'],['mi','mi'],['ma','ma']] },
-      { q: '¿Con qué sílaba empieza micrófono?', a: 'mi', img: '🎤', opts: [['mi','mi'],['mu','mu'],['me','me']] },
-      { q: '¿Con qué sílaba empieza música?',    a: 'mu', img: '🎵', opts: [['mu','mu'],['mo','mo'],['mi','mi']] }
+      { q: '¿Con qué sílaba empieza mono?',      a: 'mo', img: '/tarea/stories/es/m/mono.jpg', opts: [['mo','mo'],['ma','ma'],['mu','mu']] },
+      { q: '¿Con qué sílaba empieza mamá?',      a: 'ma', img: '/tarea/stories/es/m/mama.jpg', opts: [['ma','ma'],['me','me'],['mo','mo']] },
+      { q: '¿Con qué sílaba empieza melón?',     a: 'me', img: '/tarea/stories/es/m/melon.jpg', opts: [['me','me'],['mi','mi'],['ma','ma']] },
+      { q: '¿Con qué sílaba empieza micrófono?', a: 'mi', img: '/tarea/stories/es/m/microfono.jpg', opts: [['mi','mi'],['mu','mu'],['me','me']] },
+      { q: '¿Con qué sílaba empieza música?',    a: 'mu', img: '/tarea/stories/es/m/musica.jpg', opts: [['mu','mu'],['mo','mo'],['mi','mi']] }
     ],
     /* Build the word: [word, picture, syllables in order] (two wrong syllables are added from the other words) */
-    build: [['mano','✋',['ma','no']], ['mapa','🗺️',['ma','pa']], ['moto','🏍️',['mo','to']], ['mono','🐒',['mo','no']], ['melón','🍈',['me','lón']], ['mamá','👩‍👧',['ma','má']]],
+    build: [['mano','/tarea/stories/es/m/mano.jpg',['ma','no']], ['mapa','/tarea/stories/es/m/mapa.jpg',['ma','pa']], ['moto','/tarea/stories/es/m/moto.jpg',['mo','to']], ['mono','/tarea/stories/es/m/mono.jpg',['mo','no']], ['melón','/tarea/stories/es/m/melon.jpg',['me','lón']], ['mamá','/tarea/stories/es/m/mama.jpg',['ma','má']]],
     /* Memory: find the syllable that goes with each picture */
-    memory: [['ma','ma','👩‍👧'], ['me','me','🍈'], ['mi','mi','🎤'], ['mo','mo','🐒'], ['mu','mu','🎵']],
+    memory: [['ma','ma','/tarea/stories/es/m/mama.jpg'], ['me','me','/tarea/stories/es/m/melon.jpg'], ['mi','mi','/tarea/stories/es/m/microfono.jpg'], ['mo','mo','/tarea/stories/es/m/mono.jpg'], ['mu','mu','/tarea/stories/es/m/musica.jpg']],
     /* Sort: drag each picture into the box of the syllable it starts with. items: [word, picture, box] */
     sort: { boxes: ['me','ma'],
-            items: [['mesa','/tarea/stories/es/mesa.svg','me'], ['melón','🍈','me'], ['medalla','🏅','me'],
-                    ['mango','🥭','ma'], ['mamá','👩‍👧','ma'], ['mano','✋','ma']] },
+            items: [['mesa','/tarea/stories/es/m/mesa.jpg','me'], ['melón','/tarea/stories/es/m/melon.jpg','me'], ['medalla','/tarea/stories/es/m/medalla.jpg','me'],
+                    ['mango','/tarea/stories/es/m/mango.jpg','ma'], ['mamá','/tarea/stories/es/m/mama.jpg','ma'], ['mano','/tarea/stories/es/m/mano.jpg','ma']] },
     /* Count: ¿Cuántos monos hay? [word, picture, plural, question if it isn't "¿Cuántos … hay?"] */
-    count: [['mono','🐒','monos'],['melón','🍈','melones'],['moto','🏍️','motos','¿Cuántas motos hay?'],['mano','✋','manos','¿Cuántas manos hay?']], countMax: 5,
+    count: [['mono','/tarea/stories/es/m/mono.jpg','monos'],['melón','/tarea/stories/es/m/melon.jpg','melones'],['moto','/tarea/stories/es/m/moto.jpg','motos','¿Cuántas motos hay?'],['mano','/tarea/stories/es/m/mano.jpg','manos','¿Cuántas manos hay?']], countMax: 5,
     /* Read it out loud (recorded) */
     say: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
     trace: ['M','m','ma','mo']
@@ -336,7 +336,7 @@ ES: [
   /* ---------- Math sampler: shapes and counting to ten ---------- */
   {
     id: 'es-figuras-numeros', start: '2026-11-30', lang: 'es', title: 'Figuras y números', es: 'Matemáticas: figuras y contar hasta 10',
-    icon: '/tarea/stories/es/triangulo.svg', cover: '/tarea/stories/es/figuras.svg',
+    icon: '/tarea/stories/es/triangulo.svg', cover: '/tarea/stories/es/figuras-cover.jpg',
     acts: ['story','listen','quiz','sort','memory','count','bubble','trace'],
     story: {
       review: ['círculo','cuadrado','triángulo','rectángulo'],
@@ -370,7 +370,7 @@ ES: [
     /* Memory: the shape with a thing that has that shape */
     memory: [['círculo','/tarea/stories/es/circulo.svg','🍪'], ['cuadrado','/tarea/stories/es/cuadrado.svg','🎲'], ['triángulo','/tarea/stories/es/triangulo.svg','🍕'], ['rectángulo','/tarea/stories/es/rectangulo.svg','🚪']],
     /* Count up to 10: [word, picture, plural, question] */
-    count: [['manzana','🍎','manzanas','¿Cuántas manzanas hay?'],['pez','🐟','peces'],['estrella','⭐','estrellas','¿Cuántas estrellas hay?'],
+    count: [['manzana','/tarea/stories/es/m/manzana.jpg','manzanas','¿Cuántas manzanas hay?'],['pez','🐟','peces'],['estrella','⭐','estrellas','¿Cuántas estrellas hay?'],
             ['globo','🎈','globos'],['carro','🚗','carros'],['pato','🦆','patos']], countMax: 10,
     /* Bubbles: pop the number you hear */
     bubble: [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['10','10']],

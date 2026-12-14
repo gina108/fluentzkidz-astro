@@ -21,9 +21,11 @@ function applySubj() {
   const tabs = document.getElementById('subjTabs');
   if (tabs) { tabs.hidden = !both; for (const b of tabs.querySelectorAll('button')) b.classList.toggle('on', b.dataset.s === subj); }
   const es = both ? subj === 'es' : !!(klass && /^ES/.test(klass.content || ''));
-  for (const e of document.querySelectorAll('.kname')) e.textContent = (klass && klass.name ? klass.name + ' · ' : '') + (es ? 'Tarea de español' : 'English homework');
+  for (const e of document.querySelectorAll('.kname')) e.textContent = (klass && klass.name ? klass.name + ' · ' : '') + (es ? 'Práctica de español' : 'English homework');   // Spanish is "practice", not homework
   const hi = document.querySelector('.ck-hi'); if (hi && hi.firstChild) hi.firstChild.textContent = es ? '¡Hola, ' : 'Hi, ';   // Spanish: Spanish greetings
-  for (const e of document.querySelectorAll('.ab-txt b, #album h1')) e.textContent = es ? 'Mis stickers' : 'My stickers'; }
+  for (const e of document.querySelectorAll('.ab-txt b, #album h1')) e.textContent = es ? 'Mis stickers' : 'My stickers';
+  const tag = document.getElementById('heroTag'); if (tag) tag.textContent = es ? 'Práctica de la semana' : 'Tarea de la semana';
+  const note = document.getElementById('calNote'); if (note) note.textContent = `Toquen una semana del calendario para hacer o repetir esa ${es ? 'práctica' : 'tarea'}.`; }
 const HEX = {red:'#e8322b',blue:'#2b5fe0',yellow:'#ffd21f',green:'#2fb36b',orange:'#ff8a1f',purple:'#8a3fd1',pink:'#ff7fb8',brown:'#8a5a2b',black:'#222',white:'#f4f4f4'};
 const ACTS = [
   {k:'story', t:'Story',        s:'Cuento',         col:'#E5232A', fg:'#fff', sh:'#B3151B', ic:'<path d="M4 5c3-1 6-1 8 1v13c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v13c2-2 5-2 8-1z"/>'},
@@ -174,7 +176,7 @@ function say(text, src) {
 let sayDone = null;
 const talking = () => !!sayDone;   // a recorded line is still playing
 const VOICE_RATE = 0.9;   // the Pollo voice plays a little slower than recorded (1 = normal)
-const OWN_VOICE = /(^|\/)voice\/(christmas|es)\//;   // folders Gina recorded herself: these play at normal speed
+const OWN_VOICE = /(^|\/)voice\/(christmas|es|espanol)\//;   // own recordings and the Spanish voice (which already speaks slowly) play at normal speed
 /* go on to the next question only after the voice finishes (at least `min` ms, at most 5 s) */
 function sayThen(text, min, fn) {
   const g = actGen; let gone = false; const go = () => { if (!gone && g === actGen) { gone = true; fn(); } };
@@ -303,7 +305,7 @@ function renderHome() {
   $('calRows').innerHTML = rows;
   renderAlbumBtn();
 }
-$('subjTabs').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === subj) return;
+if ($('subjTabs')) $('subjTabs').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === subj) return;
   subj = b.dataset.s; try { localStorage.setItem((window.STORE_NS || '') + 'k3:subj', JSON.stringify(subj)); } catch (x) {}
   applySubj(); const L = latest(); calMonth = L && L.start ? parse(L.start) : new Date(); renderHome(); });
 $('calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderHome(); };
@@ -829,7 +831,7 @@ function finish() {
   $('cwho').textContent = kid.name; $('cweek').textContent = W.title;
   $('cstk').innerHTML = actsOf(W).map(a => star(a.col)).join('');
   $('cdate').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
-  show('done'); say(L('Homework complete! Great job!', '¡Terminaste la tarea! ¡Muy bien!'));
+  show('done'); say(L('Homework complete! Great job!', '¡Terminaste la práctica! ¡Muy bien!'));
 }
 
 /* ---------- boot ---------- */
