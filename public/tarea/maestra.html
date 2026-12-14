@@ -58,6 +58,9 @@
       <div class="card">
         <p class="muted">Elige en qué semana aparece cada lección (se cambia al lunes de esa semana). Los papás la ven en el calendario y como "Tarea de la semana" cuando llega su semana. <b>Vista previa</b> abre la lección como la ven los niños, sin guardar resultados.</p>
         <div class="list" id="lessons"></div>
+        <div id="esBox" hidden><h3 class="es-h">Práctica de español</h3>
+          <p class="muted">Elige una semana para que aparezca en la pestaña <b>Español</b> de los niños.</p>
+          <div class="list" id="esLessons"></div></div>
         <details class="more"><summary>Agregar una lección de otro grupo</summary><div class="list" id="otherLessons"></div></details>
         <p class="ok-msg" id="lessonMsg" role="status"></p>
       </div>
@@ -234,7 +237,7 @@ const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y,
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const monday = s => { const d = pd(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); };
 const nice = s => { const d = pd(s); return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`; };
-const thumb = w => { const p = (w.story && w.story.pages[0] && w.story.pages[0].img) || w.icon || ''; return /\.(png|jpe?g|svg|webp)(\?|$)/.test(p) ? `<img src="${esc(p)}" alt="">` : `<span>${esc(p || '📘')}</span>`; };
+const thumb = w => { const p = w.cover || (w.story && w.story.pages[0] && w.story.pages[0].img) || w.icon || ''; return /\.(png|jpe?g|svg|webp)(\?|$)/.test(p) ? `<img src="${esc(p)}" alt="">` : `<span>${esc(p || '📘')}</span>`; };
 function renderLessons() {
   const c = curClass(), rows = {}; for (const r of sched[c.id] || []) rows[r.lesson_id] = r;
   const own = new Set((SETS[c.content] || SETS.K3 || []).map(w => w.id));
@@ -256,8 +259,11 @@ function renderLessons() {
       <label class="sr" for="d-${esc(w.id)}">Semana</label><input type="date" id="d-${esc(w.id)}" data-date="${esc(w.id)}" value="${esc(start && !hidden ? start : '')}">${extra}</div></div>`;
   };
   $('lessons').innerHTML = mine.map(w => row(w, false)).join('') || '<p class="muted">Sin lecciones.</p>';
-  const others = pool.filter(w => !own.has(w.id) && !mineIds.has(w.id));
-  $('otherLessons').closest('details').hidden = !others.length && !!c.subject;
+  const rest = pool.filter(w => !own.has(w.id) && !mineIds.has(w.id));
+  /* Spanish lessons get their own visible list (not hidden under "otro grupo") */
+  const es = rest.filter(isEs), others = rest.filter(w => !isEs(w));
+  $('esBox').hidden = !es.length; $('esLessons').innerHTML = es.map(w => row(w, true)).join('');
+  $('otherLessons').closest('details').hidden = !others.length;
   $('otherLessons').innerHTML = others.map(w => row(w, true)).join('') || '<p class="muted">No hay más lecciones.</p>';
 }
 async function setLesson(id, start) {
