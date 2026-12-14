@@ -333,6 +333,43 @@ ES: [
     say: [['ma','ma'],['me','me'],['mi','mi'],['mo','mo'],['mu','mu']],
     trace: ['M','m','ma','mo']
   },
+  {
+    /* same as "Ma, me, mi, mo, mu", with S */
+    id: 'es-silabas-s', start: '2026-12-14', lang: 'es', title: 'Sa, se, si, so, su', es: 'Sílabas con S',
+    icon: 'Ss', cover: '/tarea/stories/es/s/cover.jpg',
+    acts: ['story','listen','bubble','quiz','build','sort','memory','count','say','trace'],
+    story: {
+      review: [['sapo','/tarea/stories/es/s/sapo.jpg'],['semáforo','/tarea/stories/es/s/semaforo.jpg'],['silla','/tarea/stories/es/s/silla.jpg'],['sol','/tarea/stories/es/s/sol.jpg'],['sushi','/tarea/stories/es/s/sushi.jpg']],
+      pages: [
+        { img: 'Ss',             text: 'Esta es la letra **s**.' },
+        { img: '/tarea/stories/es/s/sapo.jpg',      text: '**sa**, **sa**, **sapo**.' },
+        { img: '/tarea/stories/es/s/semaforo.jpg',  text: '**se**, **se**, **semáforo**.' },
+        { img: '/tarea/stories/es/s/silla.jpg',     text: '**si**, **si**, **silla**.' },
+        { img: '/tarea/stories/es/s/sol.jpg',       text: '**so**, **so**, **sol**.' },
+        { img: '/tarea/stories/es/s/sushi.jpg',     text: '**su**, **su**, **sushi**.' },
+        { img: 'sa se si so su', text: '**sa**, **se**, **si**, **so**, **su**.' }
+      ]
+    },
+    words: [['sapo','/tarea/stories/es/s/sapo.jpg'],['sandía','/tarea/stories/es/s/sandia.jpg'],['semáforo','/tarea/stories/es/s/semaforo.jpg'],['serpiente','/tarea/stories/es/s/serpiente.jpg'],['silla','/tarea/stories/es/s/silla.jpg'],['sirena','/tarea/stories/es/s/sirena.jpg'],['sol','/tarea/stories/es/s/sol.jpg'],['sopa','/tarea/stories/es/s/sopa.jpg'],['sombrero','/tarea/stories/es/s/sombrero.jpg'],['sofá','/tarea/stories/es/s/sofa.jpg'],['sushi','/tarea/stories/es/s/sushi.jpg']],
+    stickers: [['sapo','/tarea/stories/es/s/sapo.jpg'],['sandía','/tarea/stories/es/s/sandia.jpg'],['semáforo','/tarea/stories/es/s/semaforo.jpg'],['serpiente','/tarea/stories/es/s/serpiente.jpg'],['silla','/tarea/stories/es/s/silla.jpg'],['sirena','/tarea/stories/es/s/sirena.jpg'],['sol','/tarea/stories/es/s/sol.jpg'],['sopa','/tarea/stories/es/s/sopa.jpg'],['sombrero','/tarea/stories/es/s/sombrero.jpg'],['sofá','/tarea/stories/es/s/sofa.jpg'],['sushi','/tarea/stories/es/s/sushi.jpg'],['suéter','/tarea/stories/es/s/sueter.jpg'],['sartén','/tarea/stories/es/s/sarten.jpg'],['sandalias','/tarea/stories/es/s/sandalias.jpg'],['saxofón','/tarea/stories/es/s/saxofon.jpg']],
+    listen: [['sa','sa'],['se','se'],['si','si'],['so','so'],['su','su']],
+    bubble: [['sa','sa'],['se','se'],['si','si'],['so','so'],['su','su']],
+    questions: [
+      { q: '¿Con qué sílaba empieza sapo?',      a: 'sa', img: '/tarea/stories/es/s/sapo.jpg', opts: [['sa','sa'],['so','so'],['su','su']] },
+      { q: '¿Con qué sílaba empieza semáforo?',  a: 'se', img: '/tarea/stories/es/s/semaforo.jpg', opts: [['se','se'],['si','si'],['sa','sa']] },
+      { q: '¿Con qué sílaba empieza silla?',     a: 'si', img: '/tarea/stories/es/s/silla.jpg', opts: [['si','si'],['su','su'],['se','se']] },
+      { q: '¿Con qué sílaba empieza sopa?',      a: 'so', img: '/tarea/stories/es/s/sopa.jpg', opts: [['so','so'],['sa','sa'],['si','si']] },
+      { q: '¿Con qué sílaba empieza sushi?',     a: 'su', img: '/tarea/stories/es/s/sushi.jpg', opts: [['su','su'],['so','so'],['se','se']] }
+    ],
+    build: [['sapo','/tarea/stories/es/s/sapo.jpg',['sa','po']], ['sopa','/tarea/stories/es/s/sopa.jpg',['so','pa']], ['sofá','/tarea/stories/es/s/sofa.jpg',['so','fá']], ['silla','/tarea/stories/es/s/silla.jpg',['si','lla']], ['sushi','/tarea/stories/es/s/sushi.jpg',['su','shi']]],
+    memory: [['sa','sa','/tarea/stories/es/s/sapo.jpg'], ['se','se','/tarea/stories/es/s/semaforo.jpg'], ['si','si','/tarea/stories/es/s/silla.jpg'], ['so','so','/tarea/stories/es/s/sol.jpg'], ['su','su','/tarea/stories/es/s/sushi.jpg']],
+    sort: { boxes: ['sa','so'],
+            items: [['sapo','/tarea/stories/es/s/sapo.jpg','sa'], ['sandía','/tarea/stories/es/s/sandia.jpg','sa'], ['sal','/tarea/stories/es/s/sal.jpg','sa'],
+                    ['sol','/tarea/stories/es/s/sol.jpg','so'], ['sopa','/tarea/stories/es/s/sopa.jpg','so'], ['sombrero','/tarea/stories/es/s/sombrero.jpg','so']] },
+    count: [['sapo','/tarea/stories/es/s/sapo.jpg','sapos'],['sandía','/tarea/stories/es/s/sandia.jpg','sandías','¿Cuántas sandías hay?'],['silla','/tarea/stories/es/s/silla.jpg','sillas','¿Cuántas sillas hay?'],['sol','/tarea/stories/es/s/sol.jpg','soles']], countMax: 5,
+    say: [['sa','sa'],['se','se'],['si','si'],['so','so'],['su','su']],
+    trace: ['S','s','sa','so']
+  },
   /* ---------- Math sampler: shapes and counting to ten ---------- */
   {
     id: 'es-figuras-numeros', start: '2026-11-30', lang: 'es', title: 'Figuras y números', es: 'Matemáticas: figuras y contar hasta 10',
