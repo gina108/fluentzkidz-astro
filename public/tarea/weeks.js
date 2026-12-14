@@ -283,7 +283,9 @@ K1: [
     colors: ['red','yellow','orange'], countMax: 4
   }
 ],
-/* ---------- ES = Spanish class (K2A Español) ----------
+/* ---------- ES = Spanish lessons ----------
+   Every Spanish lesson's id MUST start with "es-": that is how the app puts it in the Español tab and how a
+   Spanish-only teacher is allowed to see and schedule it.
    lang: 'es' = Spanish titles, Spanish voice and Spanish praise. Its teacher assigns the weeks on the Teacher page -> Lecciones.
    Pictures are emoji for now; a [word, picture] can use an image file later, like the English weeks. */
 ES: [

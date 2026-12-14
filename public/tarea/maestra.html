@@ -41,6 +41,11 @@
         </div>
         <div class="codebox">Código para papás: <b id="clsCode"></b></div>
       </div>
+      <div class="card classlink" id="clsLinkCard">
+        <div><b>Enlace de la clase</b> <span class="muted">· uno para todo el grupo: cada papá toca el nombre de su hijo/a y el teléfono lo recuerda.</span></div>
+        <code id="clsLink"></code>
+        <div class="inline"><button class="ghost" id="clsCopy" type="button">Copiar enlace</button><button class="ghost" id="clsWa" type="button">WhatsApp</button><button class="ghost" id="clsQr" type="button">Cartel con QR</button><span class="ok-msg" id="clsMsg" role="status"></span></div>
+      </div>
       <h1 id="title">Resultados</h1>
       <div class="kpis" id="kpis"></div>
       <p class="muted">Cada casilla: correctas al primer intento / total (la última vez). Verde ≥ 80 %, amarillo ≥ 50 %, rojo &lt; 50 %.</p>
@@ -49,7 +54,7 @@
       <h2>Palabras que costaron más</h2>
       <div class="hard" id="hard"></div>
 
-      <h2>Lecciones de <span id="clsName3"></span></h2>
+      <h2>Lecciones de <span id="clsName3"></span><span id="subjTag"></span></h2>
       <div class="card">
         <p class="muted">Elige en qué semana aparece cada lección (se cambia al lunes de esa semana). Los papás la ven en el calendario y como "Tarea de la semana" cuando llega su semana. <b>Vista previa</b> abre la lección como la ven los niños, sin guardar resultados.</p>
         <div class="list" id="lessons"></div>
@@ -57,8 +62,8 @@
         <p class="ok-msg" id="lessonMsg" role="status"></p>
       </div>
 
-      <h2>Alumnos de <span id="clsName2"></span></h2>
-      <div class="card">
+      <h2 id="stuH">Alumnos de <span id="clsName2"></span></h2>
+      <div class="card" id="stuCard">
         <form class="row" id="addForm"><label class="sr" for="newName">Nombre</label><input id="newName" placeholder="Nombre e inicial (ej. Yeimi R.)" maxlength="40" required style="flex:1"><button class="btn">Agregar</button></form>
         <details class="more"><summary>Agregar varios alumnos a la vez</summary>
           <form id="bulkForm"><label class="sr" for="bulkNames">Nombres</label>
@@ -111,7 +116,10 @@ async function boot() {
   await loadSchedule(); fillWeeks(); await load();
 }
 const curClass = () => me.classes.find(c => String(c.id) === $('cls').value);
-const weeksOf = c => window.lessonsFor ? window.lessonsFor(c.content, sched[c.id]) : (SETS[c.content] || SETS.K3 || []);
+/* a teacher can have only one subject of a class (c.subject 'es' / 'en'); Spanish lessons have ids starting with "es-" */
+const isEs = w => /^es-/.test(w.id);
+const inSubj = c => w => !c.subject || (c.subject === 'es') === isEs(w);
+const weeksOf = c => (window.lessonsFor ? window.lessonsFor(c.content, sched[c.id]) : (SETS[c.content] || SETS.K3 || [])).filter(inSubj(c));
 async function loadSchedule() { const c = curClass(); try { sched[c.id] = (await (await api(`/api/tarea/teacher/schedule?class=${c.id}`)).json()).rows; } catch (e) { if (e.message === 'pin' || e.message === 'locked') throw e; sched[c.id] = sched[c.id] || []; } }
 function fillWeeks() {
   const W = weeksOf(curClass());
@@ -124,7 +132,10 @@ $('week').onchange = () => load(); $('reload').onclick = () => load();
 
 async function load() {
   const c = curClass();
-  $('clsCode').textContent = c.code; $('clsName2').textContent = c.name; $('clsName3').textContent = c.name; renderLessons();
+  $('clsCode').textContent = c.code; $('clsLink').textContent = classLink(c);
+  /* a one-subject teacher sees results and lessons of her subject only; the class list and links stay with the class's own teacher */
+  for (const id of ['stuH', 'stuCard', 'clsLinkCard']) $(id).hidden = !!c.subject;
+  $('subjTag').textContent = c.subject === 'es' ? ' · español' : c.subject === 'en' ? ' · inglés' : ''; $('clsName2').textContent = c.name; $('clsName3').textContent = c.name; renderLessons();
   data = await (await api(`/api/tarea/teacher/results?class=${c.id}&week=${encodeURIComponent($('week').value)}`)).json();
   render();
 }
@@ -165,6 +176,12 @@ function render() {
     <span class="inline">${s.active && s.token ? `<button class="ghost wa" data-wa="${s.id}">WhatsApp</button><button class="ghost" data-copy="${s.id}">Copiar enlace</button>` : ''}${s.active ? `<button class="ghost" data-new="${s.id}">Nuevo enlace</button>` : ''}<button class="ghost" data-sid="${s.id}" data-a="${s.active ? 0 : 1}">${s.active ? 'Ocultar' : 'Mostrar'}</button></span></div>`).join('') || '<p class="muted">Sin alumnos todavía.</p>';
 }
 const linkOf = s => `${location.origin}/tarea/#t=${s.token}`;
+/* one link for the whole class */
+const classLink = c => `${location.origin}/tarea/#c=${encodeURIComponent(c.code)}`;
+const classMsg = c => `¡Hola! Esta es la tarea de inglés de ${c.name}:\n${classLink(c)}\n\nAbran el enlace, toquen el nombre de su hijo/a y ¡listo! El teléfono lo recordará para las siguientes veces.\n\nGracias por su apoyo,\nRegina Marie Cunningham\nMaestra de Inglés`;
+$('clsCopy').onclick = () => copy(classLink(curClass()), 'Copiado.', 'clsMsg');
+$('clsWa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(classMsg(curClass())), '_blank', 'noopener');
+$('clsQr').onclick = () => { const c = curClass(); window.open(`/tarea/cartel.html#clase=${encodeURIComponent(JSON.stringify({ name: c.name, link: classLink(c) }))}`, '_blank', 'noopener'); };
 
 /* ---------- WhatsApp message for each family: opens WhatsApp with the text ready, the teacher picks the chat ---------- */
 const first = s => String(s.name).trim().split(/\s+/)[0];   // "Yeimi R." -> "Yeimi"
@@ -222,7 +239,11 @@ function renderLessons() {
   const c = curClass(), rows = {}; for (const r of sched[c.id] || []) rows[r.lesson_id] = r;
   const own = new Set((SETS[c.content] || SETS.K3 || []).map(w => w.id));
   const shown = weeksOf(c), shownIds = new Set(shown.map(w => w.id));
-  const mine = [...shown, ...window.ALL_LESSONS.filter(w => own.has(w.id) && !shownIds.has(w.id))];
+  const pool = window.ALL_LESSONS.filter(inSubj(c));
+  /* Spanish-only teacher of an English class: every Spanish lesson is hers to schedule */
+  const mine = c.subject === 'es' && !(SETS[c.content] || []).some(isEs) ? [...shown, ...pool.filter(w => !shownIds.has(w.id))]
+    : [...shown, ...pool.filter(w => own.has(w.id) && !shownIds.has(w.id))];
+  const mineIds = new Set(mine.map(w => w.id));
   const row = (w, other) => {
     const r = rows[w.id], hidden = r && !r.start, start = r ? r.start : (own.has(w.id) ? w.start : null);
     const status = hidden ? '<span class="tag off">Oculta</span>' : start ? `<span class="tag">Semana del ${esc(nice(start))}</span>` : '<span class="tag off">Sin fecha</span>';
@@ -235,7 +256,8 @@ function renderLessons() {
       <label class="sr" for="d-${esc(w.id)}">Semana</label><input type="date" id="d-${esc(w.id)}" data-date="${esc(w.id)}" value="${esc(start && !hidden ? start : '')}">${extra}</div></div>`;
   };
   $('lessons').innerHTML = mine.map(w => row(w, false)).join('') || '<p class="muted">Sin lecciones.</p>';
-  const others = window.ALL_LESSONS.filter(w => !own.has(w.id) && !shownIds.has(w.id));
+  const others = pool.filter(w => !own.has(w.id) && !mineIds.has(w.id));
+  $('otherLessons').closest('details').hidden = !others.length && !!c.subject;
   $('otherLessons').innerHTML = others.map(w => row(w, true)).join('') || '<p class="muted">No hay más lecciones.</p>';
 }
 async function setLesson(id, start) {
@@ -247,10 +269,10 @@ async function setLesson(id, start) {
 document.addEventListener('change', e => { const d = e.target.closest('[data-date]'); if (!d || !d.value) return; setLesson(d.dataset.date, monday(d.value)).catch(() => { $('lessonMsg').textContent = 'No se pudo guardar.'; }); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return;
   setLesson(b.dataset.l, b.dataset.act === 'hide' ? null : 'default').catch(() => { $('lessonMsg').textContent = 'No se pudo guardar.'; }); });
-async function copy(text, msg) {
+async function copy(text, msg, where = 'copied') {
   try { await navigator.clipboard.writeText(text); }
   catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
-  $('copied').textContent = msg; setTimeout(() => { $('copied').textContent = ''; }, 2500);
+  $(where).textContent = msg; setTimeout(() => { $(where).textContent = ''; }, 2500);
 }
 $('copyAll').onclick = () => {
   const c = curClass(), list = data.students.filter(s => s.active && s.token);

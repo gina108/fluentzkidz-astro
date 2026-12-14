@@ -5,12 +5,24 @@ const PREVIEW = (() => { const m = location.hash.match(/^#preview=([A-Za-z0-9_-]
   const w = m && window.ALL_LESSONS && window.ALL_LESSONS.find(x => x.id === m[1]); return w || null; })();
 if (PREVIEW) WEEKS = [PREVIEW];
 let klass = null;   // {id, name, content} — the class this code opens
+/* Two subjects in one class (K2: English + Spanish lessons the Spanish teacher schedules): the home page shows
+   English / Español tabs, each with its own calendar, homework of the week and stickers. ALLW = every lesson of the class. */
+let ALLW = WEEKS, subj = 'en';
+try { subj = JSON.parse(localStorage.getItem((window.STORE_NS || '') + 'k3:subj')) || 'en'; } catch (e) {}
+const subjOf = w => (w.lang === 'es' || /^es-/.test(w.id)) ? 'es' : 'en';
 function useClass(c) { klass = c || null; if (PREVIEW) return;
-  WEEKS = c && window.lessonsFor ? window.lessonsFor(c.content, c.schedule) : ((c && window.WEEK_SETS && window.WEEK_SETS[c.content]) || window.WEEKS || []);
-  if (!WEEKS.length && !(c && window.WEEK_SETS && window.WEEK_SETS[c.content])) WEEKS = window.WEEKS || [];   // a known set may be empty (ES until lessons are assigned)
-  const es = c && /^ES/.test(c.content || '');
-  for (const e of document.querySelectorAll('.kname')) e.textContent = (c && c.name ? c.name + ' · ' : '') + (es ? 'Tarea de español' : 'English homework');
-  const hi = document.querySelector('.ck-hi'); if (hi && hi.firstChild) hi.firstChild.textContent = es ? '¡Hola, ' : 'Hi, ';   // Spanish class: Spanish greetings
+  ALLW = c && window.lessonsFor ? window.lessonsFor(c.content, c.schedule) : ((c && window.WEEK_SETS && window.WEEK_SETS[c.content]) || window.WEEKS || []);
+  if (!ALLW.length && !(c && window.WEEK_SETS && window.WEEK_SETS[c.content])) ALLW = window.WEEKS || [];   // a known set may be empty (ES until lessons are assigned)
+  applySubj(); }
+function applySubj() {
+  const has = s => ALLW.some(w => subjOf(w) === s), both = has('en') && has('es');
+  if (!has(subj)) subj = has('es') && !has('en') ? 'es' : 'en';
+  WEEKS = both ? ALLW.filter(w => subjOf(w) === subj) : ALLW;
+  const tabs = document.getElementById('subjTabs');
+  if (tabs) { tabs.hidden = !both; for (const b of tabs.querySelectorAll('button')) b.classList.toggle('on', b.dataset.s === subj); }
+  const es = both ? subj === 'es' : !!(klass && /^ES/.test(klass.content || ''));
+  for (const e of document.querySelectorAll('.kname')) e.textContent = (klass && klass.name ? klass.name + ' · ' : '') + (es ? 'Tarea de español' : 'English homework');
+  const hi = document.querySelector('.ck-hi'); if (hi && hi.firstChild) hi.firstChild.textContent = es ? '¡Hola, ' : 'Hi, ';   // Spanish: Spanish greetings
   for (const e of document.querySelectorAll('.ab-txt b, #album h1')) e.textContent = es ? 'Mis stickers' : 'My stickers'; }
 const HEX = {red:'#e8322b',blue:'#2b5fe0',yellow:'#ffd21f',green:'#2fb36b',orange:'#ff8a1f',purple:'#8a3fd1',pink:'#ff7fb8',brown:'#8a5a2b',black:'#222',white:'#f4f4f4'};
 const ACTS = [
@@ -178,9 +190,15 @@ let token = store.get('k3:token', '');
 { const m = location.hash.match(/^#t=([a-z0-9]{8,24})$/);
   if (m) { if (m[1] !== token) { store.del('k3:kid'); store.del('k3:class'); } token = m[1]; store.set('k3:token', token);
     try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
+/* class link: fluentzkidz.com/tarea/#c=CODE opens the class list; the parent taps their child once and the phone remembers */
+{ const m = location.hash.match(/^#c=([A-Za-z0-9-]{4,20})$/);
+  if (m) { const c = m[1].toUpperCase();
+    if (c !== classCode || token) { store.del('k3:kid'); store.del('k3:class'); store.del('k3:token'); token = ''; }
+    classCode = c; store.set('k3:code', c);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 function forgetToken() { token = ''; store.del('k3:token'); store.del('k3:kid'); store.del('k3:class'); kid = null; setManifest(); }
 /* the home-screen icon opens this child's personal link (see /api/tarea/manifest) */
-function setManifest() { const l = document.getElementById('manifest'); if (l) l.href = '/api/tarea/manifest' + (token ? '?t=' + encodeURIComponent(token) : ''); }
+function setManifest() { const l = document.getElementById('manifest'); if (l) l.href = '/api/tarea/manifest' + (token ? '?t=' + encodeURIComponent(token) : classCode ? '?c=' + encodeURIComponent(classCode) : ''); }
 setManifest();
 let kid = store.get('k3:kid', null);   // {id, name}
 async function api(path, opts = {}) {
@@ -218,7 +236,7 @@ function show(v) { for (const s of VIEWS) $(s).classList.toggle('on', s === v); 
 
 $('codeForm').addEventListener('submit', async e => {
   e.preventDefault(); forgetToken(); $('switch').hidden = false; classCode = $('codeIn').value.trim().toUpperCase(); $('codeErr').textContent = '';
-  try { const r = await api('/api/tarea/students'); store.set('k3:code', classCode); useClass(r.class); store.set('k3:class', r.class); store.del('k3:kid'); kid = null; loadKids(); }
+  try { const r = await api('/api/tarea/students'); store.set('k3:code', classCode); setManifest(); useClass(r.class); store.set('k3:class', r.class); store.del('k3:kid'); kid = null; loadKids(); }
   catch (err) { $('codeErr').textContent = err.message === 'auth' ? 'Código incorrecto. Revisen el mensaje de la maestra.' : 'No hay conexión. Intenten otra vez.'; }
 });
 async function loadKids() {
@@ -285,6 +303,9 @@ function renderHome() {
   $('calRows').innerHTML = rows;
   renderAlbumBtn();
 }
+$('subjTabs').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === subj) return;
+  subj = b.dataset.s; try { localStorage.setItem((window.STORE_NS || '') + 'k3:subj', JSON.stringify(subj)); } catch (x) {}
+  applySubj(); const L = latest(); calMonth = L && L.start ? parse(L.start) : new Date(); renderHome(); });
 $('calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderHome(); };
 $('calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderHome(); };
 $('calRows').addEventListener('click', e => { const b = e.target.closest('.cw.hw'); if (b && !b.disabled) openWeek(b.dataset.w); });
@@ -850,7 +871,7 @@ else if (!classCode) show('code'); else if (!kid) loadKids(); else {
   addEventListener('appinstalled', () => { btn.hidden = true; });
   update();
   const share = '<svg class="ic-inline" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
-  const link = () => location.origin + '/tarea/' + (token ? '#t=' + token : '');
+  const link = () => location.origin + '/tarea/' + (token ? '#t=' + token : classCode ? '#c=' + classCode : '');
   const steps = () => {
     if (iosOther) return `<li>Este navegador no puede agregar íconos en iPhone. Copien el enlace y ábranlo en <b>Safari</b>.</li>
       <li><button class="btn white sm" id="a2hsCopy" type="button">Copiar enlace</button></li>

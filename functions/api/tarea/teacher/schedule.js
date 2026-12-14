@@ -1,4 +1,4 @@
-import { json, intId, canSee, cleanWeek, cleanDate, ensureSchedule, scheduleOf } from '../../../../lib/tarea.js';
+import { json, intId, canSee, subjectOk, cleanWeek, cleanDate, ensureSchedule, scheduleOf } from '../../../../lib/tarea.js';
 
 /* GET  /api/tarea/teacher/schedule?class=ID            -> { rows: [{ lesson_id, start }] }
    PUT  /api/tarea/teacher/schedule { class, lesson, start }
@@ -13,7 +13,7 @@ export async function onRequestPut({ request, env, data }) {
   let b; try { b = await request.json(); } catch (e) { return json({ error: 'bad request' }, 400); }
   const cls = intId(b.class), lesson = cleanWeek(b.lesson);
   if (!cls || !lesson) return json({ error: 'bad request' }, 400);
-  if (!canSee(data.user, cls)) return json({ error: 'forbidden' }, 403);
+  if (!canSee(data.user, cls) || !subjectOk(data.user, cls, lesson)) return json({ error: 'forbidden' }, 403);
   await ensureSchedule(env);
   if (b.start === 'default') await env.DB.prepare('DELETE FROM class_lessons WHERE class_id = ? AND lesson_id = ?').bind(cls, lesson).run();
   else {

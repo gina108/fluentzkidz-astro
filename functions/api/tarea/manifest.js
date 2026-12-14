@@ -5,9 +5,10 @@
 export async function onRequestGet({ request }) {
   const t = new URL(request.url).searchParams.get('t') || '';
   const tok = /^[a-z0-9]{12}$/.test(t) ? t : '';
+  const c = (new URL(request.url).searchParams.get('c') || '').toUpperCase(), code = /^[A-Z0-9-]{4,20}$/.test(c) ? c : '';   // class link
   const m = {
     id: '/tarea/', name: 'CK Kids · Tarea de inglés', short_name: 'Tarea CK',
-    start_url: '/tarea/' + (tok ? '#t=' + tok : ''), scope: '/tarea/', display: 'standalone',
+    start_url: '/tarea/' + (tok ? '#t=' + tok : code ? '#c=' + code : ''), scope: '/tarea/', display: 'standalone',
     background_color: '#02D176', theme_color: '#02D176', lang: 'es',
     icons: [
       { src: '/tarea/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },

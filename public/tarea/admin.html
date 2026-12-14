@@ -57,6 +57,7 @@
 
     <h2>¿Quién da cada clase?</h2>
     <div class="card scroll"><table class="matrix" id="matrix"></table></div>
+    <p class="muted"><b>Solo español</b>: esa maestra ve y programa solo las lecciones de español de la clase (y no cambia la lista de alumnos). <b>Solo inglés</b>: lo contrario.</p>
   </main>
 </div>
 <script src="/tarea/weeks.js?v=__V__"></script>
@@ -113,24 +114,32 @@ function render() {
     <div class="item ${t.active ? '' : 'off'}">
       <div class="meta"><b>${esc(t.name)}</b><span class="muted">usuario: ${esc(t.username)}${t.active ? '' : ' · desactivada'}</span></div>
       <div class="inline"><button class="ghost" data-edit="t${t.id}">Editar / PIN</button><button class="ghost" data-tact="${t.id}" data-on="${t.active ? 0 : 1}">${t.active ? 'Desactivar' : 'Activar'}</button></div>
-      <div class="tags">${d.links.filter(l => l.teacher_id === t.id).map(l => `<span class="tag">${esc(cName(l.class_id))}</span>`).join('') || '<span class="muted">Sin clases</span>'}</div>
+      <div class="tags">${d.links.filter(l => l.teacher_id === t.id).map(l => `<span class="tag">${esc(cName(l.class_id))}${l.subject === 'es' ? ' · español' : l.subject === 'en' ? ' · inglés' : ''}</span>`).join('') || '<span class="muted">Sin clases</span>'}</div>
     </div>`).join('') || '<p class="muted">Todavía no hay maestras. Crea la primera abajo.</p>';
 
   const T = d.teachers.filter(t => t.active), C = d.classes.filter(c => c.active);
-  const on = (c, t) => d.links.some(l => l.class_id === c && l.teacher_id === t);
+  const link = (c, t) => d.links.find(l => l.class_id === c && l.teacher_id === t);
+  /* each cell: does this teacher give this class, and which subject (a Spanish teacher can see only Spanish in K2) */
+  const cell = (c, t) => { const l = link(c, t), v = !l ? 'off' : (l.subject || 'all');
+    return `<select aria-label="${esc(t.name)} en ${esc(c.name)}" data-c="${c.id}" data-t="${t.id}">${[['off', '—'], ['all', 'Todo'], ['en', 'Solo inglés'], ['es', 'Solo español']]
+      .map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`; };
   $('matrix').innerHTML = T.length && C.length
     ? `<thead><tr><th>Clase</th>${T.map(t => `<th>${esc(t.name)}</th>`).join('')}</tr></thead><tbody>${C.map(c => `<tr><td>${esc(c.name)}</td>${T.map(t =>
-        `<td><input type="checkbox" aria-label="${esc(t.name)} da ${esc(c.name)}" data-c="${c.id}" data-t="${t.id}" ${on(c.id, t.id) ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}</tbody>`
+        `<td>${cell(c.id, t.id)}</td>`).join('')}</tr>`).join('')}</tbody>`
     : '<tbody><tr><td class="muted">Crea al menos una clase y una maestra para asignarlas.</td></tr></tbody>';
 }
 
+document.addEventListener('change', e => {   // who teaches what: a select per class and teacher
+  const sel = e.target.closest('select[data-c]'); if (!sel) return; const v = sel.value;
+  act(() => send('/api/tarea/admin/assign', 'POST', { class_id: +sel.dataset.c, teacher_id: +sel.dataset.t, on: v !== 'off', subject: v === 'off' ? undefined : v }));
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('button,input[type=checkbox]'); if (!b || !$('app').contains(b)) return;
   if (b.dataset.edit) { editing = b.dataset.edit; render(); }
   else if ('cancel' in b.dataset) { editing = null; render(); }
   else if (b.dataset.cact) act(() => send('/api/tarea/admin/classes', 'PATCH', { id: +b.dataset.cact, active: b.dataset.on === '1' }));
   else if (b.dataset.tact) act(() => send('/api/tarea/admin/teachers', 'PATCH', { id: +b.dataset.tact, active: b.dataset.on === '1' }));
-  else if (b.dataset.c) act(() => send('/api/tarea/admin/assign', 'POST', { class_id: +b.dataset.c, teacher_id: +b.dataset.t, on: b.checked }));
+
 });
 document.addEventListener('submit', e => {
   const f = e.target;

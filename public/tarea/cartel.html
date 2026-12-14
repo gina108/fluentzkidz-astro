@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Cartel de la clase</title>
+<style>
+  @page { size: letter; margin: 14mm; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1d2a3a; margin: 0; background: #eef3f6; }
+  .bar { position: sticky; top: 0; background: #0E7A47; color: #fff; padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+  .bar span { margin-right: auto; } .bar button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 18px; background: #fff; color: #0E7A47; cursor: pointer; }
+  .sheet { background: #fff; max-width: 190mm; margin: 16px auto; padding: 14mm; box-sizing: border-box; text-align: center; }
+  header { display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 3px solid #0E7A47; padding-bottom: 10px; margin-bottom: 14px; }
+  header img { height: 60px; } header b { display: block; font-size: 22pt; color: #0E7A47; } header span { font-size: 15pt; color: #555; }
+  .qr { width: 95mm; height: 95mm; margin: 6mm auto; } .qr svg { width: 100%; height: 100%; display: block; }
+  .link { font-family: monospace; font-size: 14pt; word-break: break-all; } .link a { color: #005A87; }
+  ol { text-align: left; font-size: 14pt; line-height: 1.5; max-width: 150mm; margin: 8mm auto; }
+  .sign { margin-top: 8mm; font-weight: 700; font-size: 13pt; } .sign span { font-weight: 400; color: #555; }
+  @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; padding: 0; max-width: none; } }
+</style></head><body>
+<div class="bar"><span>Cartel con el enlace de la clase</span><button type="button" onclick="print()">Imprimir</button></div>
+<main id="sheet"></main>
+<script src="/tarea/qr.js?v=__V__"></script>
+<script>
+/* One printable page for the whole class: QR code + link + three steps. Opened from the teacher page (#clase={name, link}). */
+{
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let d = null; try { d = JSON.parse(decodeURIComponent(location.hash.replace(/^#clase=/, ''))); } catch (e) {}
+  const ok = !!d && typeof d.link === 'string' && /^https?:\/\/[^\s"<>]+\/tarea\/#c=[A-Za-z0-9%-]+$/.test(d.link);
+  document.getElementById('sheet').innerHTML = !ok ? '<p style="text-align:center;margin:40px">Abran esta página desde su página de maestra con el botón “Cartel con QR”.</p>' :
+    `<section class="sheet">
+      <header><img src="/tarea/ck-kids.png" alt="CK Kids"><div><b>Tarea de inglés</b><span>${esc(d.name)}</span></div></header>
+      <div class="qr">${window.qrSVG(d.link)}</div>
+      <p class="link"><a href="${esc(d.link)}">${esc(d.link)}</a></p>
+      <ol>
+        <li>Escaneen el código con la cámara del celular (o abran el enlace).</li>
+        <li>Toquen el nombre de su hijo/a.</li>
+        <li>¡Listo! El teléfono lo recordará para las siguientes veces.</li>
+      </ol>
+      <p class="sign">¡Gracias por su apoyo!<br>Regina Marie Cunningham<br><span>Maestra de Inglés</span></p>
+    </section>`;
+  if (ok) document.title = 'Cartel · ' + d.name;
+}
+</script>
+</body></html>
