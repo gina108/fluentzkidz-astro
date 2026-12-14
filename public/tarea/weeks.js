@@ -135,6 +135,35 @@ K3: [
     count: [['snowman','/tarea/stories/snowman/snowman.jpg?v=2','snowmen'],['boy','/tarea/stories/snowman/boy.jpg?v=2','boys'],['girl','/tarea/stories/snowman/girl.jpg?v=2','girls'],['scarf','/tarea/stories/snowman/scarf.jpg?v=2','scarves'],['hat','/tarea/stories/snowman/hat.jpg?v=2','hats']],
     say: ['snowman','nose','scarf','boy'],
     colors: ['red','orange','white','blue'], countMax: 6, trace: ['S','s','3']
+  },
+  {
+    /* from the booklet "Let's Make a Milkshake!" (First, Then, Last) */
+    id: '2027-w1-milkshake', start: '2027-01-11', title: "Let's Make a Milkshake!", es: 'Hagamos una malteada',
+    icon: '/tarea/stories/milkshake/milkshake.jpg', cover: '/tarea/stories/milkshake/cover.jpg',
+    acts: ['story','listen','bubble','quiz','tpr','count','memory','trace'],
+    story: {
+      pages: [
+        { img: '/tarea/stories/milkshake/cover.jpg', text: "Let's Make a Milkshake!" },
+        { img: '/tarea/stories/milkshake/p1.jpg',    text: 'First, add the **milk**.' },
+        { img: '/tarea/stories/milkshake/p2.jpg',    text: 'Then, add the **strawberries** and **bananas**.' },
+        { img: '/tarea/stories/milkshake/p3.jpg',    text: 'Last, drink the **milkshake**!' }
+      ]
+    },
+    words: [['milk','/tarea/stories/milkshake/milk.jpg','milk'],['strawberry','/tarea/stories/milkshake/strawberry.jpg','strawberries'],['banana','/tarea/stories/milkshake/banana.jpg','bananas'],
+            ['blender','/tarea/stories/milkshake/blender.jpg','blenders'],['milkshake','/tarea/stories/milkshake/milkshake.jpg','milkshakes'],['glass','/tarea/stories/milkshake/glass.jpg','glasses']],
+    count: [['strawberry','/tarea/stories/milkshake/strawberry.jpg','strawberries'],['banana','/tarea/stories/milkshake/banana.jpg','bananas'],['glass','/tarea/stories/milkshake/glass.jpg','glasses']], countMax: 6,
+    questions: [
+      { q: 'What does he put in first?', a: 'milk', opts: ['milk','banana','strawberry'] },
+      { q: 'What fruit is yellow?', a: 'banana', opts: ['banana','strawberry','milk'] },
+      { q: 'What color are the strawberries?', record: true, say: 'Red', answers: ['Red', 'They are red'], img: '/tarea/stories/milkshake/p2.jpg', after: 'The strawberries are red.' },   // answered out loud
+      { q: 'What does he drink?', a: 'milkshake', opts: ['milkshake','milk','banana'] }
+    ],
+    directions: [
+      { say: 'Put the milk in the blender.',         item: 'milk',       to: 'blender' },
+      { say: 'Put the strawberries in the blender.', item: 'strawberry', to: 'blender' },
+      { say: 'Put the bananas in the blender.',      item: 'banana',     to: 'blender' }
+    ],
+    trace: ['M','m','3']
   }
 ],
 
@@ -382,33 +411,33 @@ ES: [
         { img: '/tarea/stories/es/cuadrado.svg',   text: 'Este es un **cuadrado**. Tiene 4 lados iguales.' },
         { img: '/tarea/stories/es/triangulo.svg',  text: 'Este es un **triángulo**. Tiene 3 lados.' },
         { img: '/tarea/stories/es/rectangulo.svg', text: 'Este es un **rectángulo**. Tiene 2 lados largos y 2 lados cortos.' },
-        { img: '🍪',                text: 'La galleta es un **círculo**.' },
-        { img: '🍕',                text: 'La pizza es un **triángulo**.' }
+        { img: '/tarea/stories/es/fig/galleta.jpg',                text: 'La galleta es un **círculo**.' },
+        { img: '/tarea/stories/es/fig/pizza.jpg',                text: 'La pizza es un **triángulo**.' }
       ]
     },
     words: [['círculo','/tarea/stories/es/circulo.svg'],['cuadrado','/tarea/stories/es/cuadrado.svg'],['triángulo','/tarea/stories/es/triangulo.svg'],['rectángulo','/tarea/stories/es/rectangulo.svg']],
     stickers: [['círculo','/tarea/stories/es/circulo.svg'],['cuadrado','/tarea/stories/es/cuadrado.svg'],['triángulo','/tarea/stories/es/triangulo.svg'],['rectángulo','/tarea/stories/es/rectangulo.svg'],
-               ['galleta','🍪'],['dado','🎲'],['pizza','🍕'],['puerta','🚪'],['globo','🎈']],
+               ['galleta','/tarea/stories/es/fig/galleta.jpg'],['dado','/tarea/stories/es/fig/dado.jpg'],['pizza','/tarea/stories/es/fig/pizza.jpg'],['puerta','/tarea/stories/es/fig/puerta.jpg'],['globo','/tarea/stories/es/fig/globo.jpg']],
     /* Listen & tap: ¿Dónde está el triángulo? */
     listen: [['círculo','/tarea/stories/es/circulo.svg','','¿Dónde está el círculo?'],['cuadrado','/tarea/stories/es/cuadrado.svg','','¿Dónde está el cuadrado?'],
              ['triángulo','/tarea/stories/es/triangulo.svg','','¿Dónde está el triángulo?'],['rectángulo','/tarea/stories/es/rectangulo.svg','','¿Dónde está el rectángulo?']],
     /* which shape is it? (things from real life) */
     questions: [
-      { q: '¿Qué figura es la galleta?', a: 'círculo',    img: '🍪', opts: ['círculo','cuadrado','triángulo'] },
-      { q: '¿Qué figura es el dado?',    a: 'cuadrado',   img: '🎲', opts: ['cuadrado','círculo','rectángulo'] },
-      { q: '¿Qué figura es la pizza?',   a: 'triángulo',  img: '🍕', opts: ['triángulo','círculo','cuadrado'] },
-      { q: '¿Qué figura es la puerta?',  a: 'rectángulo', img: '🚪', opts: ['rectángulo','triángulo','círculo'] },
+      { q: '¿Qué figura es la galleta?', a: 'círculo',    img: '/tarea/stories/es/fig/galleta.jpg', opts: ['círculo','cuadrado','triángulo'] },
+      { q: '¿Qué figura es el dado?',    a: 'cuadrado',   img: '/tarea/stories/es/fig/dado.jpg', opts: ['cuadrado','círculo','rectángulo'] },
+      { q: '¿Qué figura es la pizza?',   a: 'triángulo',  img: '/tarea/stories/es/fig/pizza.jpg', opts: ['triángulo','círculo','cuadrado'] },
+      { q: '¿Qué figura es la puerta?',  a: 'rectángulo', img: '/tarea/stories/es/fig/puerta.jpg', opts: ['rectángulo','triángulo','círculo'] },
       { q: '¿Cuántos lados tiene el triángulo?', a: '3', img: '/tarea/stories/es/triangulo.svg', opts: [['3','3'],['4','4'],['2','2']] }
     ],
     /* Sort: round things to the circle, pointy things to the triangle */
     sort: { say: 'Arrastra cada cosa a su figura.', boxes: [['círculo','/tarea/stories/es/circulo.svg'],['triángulo','/tarea/stories/es/triangulo.svg']],
-            items: [['galleta','🍪','círculo'], ['pelota','⚽','círculo'], ['dona','🍩','círculo'],
-                    ['pizza','🍕','triángulo'], ['casa de campaña','⛺','triángulo'], ['regla','📐','triángulo']] },
+            items: [['galleta','/tarea/stories/es/fig/galleta.jpg','círculo'], ['pelota','/tarea/stories/es/fig/pelota.jpg','círculo'], ['dona','/tarea/stories/es/fig/dona.jpg','círculo'],
+                    ['pizza','/tarea/stories/es/fig/pizza.jpg','triángulo'], ['casa de campaña','/tarea/stories/es/fig/tienda.jpg','triángulo'], ['regla','/tarea/stories/es/fig/regla.jpg','triángulo']] },
     /* Memory: the shape with a thing that has that shape */
-    memory: [['círculo','/tarea/stories/es/circulo.svg','🍪'], ['cuadrado','/tarea/stories/es/cuadrado.svg','🎲'], ['triángulo','/tarea/stories/es/triangulo.svg','🍕'], ['rectángulo','/tarea/stories/es/rectangulo.svg','🚪']],
+    memory: [['círculo','/tarea/stories/es/circulo.svg','/tarea/stories/es/fig/galleta.jpg'], ['cuadrado','/tarea/stories/es/cuadrado.svg','/tarea/stories/es/fig/dado.jpg'], ['triángulo','/tarea/stories/es/triangulo.svg','/tarea/stories/es/fig/pizza.jpg'], ['rectángulo','/tarea/stories/es/rectangulo.svg','/tarea/stories/es/fig/puerta.jpg']],
     /* Count up to 10: [word, picture, plural, question] */
-    count: [['manzana','/tarea/stories/es/m/manzana.jpg','manzanas','¿Cuántas manzanas hay?'],['pez','🐟','peces'],['estrella','⭐','estrellas','¿Cuántas estrellas hay?'],
-            ['globo','🎈','globos'],['carro','🚗','carros'],['pato','🦆','patos']], countMax: 10,
+    count: [['manzana','/tarea/stories/es/m/manzana.jpg','manzanas','¿Cuántas manzanas hay?'],['pez','/tarea/stories/es/fig/pez.jpg','peces'],['estrella','/tarea/stories/es/fig/estrella.jpg','estrellas','¿Cuántas estrellas hay?'],
+            ['globo','/tarea/stories/es/fig/globo.jpg','globos'],['carro','/tarea/stories/es/fig/carro.jpg','carros'],['pato','/tarea/stories/es/fig/pato.jpg','patos']], countMax: 10,
     /* Bubbles: pop the number you hear */
     bubble: [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['10','10']],
     trace: ['1','4','7','10']
