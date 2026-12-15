@@ -164,6 +164,28 @@ K3: [
       { say: 'Put the bananas in the blender.',      item: 'banana',     to: 'blender' }
     ],
     trace: ['M','m','3']
+  },
+  {
+    /* written by Teacher Gina: family (mother, father, aunt, uncle) */
+    id: '2027-k3-family', start: '2027-01-18', title: 'My Family', es: 'Mi familia',
+    icon: '/tarea/stories/family/family.jpg', cover: '/tarea/stories/family/cover.jpg',
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: '/tarea/stories/family/cover.jpg', text: 'My Family' },
+        { img: '/tarea/stories/family/p1.jpg',    text: 'This is my **mother** and my **father**.' },
+        { img: '/tarea/stories/family/p2.jpg',    text: 'This is my **aunt** and my **uncle**.' },
+        { img: '/tarea/stories/family/p3.jpg',    text: 'I love my **family**!' }
+      ]
+    },
+    words: [['mother','/tarea/stories/family/mother.jpg'],['father','/tarea/stories/family/father.jpg'],['aunt','/tarea/stories/family/aunt.jpg'],['uncle','/tarea/stories/family/uncle.jpg'],['family','/tarea/stories/family/family.jpg']],
+    questions: [
+      { q: 'Who is this?', record: true, say: 'Mother', answers: ['Mother','My mother','This is my mother'], img: '/tarea/stories/family/mother.jpg', after: 'This is my mother.' },
+      { q: 'Who is this?', record: true, say: 'Uncle',  answers: ['Uncle','My uncle','This is my uncle'],    img: '/tarea/stories/family/uncle.jpg',  after: 'This is my uncle.' },
+      { q: 'Which is the aunt?', a: 'aunt', opts: ['aunt','mother','uncle'] },
+      { q: 'Who do you love?', record: true, say: 'My family', answers: ['My family','I love my family','Family'], img: '/tarea/stories/family/p3.jpg', after: 'I love my family!' }
+    ],
+    trace: ['F','f','4']
   }
 ],
 
@@ -231,6 +253,66 @@ K2: [
     ],
     count: [['bee','/tarea/stories/bee/bee.jpg','bees'],['flower','/tarea/stories/bee/flower.jpg','flowers'],['butterfly','/tarea/stories/caterpillar/butterfly.jpg','butterflies']],
     colors: ['yellow','red','blue','green'], countMax: 5
+  },
+  {
+    /* written by Teacher Gina (not a booklet) */
+    id: '2027-k2-monkey', start: '2027-01-11', title: 'The Monkey', es: 'El mono',
+    icon: '/tarea/stories/monkey/monkey.jpg', cover: '/tarea/stories/monkey/cover.jpg',
+    acts: ['story','listen','bubble','sort','quiz','tpr','count','colors','memory','trace'],
+    story: {
+      pages: [
+        { img: '/tarea/stories/monkey/cover.jpg', text: 'The Monkey' },
+        { img: '/tarea/stories/monkey/p1.jpg',    text: 'The **monkey** likes to eat **red** **apples**.' },
+        { img: '/tarea/stories/monkey/p2.jpg',    text: 'The **monkey** likes to eat **yellow** **bananas**.' },
+        { img: '/tarea/stories/monkey/p3.jpg',    text: "The **monkey** doesn't like to eat **yellow** **crayons**." }
+      ]
+    },
+    words: [['monkey','/tarea/stories/monkey/monkey.jpg','monkeys'],['apple','/tarea/stories/monkey/apple.jpg','apples'],['banana','/tarea/stories/monkey/banana.jpg','bananas'],
+            ['crayon','/tarea/stories/monkey/crayon.jpg','crayons'],['box','/tarea/stories/monkey/box.jpg','boxes']],
+    /* Yum or yuck: drag each picture to the monkey who wants it. items: [word, picture, box] */
+    sort: { say: 'Does the monkey like to eat it?', boxes: [['Yum!','/tarea/stories/monkey/monkey-yum.jpg'],['Yuck!','/tarea/stories/monkey/monkey-yuck.jpg']],
+            items: [['apple','/tarea/stories/monkey/apple.jpg','Yum!'], ['banana','/tarea/stories/monkey/banana.jpg','Yum!'], ['orange','/tarea/stories/monkey/orange.jpg','Yum!'],
+                    ['crayon','/tarea/stories/monkey/crayon.jpg','Yuck!'], ['shoe','/tarea/stories/monkey/shoe.jpg','Yuck!'], ['book','/tarea/stories/monkey/book.jpg','Yuck!']] },
+    questions: [
+      { q: 'What does the monkey like to eat?', a: 'banana', opts: ['banana','crayon','shoe'] },
+      { q: 'What color are the apples?', record: true, say: 'Red', answers: ['Red','They are red'], img: '/tarea/stories/monkey/p1.jpg', after: 'The apples are red.' },   // answered out loud
+      { q: 'Does the monkey like to eat crayons?', record: true, say: 'No', answers: ['No'], img: '/tarea/stories/monkey/p3.jpg', after: "No! The monkey doesn't like to eat crayons." }
+    ],
+    directions: [
+      { say: 'Give the banana to the monkey.', item: 'banana', to: 'monkey' },
+      { say: 'Give the apple to the monkey.',  item: 'apple',  to: 'monkey' },
+      { say: 'Put the crayon in the box.',     item: 'crayon', to: 'box' }
+    ],
+    count: [['monkey','/tarea/stories/monkey/monkey.jpg','monkeys'],['apple','/tarea/stories/monkey/apple.jpg','apples'],['banana','/tarea/stories/monkey/banana.jpg','bananas'],['crayon','/tarea/stories/monkey/crayon.jpg','crayons']], countMax: 5,
+    colors: ['yellow','red'],
+    trace: ['M','m','2']
+  },
+  {
+    /* written by Teacher Gina: sweet and sour */
+    id: '2027-k2-sweet-sour', start: '2027-01-18', title: 'Sweet and Sour', es: 'Dulce y ácido',
+    icon: '/tarea/stories/sweetsour/lemon.jpg', cover: '/tarea/stories/sweetsour/cover.jpg',
+    acts: ['story','listen','bubble','sort','quiz','count','memory','trace'],
+    story: {
+      pages: [
+        { img: '/tarea/stories/sweetsour/cover.jpg', text: 'Sweet and Sour' },
+        { img: '/tarea/stories/sweetsour/p1.jpg',    text: 'My **sister** likes **sweet** food.' },
+        { img: '/tarea/stories/sweetsour/p2.jpg',    text: 'I like **sour** food.' },
+        { img: '/tarea/stories/sweetsour/p3.jpg',    text: "My **mother** doesn't like **sour** food." }
+      ]
+    },
+    words: [['sister','/tarea/stories/sweetsour/sister.jpg'],['mother','/tarea/stories/family/mother.jpg'],['candy','/tarea/stories/sweetsour/candy.jpg','candies'],['cake','/tarea/stories/sweetsour/cake.jpg','cakes'],
+            ['lemon','/tarea/stories/sweetsour/lemon.jpg','lemons'],['pickle','/tarea/stories/sweetsour/pickle.jpg','pickles']],
+    /* Sweet or sour: drag each food to its box. items: [word, picture, box] */
+    sort: { say: 'Is it sweet or sour?', boxes: [['sweet','/tarea/stories/sweetsour/sweet.jpg'],['sour','/tarea/stories/sweetsour/sour.jpg']],
+            items: [['candy','/tarea/stories/sweetsour/candy.jpg','sweet'], ['cake','/tarea/stories/sweetsour/cake.jpg','sweet'], ['ice cream','/tarea/stories/sweetsour/icecream.jpg','sweet'],
+                    ['lemon','/tarea/stories/sweetsour/lemon.jpg','sour'], ['lime','/tarea/stories/sweetsour/lime.jpg','sour'], ['pickle','/tarea/stories/sweetsour/pickle.jpg','sour']] },
+    questions: [
+      { q: 'What does my sister like?', a: 'candy', opts: ['candy','lemon','pickle'] },
+      { q: 'Is a lemon sweet or sour?', record: true, say: 'Sour', answers: ['Sour','It is sour'], img: '/tarea/stories/sweetsour/lemon.jpg', after: 'A lemon is sour.' },
+      { q: 'Does my mother like sour food?', record: true, say: 'No', answers: ['No'], img: '/tarea/stories/sweetsour/p3.jpg', after: "No! My mother doesn't like sour food." }
+    ],
+    count: [['lemon','/tarea/stories/sweetsour/lemon.jpg','lemons'],['candy','/tarea/stories/sweetsour/candy.jpg','candies'],['cake','/tarea/stories/sweetsour/cake.jpg','cakes']], countMax: 5,
+    trace: ['S','s','5']
   }
 ],
 
@@ -289,24 +371,24 @@ K1: [
   },
   {
     /* no date yet: the teacher gives it a week on the Teacher page -> Lecciones (draft = hidden from children until then).
-       Pictures are emoji for now; swap in illustrations later ('/tarea/stories/fruit/apple.jpg' etc.) */
+       Story pictures: 3D illustrations in stories/fruit/; word pictures reuse the Milkshake stickers. */
     id: '2026-k1-fruit', draft: true, title: 'My Fruit', es: 'Mi fruta',
-    icon: '🍎',
+    icon: '/tarea/stories/fruit/cover.jpg', cover: '/tarea/stories/fruit/cover.jpg',
     acts: ['story','bubble','listen','colors','count','quiz'],
     story: {
       pages: [
-        { img: '🧺',     text: 'My Fruit' },
-        { img: '🍎',     text: 'The **apple** is **red**.' },
-        { img: '🍌',     text: 'The **banana** is **yellow**.' },
-        { img: '🍊',     text: 'The **orange** is **orange**.' },
-        { img: '🍎🍌🍊', text: 'I like **fruit**!' }
+        { img: '/tarea/stories/fruit/cover.jpg',     text: 'My Fruit' },
+        { img: '/tarea/stories/fruit/p1.jpg', text: 'The **apple** is **red**.' },
+        { img: '/tarea/stories/fruit/p2.jpg', text: 'The **banana** is **yellow**.' },
+        { img: '/tarea/stories/fruit/p3.jpg', text: 'The **orange** is **orange**.' },
+        { img: '/tarea/stories/fruit/p4.jpg', text: 'I like **fruit**!' }
       ]
     },
-    words: [['apple','🍎','apples'],['banana','🍌','bananas'],['orange','🍊','oranges']],
+    words: [['apple','/tarea/stories/milkshake/apple.jpg','apples'],['banana','/tarea/stories/milkshake/banana.jpg','bananas'],['orange','/tarea/stories/milkshake/orange.jpg','oranges']],
     questions: [
-      { q: 'What color is the apple?',  a: 'red',    colors: true, img: '🍎', opts: ['red','yellow','orange'] },
-      { q: 'What color is the banana?', a: 'yellow', colors: true, img: '🍌', opts: ['red','yellow','orange'] },
-      { q: 'What color is the orange?', a: 'orange', colors: true, img: '🍊', opts: ['red','yellow','orange'] },
+      { q: 'What color is the apple?',  a: 'red',    colors: true, img: '/tarea/stories/milkshake/apple.jpg', opts: ['red','yellow','orange'] },
+      { q: 'What color is the banana?', a: 'yellow', colors: true, img: '/tarea/stories/milkshake/banana.jpg', opts: ['red','yellow','orange'] },
+      { q: 'What color is the orange?', a: 'orange', colors: true, img: '/tarea/stories/milkshake/orange.jpg', opts: ['red','yellow','orange'] },
       { q: 'Which fruit is yellow?',    a: 'banana', opts: ['apple','banana','orange'] }
     ],
     colors: ['red','yellow','orange'], countMax: 4
