@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import Turnstile from "../components/Turnstile.astro";
 
 const plans = [
   {
@@ -246,6 +247,8 @@ const outcomes = [
               required
             ></textarea>
           </label>
+
+          <Turnstile />
 
           <button class="button primary" type="submit">Try 2 Classes Free</button>
           <small>Takes about 30 seconds. We’ll follow up with scheduling details.</small>

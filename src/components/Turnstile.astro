@@ -1,0 +1,12 @@
+---
+// Cloudflare Turnstile widget for the contact forms. The site key is public;
+// set PUBLIC_TURNSTILE_SITE_KEY in the Pages project's build environment.
+// Unset = renders nothing, and the form works as before (no auto-enrollment).
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+{siteKey && (
+  <>
+    <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  </>
+)}

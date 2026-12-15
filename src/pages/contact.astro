@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import Turnstile from "../components/Turnstile.astro";
 
 const status = Astro.url.searchParams.get("status");
 const notice =
@@ -9,7 +10,7 @@ const notice =
     ? {
         tone: "success",
         title: "Request received",
-        text: "Your message was sent. We will follow up with scheduling options soon."
+        text: "Your message was sent. Check your email shortly for next steps to schedule your free classes."
       }
     : status === "error"
       ? {
@@ -83,8 +84,9 @@ const faqs = [
             ></textarea>
           </label>
 
+          <Turnstile />
+
           <button class="button primary" type="submit">Try 2 Classes Free</button>
-          <small>This form is ready for Cloudflare Pages Functions with Resend.</small>
         </form>
 
         <aside class="card info-card">
