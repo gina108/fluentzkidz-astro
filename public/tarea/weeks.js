@@ -186,6 +186,446 @@ K3: [
       { q: 'Who do you love?', record: true, say: 'My family', answers: ['My family','I love my family','Family'], img: '/tarea/stories/family/p3.jpg', after: 'I love my family!' }
     ],
     trace: ['F','f','4']
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-house', start: '2027-01-25', title: "My House", es: "Mi casa",
+    icon: "🏠",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🏠", text: "My House" },
+        { img: "🏙️", text: "I live in a **house** in the **city**." },
+        { img: "🌷", text: "My house has a **garden**." },
+        { img: "🏠", text: "I love my **house**!" }
+      ]
+    },
+    words: [["house", "🏠", "houses"], ["apartment", "🏢", "apartments"], ["city", "🏙️"], ["garden", "🌷", "gardens"], ["farm", "🚜", "farms"]],
+    questions: [
+      { q: "Where do you live?", a: "house", opts: ["house", "farm", "apartment"] },
+      {"q": "What does my house have?", "record": true, "say": "A garden", "answers": ["A garden", "Garden", "It has a garden"], "img": "🏠", "after": "My house has a garden."}
+    ],
+    trace: ["H", "h", "5"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-after-school', start: '2027-02-01', title: "After School", es: "Después de la escuela",
+    icon: "🏊",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🏊", text: "After School" },
+        { img: "🏊", text: "On **Monday**, I go to **swimming** class." },
+        { img: "🩰", text: "On **Tuesday**, I go to **ballet** class." },
+        { img: "🎨", text: "On **Wednesday**, I go to **art** class!" }
+      ]
+    },
+    words: [["swimming", "🏊"], ["ballet", "🩰"], ["art", "🎨"], ["karate", "🥋"], ["music", "🎵"]],
+    questions: [
+      { q: "What do I do on Tuesday?", a: "ballet", opts: ["ballet", "swimming", "art"] },
+      {"q": "What do you do after school?", "record": true, "say": "Swimming", "answers": ["Swimming", "I go to swimming class", "Ballet", "Art", "Karate", "Music"], "img": "🏊", "after": "I go to swimming class."}
+    ],
+    trace: ["M", "m", "6"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-free-time', start: '2027-02-08', title: "My Free Time", es: "Mi tiempo libre",
+    icon: "🥾",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🥾", text: "My Free Time" },
+        { img: "🌳", text: "I like to go to the **park**." },
+        { img: "🥾", text: "I like to go **hiking**." },
+        { img: "🥾", text: "I like to **watch movies**!" }
+      ]
+    },
+    words: [["park", "🌳", "parks"], ["hiking", "🥾"], ["movies", "🎬"], ["bike", "🚲", "bikes"], ["horse", "🐴", "horses"]],
+    questions: [
+      { q: "What do I like to watch?", a: "movies", opts: ["movies", "park", "horse"] },
+      {"q": "What do you like to do?", "record": true, "say": "I like to go to the park", "answers": ["I like to go to the park", "Park", "Hiking", "Movies"], "img": "🥾", "after": "I like to go to the park!"}
+    ],
+    trace: ["P", "p", "7"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-weekend', start: '2027-02-15', title: "My Weekend", es: "Mi fin de semana",
+    icon: "🚲",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🚲", text: "My Weekend" },
+        { img: "🌳", text: "On **Saturday**, I went to the **park**." },
+        { img: "🚲", text: "On **Sunday**, I rode my **bike**." },
+        { img: "⛑️", text: "I wore my **helmet**!" }
+      ]
+    },
+    words: [["park", "🌳", "parks"], ["bike", "🚲", "bikes"], ["helmet", "⛑️", "helmets"], ["dinosaur", "🦕", "dinosaurs"], ["horse", "🐴", "horses"]],
+    questions: [
+      { q: "What did I ride on Sunday?", a: "bike", opts: ["bike", "horse", "dinosaur"] },
+      {"q": "What did I wear?", "record": true, "say": "A helmet", "answers": ["A helmet", "Helmet", "You wore a helmet"], "img": "🚲", "after": "I wore my helmet!"}
+    ],
+    trace: ["S", "s", "8"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-vacation', start: '2027-02-22', title: "Vacation!", es: "¡Vacaciones!",
+    icon: "🏖️",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🏖️", text: "Vacation!" },
+        { img: "🏖️", text: "I am going to the **beach**." },
+        { img: "🏊", text: "I am going to **run** and **swim**." },
+        { img: "🏖️", text: "I am going to **jump** in the **sand**!" }
+      ]
+    },
+    words: [["beach", "🏖️", "beaches"], ["run", "🏃"], ["swim", "🏊"], ["jump", "🤸"], ["park", "🌳", "parks"], ["zoo", "🦁", "zoos"]],
+    questions: [
+      { q: "Where am I going?", a: "beach", opts: ["beach", "park", "zoo"] },
+      {"q": "Where are you going to go?", "record": true, "say": "The beach", "answers": ["The beach", "Beach", "I am going to the beach"], "img": "🏖️", "after": "I am going to the beach!"}
+    ],
+    trace: ["B", "b", "9"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-zoo', start: '2027-03-01', title: "At the Zoo", es: "En el zoológico",
+    icon: "🦒",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🦒", text: "At the Zoo" },
+        { img: "🦒", text: "Let's go to the **zoo**!" },
+        { img: "🦒", text: "This is a **giraffe**." },
+        { img: "🦒", text: "These are **zebras**!" }
+      ]
+    },
+    words: [["giraffe", "🦒", "giraffes"], ["zebra", "🦓", "zebras"], ["elephant", "🐘", "elephants"], ["lion", "🦁", "lions"], ["monkey", "🐒", "monkeys"]],
+    questions: [
+      { q: "Which is the giraffe?", a: "giraffe", opts: ["giraffe", "zebra", "lion"] },
+      {"q": "What is this?", "record": true, "say": "A zebra", "answers": ["A zebra", "Zebra", "It is a zebra", "These are zebras"], "img": "🦒", "after": "These are zebras!"}
+    ],
+    trace: ["Z", "z", "1"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-animals-doing', start: '2027-03-08', title: "What Is It Doing?", es: "¿Qué está haciendo?",
+    icon: "🦘",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🦘", text: "What Is It Doing?" },
+        { img: "🦘", text: "The **tiger** is **sleeping**." },
+        { img: "🦘", text: "The **kangaroo** is **jumping**." },
+        { img: "🦘", text: "The **monkey** is **hiding**!" }
+      ]
+    },
+    words: [["tiger", "🐅", "tigers"], ["kangaroo", "🦘", "kangaroos"], ["monkey", "🐒", "monkeys"], ["iguana", "🦎", "iguanas"]],
+    questions: [
+      { q: "Who is jumping?", a: "kangaroo", opts: ["kangaroo", "tiger", "monkey"] },
+      {"q": "What is the tiger doing?", "record": true, "say": "Sleeping", "answers": ["Sleeping", "It is sleeping", "The tiger is sleeping"], "img": "🦘", "after": "The tiger is sleeping."}
+    ],
+    trace: ["T", "t", "2"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-animal-bodies', start: '2027-03-15', title: "Animal Bodies", es: "Cuerpos de animales",
+    icon: "🐻",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🐻", text: "Animal Bodies" },
+        { img: "🐒", text: "A **lion** has a long **tail**." },
+        { img: "🐻", text: "A **bear** has big **paws**." },
+        { img: "🐻", text: "A **kangaroo** has a **pouch**!" }
+      ]
+    },
+    words: [["lion", "🦁", "lions"], ["bear", "🐻", "bears"], ["kangaroo", "🦘", "kangaroos"], ["tail", "🐒"], ["paw", "🐾", "paws"]],
+    questions: [
+      { q: "Who has a pouch?", a: "kangaroo", opts: ["kangaroo", "bear", "lion"] },
+      {"q": "What does a lion have?", "record": true, "say": "A long tail", "answers": ["A long tail", "A tail", "Tail", "It has a tail"], "img": "🐻", "after": "A lion has a long tail."}
+    ],
+    trace: ["L", "l", "3"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-big-small', start: '2027-03-22', title: "Big and Small", es: "Grande y pequeño",
+    icon: "🐘",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🐘", text: "Big and Small" },
+        { img: "🐘", text: "The **cat** is **small**." },
+        { img: "🐘", text: "The **hippo** is **big**." },
+        { img: "🐘", text: "The **elephant** is the **biggest**!" }
+      ]
+    },
+    words: [["cat", "🐱", "cats"], ["hippo", "🦛", "hippos"], ["elephant", "🐘", "elephants"], ["mouse", "🐭", "mice"]],
+    questions: [
+      { q: "Which animal is the biggest?", a: "elephant", opts: ["elephant", "cat", "mouse"] },
+      {"q": "Is the cat big or small?", "record": true, "say": "Small", "answers": ["Small", "It is small", "The cat is small"], "img": "🐘", "after": "The cat is small."}
+    ],
+    trace: ["E", "e", "4"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-helpers', start: '2027-03-29', title: "People Who Help", es: "Personas que ayudan",
+    icon: "🚒",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🚒", text: "People Who Help" },
+        { img: "🧑‍⚕️", text: "She is a **doctor**." },
+        { img: "🧑‍🚒", text: "He is a **firefighter**." },
+        { img: "👮", text: "She is a **police officer**!" }
+      ]
+    },
+    words: [["doctor", "🧑‍⚕️", "doctors"], ["firefighter", "🧑‍🚒", "firefighters"], ["police officer", "👮", "police officers"], ["dentist", "🦷", "dentists"], ["vet", "🐶", "vets"]],
+    questions: [
+      { q: "Which is the firefighter?", a: "firefighter", opts: ["firefighter", "doctor", "police officer"] },
+      {"q": "Who is she?", "record": true, "say": "A doctor", "answers": ["A doctor", "Doctor", "She is a doctor"], "img": "🚒", "after": "She is a doctor."}
+    ],
+    trace: ["D", "d", "5"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-work', start: '2027-04-05', title: "Where Do They Work?", es: "¿Dónde trabajan?",
+    icon: "🏥",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🏥", text: "Where Do They Work?" },
+        { img: "🏥", text: "My mom works in a **hospital**." },
+        { img: "🏦", text: "My dad works in a **bank**." },
+        { img: "💇", text: "My aunt works in a **hair salon**!" }
+      ]
+    },
+    words: [["hospital", "🏥", "hospitals"], ["bank", "🏦", "banks"], ["hair salon", "💇"], ["school", "🏫", "schools"]],
+    questions: [
+      { q: "Where does my dad work?", a: "bank", opts: ["bank", "hospital", "hair salon"] },
+      {"q": "Where does my mom work?", "record": true, "say": "In a hospital", "answers": ["In a hospital", "Hospital", "She works in a hospital"], "img": "🏥", "after": "My mom works in a hospital."}
+    ],
+    trace: ["W", "w", "6"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-busy-day', start: '2027-04-12', title: "Busy Day", es: "Un día ocupado",
+    icon: "🚦",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🚦", text: "Busy Day" },
+        { img: "🔥", text: "The **firefighter** puts out the **fire**." },
+        { img: "🚦", text: "The **police officer** stops the **traffic**." },
+        { img: "🍽️", text: "The **chef** cooks in the **restaurant**!" }
+      ]
+    },
+    words: [["fire", "🔥", "fires"], ["traffic", "🚦"], ["chef", "🧑‍🍳", "chefs"], ["restaurant", "🍽️", "restaurants"], ["firefighter", "🧑‍🚒", "firefighters"], ["police officer", "👮", "police officers"]],
+    questions: [
+      { q: "Who cooks?", a: "chef", opts: ["chef", "firefighter", "police officer"] },
+      {"q": "What does the firefighter put out?", "record": true, "say": "The fire", "answers": ["The fire", "Fire", "A fire"], "img": "🚦", "after": "The firefighter puts out the fire."}
+    ],
+    trace: ["F", "f", "7"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-grow-up', start: '2027-05-03', title: "When I Grow Up", es: "Cuando sea grande",
+    icon: "🔬",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🔬", text: "When I Grow Up" },
+        { img: "🐶", text: "I want to be a **vet**." },
+        { img: "🧑‍🔬", text: "My sister wants to be a **scientist**." },
+        { img: "🔬", text: "What do **you** want to be?" }
+      ]
+    },
+    words: [["vet", "🐶", "vets"], ["scientist", "🧑‍🔬", "scientists"], ["doctor", "🧑‍⚕️", "doctors"], ["chef", "🧑‍🍳", "chefs"], ["firefighter", "🧑‍🚒", "firefighters"]],
+    questions: [
+      { q: "What does my sister want to be?", a: "scientist", opts: ["scientist", "vet", "chef"] },
+      {"q": "What do you want to be?", "record": true, "say": "A doctor", "answers": ["A doctor", "A vet", "A scientist", "A chef", "A firefighter", "I want to be a doctor", "I want to be a vet"], "img": "🔬", "after": "Great job!"}
+    ],
+    trace: ["V", "v", "8"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-mom', start: '2027-05-10', title: "I Love My Mom", es: "Quiero a mi mamá",
+    icon: "💐",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "💐", text: "I Love My Mom" },
+        { img: "👩", text: "This is my **mom**." },
+        { img: "💐", text: "My mom **hugs** me." },
+        { img: "💐", text: "I **love** you, Mom!" }
+      ]
+    },
+    words: [["mom", "👩", "moms"], ["hug", "🤗", "hugs"], ["heart", "❤️", "hearts"], ["flower", "🌷", "flowers"]],
+    questions: [
+      { q: "Which is the heart?", a: "heart", opts: ["heart", "flower", "hug"] },
+      {"q": "Who is this?", "record": true, "say": "My mom", "answers": ["My mom", "Mom", "This is my mom"], "img": "💐", "after": "This is my mom."}
+    ],
+    trace: ["M", "m", "9"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-weather', start: '2027-05-17', title: "What's the Weather?", es: "¿Cómo está el clima?",
+    icon: "🌦️",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🌦️", text: "What's the Weather?" },
+        { img: "🌦️", text: "It's **sunny** and **hot**." },
+        { img: "🌬️", text: "It's **cloudy** and **windy**." },
+        { img: "☂️", text: "It's **rainy**! Where is my **umbrella**?" }
+      ]
+    },
+    words: [["sunny", "☀️"], ["cloudy", "☁️"], ["windy", "🌬️"], ["rainy", "🌧️"], ["umbrella", "☂️", "umbrellas"]],
+    questions: [
+      { q: "Which one is rainy?", a: "rainy", opts: ["rainy", "sunny", "cloudy"] },
+      {"q": "What's the weather like today?", "record": true, "say": "Sunny", "answers": ["Sunny", "It is sunny", "It's sunny", "Cloudy", "Rainy", "Windy"], "img": "🌦️", "after": "It's sunny today!"}
+    ],
+    trace: ["R", "r", "1"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-river', start: '2027-05-24', title: "The River", es: "El río",
+    icon: "🏞️",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🏞️", text: "The River" },
+        { img: "⛰️", text: "This is a big **mountain**." },
+        { img: "🏞️", text: "The **rain** makes a **river**." },
+        { img: "🏞️", text: "A **fish** lives in the **river**!" }
+      ]
+    },
+    words: [["mountain", "⛰️", "mountains"], ["rain", "🌧️"], ["river", "🏞️", "rivers"], ["fish", "🐟", "fish"]],
+    questions: [
+      { q: "What lives in the river?", a: "fish", opts: ["fish", "mountain", "rain"] },
+      {"q": "What makes a river?", "record": true, "say": "The rain", "answers": ["The rain", "Rain", "Rain makes a river"], "img": "🏞️", "after": "The rain makes a river."}
+    ],
+    trace: ["R", "r", "2"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-animal-homes', start: '2027-05-31', title: "Animal Homes", es: "Casas de animales",
+    icon: "🐬",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🐬", text: "Animal Homes" },
+        { img: "🌴", text: "The **monkey** lives in the **jungle**." },
+        { img: "🌊", text: "The **dolphin** lives in the **sea**." },
+        { img: "🐬", text: "The **deer** lives in the **forest**!" }
+      ]
+    },
+    words: [["monkey", "🐒", "monkeys"], ["dolphin", "🐬", "dolphins"], ["deer", "🦌", "deer"], ["jungle", "🌴"], ["sea", "🌊"]],
+    questions: [
+      { q: "Who lives in the sea?", a: "dolphin", opts: ["dolphin", "monkey", "deer"] },
+      {"q": "Where does the monkey live?", "record": true, "say": "In the jungle", "answers": ["In the jungle", "Jungle", "The jungle"], "img": "🐬", "after": "The monkey lives in the jungle."}
+    ],
+    trace: ["J", "j", "3"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-beach', start: '2027-06-07', title: "At the Beach", es: "En la playa",
+    icon: "🦀",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🦀", text: "At the Beach" },
+        { img: "🏖️", text: "I went to the **beach**." },
+        { img: "🏰", text: "I made a **sandcastle**." },
+        { img: "⭐", text: "I saw a **crab** and a **starfish**!" }
+      ]
+    },
+    words: [["beach", "🏖️", "beaches"], ["sandcastle", "🏰", "sandcastles"], ["crab", "🦀", "crabs"], ["starfish", "⭐", "starfish"], ["shell", "🐚", "shells"]],
+    questions: [
+      { q: "What did I make?", a: "sandcastle", opts: ["sandcastle", "crab", "shell"] },
+      {"q": "What did you see at the beach?", "record": true, "say": "A crab", "answers": ["A crab", "Crab", "A starfish", "I saw a crab"], "img": "🦀", "after": "I saw a crab and a starfish!"}
+    ],
+    trace: ["C", "c", "4"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-dad', start: '2027-06-14', title: "My Dad", es: "Mi papá",
+    icon: "⚽",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "⚽", text: "My Dad" },
+        { img: "👨", text: "This is my **dad**." },
+        { img: "⚽", text: "My dad and I **play** **ball**." },
+        { img: "⚽", text: "I **love** you, Dad!" }
+      ]
+    },
+    words: [["dad", "👨", "dads"], ["ball", "⚽", "balls"], ["heart", "❤️", "hearts"], ["play", "🤾"]],
+    questions: [
+      { q: "What do we play with?", a: "ball", opts: ["ball", "heart", "dad"] },
+      {"q": "Who is this?", "record": true, "say": "My dad", "answers": ["My dad", "Dad", "This is my dad"], "img": "⚽", "after": "This is my dad."}
+    ],
+    trace: ["D", "d", "5"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-summer', start: '2027-06-21', title: "Summer Is Here!", es: "¡Llegó el verano!",
+    icon: "☀️",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "☀️", text: "Summer Is Here!" },
+        { img: "☀️", text: "It is **summer**. It is **hot**!" },
+        { img: "🏊", text: "I go **swimming**." },
+        { img: "🍦", text: "I eat **ice cream**!" }
+      ]
+    },
+    words: [["sun", "☀️", "suns"], ["swimming", "🏊"], ["ice cream", "🍦", "ice creams"], ["beach", "🏖️", "beaches"]],
+    questions: [
+      { q: "What do I eat?", a: "ice cream", opts: ["ice cream", "sun", "beach"] },
+      {"q": "Is summer hot or cold?", "record": true, "say": "Hot", "answers": ["Hot", "It is hot", "Summer is hot"], "img": "☀️", "after": "It is summer. It is hot!"}
+    ],
+    trace: ["S", "s", "6"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-friend', start: '2027-06-28', title: "My Friend", es: "Mi amiga",
+    icon: "👧",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "👧", text: "My Friend" },
+        { img: "👧", text: "This is my **friend**." },
+        { img: "💇", text: "She has **long**, **curly** **hair**." },
+        { img: "🤸", text: "We **play** together!" }
+      ]
+    },
+    words: [["friend", "👧", "friends"], ["hair", "💇"], ["play", "🤸"], ["ball", "⚽", "balls"]],
+    questions: [
+      { q: "Which is my friend?", a: "friend", opts: ["friend", "ball", "hair"] },
+      {"q": "What does she look like?", "record": true, "say": "She has long hair", "answers": ["She has long hair", "Long hair", "Curly hair", "She has curly hair", "She has long, curly hair"], "img": "👧", "after": "She has long, curly hair."}
+    ],
+    trace: ["F", "f", "7"]
+  },
+  {
+    /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
+    id: '2027-k3-goodbye', start: '2027-07-05', title: "Goodbye, Kinder 3!", es: "¡Adiós, Kínder 3!",
+    icon: "🎓",
+    acts: ['story','listen','bubble','quiz','memory','trace'],
+    story: {
+      pages: [
+        { img: "🎓", text: "Goodbye, Kinder 3!" },
+        { img: "🎓", text: "**Goodbye**, Kinder 3!" },
+        { img: "🎓", text: "I am going to **first grade**." },
+        { img: "🎓", text: "**Thank you**, teacher!" }
+      ]
+    },
+    words: [["school", "🏫", "schools"], ["teacher", "🧑‍🏫", "teachers"], ["backpack", "🎒", "backpacks"], ["graduation", "🎓"]],
+    questions: [
+      { q: "Which is the backpack?", a: "backpack", opts: ["backpack", "school", "teacher"] },
+      {"q": "What do you say to your teacher?", "record": true, "say": "Thank you", "answers": ["Thank you", "Thank you teacher", "Thanks"], "img": "🎓", "after": "Thank you, teacher!"}
+    ],
+    trace: ["G", "g", "8"]
   }
 ],
 
