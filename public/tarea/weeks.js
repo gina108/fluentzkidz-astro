@@ -220,7 +220,7 @@ K3: [
         { img: "🎨", text: "On **Wednesday**, I go to **art** class!" }
       ]
     },
-    words: [["swimming", "🏊"], ["ballet", "🩰"], ["art", "🎨"], ["karate", "🥋"], ["music", "🎵"]],
+    words: [["swimming", "🏊", "", "Swimming!"], ["ballet", "🩰", "", "Ballet!"], ["art", "🎨", "", "Art!"], ["karate", "🥋", "", "Karate!"], ["music", "🎵", "", "Music!"]],
     questions: [
       { q: "What do I do on Tuesday?", a: "ballet", opts: ["ballet", "swimming", "art"] },
       {"q": "What do you do after school?", "record": true, "say": "Swimming", "answers": ["Swimming", "I go to swimming class", "Ballet", "Art", "Karate", "Music"], "img": "🏊", "after": "I go to swimming class."}
@@ -240,7 +240,7 @@ K3: [
         { img: "🥾", text: "I like to **watch movies**!" }
       ]
     },
-    words: [["park", "🌳", "parks"], ["hiking", "🥾"], ["movies", "🎬"], ["bike", "🚲", "bikes"], ["horse", "🐴", "horses"]],
+    words: [["park", "🌳", "parks"], ["hiking", "🥾", "", "Hiking!"], ["movies", "🎬"], ["bike", "🚲", "bikes"], ["horse", "🐴", "horses"]],
     questions: [
       { q: "What do I like to watch?", a: "movies", opts: ["movies", "park", "horse"] },
       {"q": "What do you like to do?", "record": true, "say": "I like to go to the park", "answers": ["I like to go to the park", "Park", "Hiking", "Movies"], "img": "🥾", "after": "I like to go to the park!"}
@@ -280,7 +280,7 @@ K3: [
         { img: "🏖️", text: "I am going to **jump** in the **sand**!" }
       ]
     },
-    words: [["beach", "🏖️", "beaches"], ["run", "🏃"], ["swim", "🏊"], ["jump", "🤸"], ["park", "🌳", "parks"], ["zoo", "🦁", "zoos"]],
+    words: [["beach", "🏖️", "beaches"], ["run", "🏃", "", "Run!"], ["swim", "🏊", "", "Swim!"], ["jump", "🤸", "", "Jump!"], ["park", "🌳", "parks"], ["zoo", "🦁", "zoos"]],
     questions: [
       { q: "Where am I going?", a: "beach", opts: ["beach", "park", "zoo"] },
       {"q": "Where are you going to go?", "record": true, "say": "The beach", "answers": ["The beach", "Beach", "I am going to the beach"], "img": "🏖️", "after": "I am going to the beach!"}
@@ -291,7 +291,7 @@ K3: [
     /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
     id: '2027-k3-zoo', start: '2027-03-01', title: "At the Zoo", es: "En el zoológico",
     icon: "🦒",
-    acts: ['story','listen','bubble','quiz','memory','trace'],
+    acts: ['story','listen','peek','bubble','quiz','memory','trace'],
     story: {
       pages: [
         { img: "🦒", text: "At the Zoo" },
@@ -305,13 +305,14 @@ K3: [
       { q: "Which is the giraffe?", a: "giraffe", opts: ["giraffe", "zebra", "lion"] },
       {"q": "What is this?", "record": true, "say": "A zebra", "answers": ["A zebra", "Zebra", "It is a zebra", "These are zebras"], "img": "🦒", "after": "These are zebras!"}
     ],
+    peek: { say: 'Find the {w}!' },
     trace: ["Z", "z", "1"]
   },
   {
     /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
     id: '2027-k3-animals-doing', start: '2027-03-08', title: "What Is It Doing?", es: "¿Qué está haciendo?",
     icon: "🦘",
-    acts: ['story','listen','bubble','quiz','memory','trace'],
+    acts: ['story','listen','peek','bubble','quiz','memory','trace'],
     story: {
       pages: [
         { img: "🦘", text: "What Is It Doing?" },
@@ -325,6 +326,7 @@ K3: [
       { q: "Who is jumping?", a: "kangaroo", opts: ["kangaroo", "tiger", "monkey"] },
       {"q": "What is the tiger doing?", "record": true, "say": "Sleeping", "answers": ["Sleeping", "It is sleeping", "The tiger is sleeping"], "img": "🦘", "after": "The tiger is sleeping."}
     ],
+    peek: { say: 'Find the {w}!' },
     trace: ["T", "t", "2"]
   },
   {
@@ -371,7 +373,7 @@ K3: [
     /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
     id: '2027-k3-helpers', start: '2027-03-29', title: "People Who Help", es: "Personas que ayudan",
     icon: "🚒",
-    acts: ['story','listen','bubble','quiz','memory','trace'],
+    acts: ['story','listen','sort','bubble','quiz','memory','trace'],
     story: {
       pages: [
         { img: "🚒", text: "People Who Help" },
@@ -385,6 +387,8 @@ K3: [
       { q: "Which is the firefighter?", a: "firefighter", opts: ["firefighter", "doctor", "police officer"] },
       {"q": "Who is she?", "record": true, "say": "A doctor", "answers": ["A doctor", "Doctor", "She is a doctor"], "img": "🚒", "after": "She is a doctor."}
     ],
+    sort: { say: 'Who uses it?', boxes: [['doctor','🧑‍⚕️'],['firefighter','🧑‍🚒'],['police officer','👮']],
+            items: [['stethoscope','🩺','doctor'],['medicine','💊','doctor'],['fire extinguisher','🧯','firefighter'],['fire truck','🚒','firefighter'],['police car','🚓','police officer'],['siren','🚨','police officer']] },
     trace: ["D", "d", "5"]
   },
   {
@@ -451,7 +455,7 @@ K3: [
     /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
     id: '2027-k3-mom', start: '2027-05-10', title: "I Love My Mom", es: "Quiero a mi mamá",
     icon: "💐",
-    acts: ['story','listen','bubble','quiz','memory','trace'],
+    acts: ['story','card','listen','bubble','quiz','memory','trace'],
     story: {
       pages: [
         { img: "💐", text: "I Love My Mom" },
@@ -465,13 +469,15 @@ K3: [
       { q: "Which is the heart?", a: "heart", opts: ["heart", "flower", "hug"] },
       {"q": "Who is this?", "record": true, "say": "My mom", "answers": ["My mom", "Mom", "This is my mom"], "img": "💐", "after": "This is my mom."}
     ],
+    card: { to: 'Mom', title: 'I love you, Mom!', say: 'I love you, Mom!', word: 'I love you Mom', file: 'tarjeta-mama',
+            stickers: ['❤️','💐','🌷','⭐','🦋','🌈','🎀','😘'] },
     trace: ["M", "m", "9"]
   },
   {
     /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
     id: '2027-k3-weather', start: '2027-05-17', title: "What's the Weather?", es: "¿Cómo está el clima?",
     icon: "🌦️",
-    acts: ['story','listen','bubble','quiz','memory','trace'],
+    acts: ['story','listen','sort','bubble','quiz','memory','trace'],
     story: {
       pages: [
         { img: "🌦️", text: "What's the Weather?" },
@@ -480,11 +486,13 @@ K3: [
         { img: "☂️", text: "It's **rainy**! Where is my **umbrella**?" }
       ]
     },
-    words: [["sunny", "☀️"], ["cloudy", "☁️"], ["windy", "🌬️"], ["rainy", "🌧️"], ["umbrella", "☂️", "umbrellas"]],
+    words: [["sunny", "☀️", "", "Sunny!"], ["cloudy", "☁️", "", "Cloudy!"], ["windy", "🌬️", "", "Windy!"], ["rainy", "🌧️", "", "Rainy!"], ["umbrella", "☂️", "umbrellas"]],
     questions: [
       { q: "Which one is rainy?", a: "rainy", opts: ["rainy", "sunny", "cloudy"] },
       {"q": "What's the weather like today?", "record": true, "say": "Sunny", "answers": ["Sunny", "It is sunny", "It's sunny", "Cloudy", "Rainy", "Windy"], "img": "🌦️", "after": "It's sunny today!"}
     ],
+    sort: { say: 'Sunny or rainy? What do you need?', boxes: [['sunny','☀️'],['rainy','🌧️']],
+            items: [['sunglasses','🕶️','sunny'],['ice cream','🍦','sunny'],['swimsuit','🩱','sunny'],['umbrella','☂️','rainy'],['boots','🥾','rainy'],['raincoat','🧥','rainy']] },
     trace: ["R", "r", "1"]
   },
   {
@@ -511,7 +519,7 @@ K3: [
     /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
     id: '2027-k3-animal-homes', start: '2027-05-31', title: "Animal Homes", es: "Casas de animales",
     icon: "🐬",
-    acts: ['story','listen','bubble','quiz','memory','trace'],
+    acts: ['story','listen','sort','peek','bubble','quiz','memory','trace'],
     story: {
       pages: [
         { img: "🐬", text: "Animal Homes" },
@@ -525,6 +533,9 @@ K3: [
       { q: "Who lives in the sea?", a: "dolphin", opts: ["dolphin", "monkey", "deer"] },
       {"q": "Where does the monkey live?", "record": true, "say": "In the jungle", "answers": ["In the jungle", "Jungle", "The jungle"], "img": "🐬", "after": "The monkey lives in the jungle."}
     ],
+    sort: { say: 'Where does it live?', boxes: [['jungle','🌴'],['sea','🌊'],['forest','🌲']],
+            items: [['monkey','🐒','jungle'],['parrot','🦜','jungle'],['dolphin','🐬','sea'],['fish','🐟','sea'],['deer','🦌','forest'],['bear','🐻','forest']] },
+    peek: { say: 'Find the {w}!', words: ['monkey','dolphin','deer'] },
     trace: ["J", "j", "3"]
   },
   {
@@ -551,7 +562,7 @@ K3: [
     /* Crickets 3 plan (Jan–Jul 2027): text only for now; emoji pictures + automatic voice until Pollo pictures and teacher voice are added */
     id: '2027-k3-dad', start: '2027-06-14', title: "My Dad", es: "Mi papá",
     icon: "⚽",
-    acts: ['story','listen','bubble','quiz','memory','trace'],
+    acts: ['story','card','listen','bubble','quiz','memory','trace'],
     story: {
       pages: [
         { img: "⚽", text: "My Dad" },
@@ -560,11 +571,13 @@ K3: [
         { img: "⚽", text: "I **love** you, Dad!" }
       ]
     },
-    words: [["dad", "👨", "dads"], ["ball", "⚽", "balls"], ["heart", "❤️", "hearts"], ["play", "🤾"]],
+    words: [["dad", "👨", "dads"], ["ball", "⚽", "balls"], ["heart", "❤️", "hearts"], ["play", "🤾", "", "Play!"]],
     questions: [
       { q: "What do we play with?", a: "ball", opts: ["ball", "heart", "dad"] },
       {"q": "Who is this?", "record": true, "say": "My dad", "answers": ["My dad", "Dad", "This is my dad"], "img": "⚽", "after": "This is my dad."}
     ],
+    card: { to: 'Dad', title: 'I love you, Dad!', say: 'I love you, Dad!', word: 'I love you Dad', file: 'tarjeta-papa',
+            stickers: ['❤️','⚽','⭐','🏆','🚗','🌈','👔','😎'], edge: '#2B5FE0', bg1: '#DDEBFF', bg2: '#FFF4D6', ink: '#2B5FE0' },
     trace: ["D", "d", "5"]
   },
   {
@@ -580,7 +593,7 @@ K3: [
         { img: "🍦", text: "I eat **ice cream**!" }
       ]
     },
-    words: [["sun", "☀️", "suns"], ["swimming", "🏊"], ["ice cream", "🍦", "ice creams"], ["beach", "🏖️", "beaches"]],
+    words: [["sun", "☀️", "suns"], ["swimming", "🏊", "", "Swimming!"], ["ice cream", "🍦", "ice creams"], ["beach", "🏖️", "beaches"]],
     questions: [
       { q: "What do I eat?", a: "ice cream", opts: ["ice cream", "sun", "beach"] },
       {"q": "Is summer hot or cold?", "record": true, "say": "Hot", "answers": ["Hot", "It is hot", "Summer is hot"], "img": "☀️", "after": "It is summer. It is hot!"}
@@ -600,7 +613,7 @@ K3: [
         { img: "🤸", text: "We **play** together!" }
       ]
     },
-    words: [["friend", "👧", "friends"], ["hair", "💇"], ["play", "🤸"], ["ball", "⚽", "balls"]],
+    words: [["friend", "👧", "friends"], ["hair", "💇"], ["play", "🤸", "", "Play!"], ["ball", "⚽", "balls"]],
     questions: [
       { q: "Which is my friend?", a: "friend", opts: ["friend", "ball", "hair"] },
       {"q": "What does she look like?", "record": true, "say": "She has long hair", "answers": ["She has long hair", "Long hair", "Curly hair", "She has curly hair", "She has long, curly hair"], "img": "👧", "after": "She has long, curly hair."}
