@@ -1830,6 +1830,244 @@ ES: [
     /* Bubbles: pop the number you hear */
     bubble: [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['10','10']],
     trace: ['1','4','7','10']
+  },
+  {
+    /* Letra M (semana 2): palabras con M. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-m-2', start: '2027-01-11', lang: 'es', title: 'Palabras con M', es: 'Palabras con M',
+    icon: "Mm",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["mamá", "/tarea/stories/es/m/mama.jpg"], ["mano", "/tarea/stories/es/m/mano.jpg"], ["mapa", "/tarea/stories/es/m/mapa.jpg"], ["mesa", "/tarea/stories/es/m/mesa.jpg"], ["melón", "/tarea/stories/es/m/melon.jpg"]],
+      pages: [{"img": "Mm", "text": "Palabras con **m**."}, {"img": "/tarea/stories/es/m/mama.jpg", "text": "**Mamá** me **mima**."}, {"img": "/tarea/stories/es/m/melon.jpg", "text": "El **mono** come **melón**."}, {"img": "/tarea/stories/es/m/moto.jpg", "text": "¡Mi **muñeca** va en la **moto**!"}]
+    },
+    words: [["mamá", "/tarea/stories/es/m/mama.jpg", "mamás", "¿Dónde está la mamá?"], ["mano", "/tarea/stories/es/m/mano.jpg", "manos", "¿Dónde está la mano?"], ["mapa", "/tarea/stories/es/m/mapa.jpg", "mapas", "¿Dónde está el mapa?"], ["mesa", "/tarea/stories/es/m/mesa.jpg", "mesas", "¿Dónde está la mesa?"], ["melón", "/tarea/stories/es/m/melon.jpg", "melones", "¿Dónde está el melón?"], ["mono", "/tarea/stories/es/m/mono.jpg", "monos", "¿Dónde está el mono?"], ["moto", "/tarea/stories/es/m/moto.jpg", "motos", "¿Dónde está la moto?"], ["mochila", "/tarea/stories/es/m/mochila.jpg", "mochilas", "¿Dónde está la mochila?"], ["muñeca", "/tarea/stories/es/m/muneca.jpg", "muñecas", "¿Dónde está la muñeca?"]],
+    build: [["mamá", "/tarea/stories/es/m/mama.jpg", ["ma", "má"]], ["mano", "/tarea/stories/es/m/mano.jpg", ["ma", "no"]], ["mapa", "/tarea/stories/es/m/mapa.jpg", ["ma", "pa"]], ["mesa", "/tarea/stories/es/m/mesa.jpg", ["me", "sa"]], ["melón", "/tarea/stories/es/m/melon.jpg", ["me", "lón"]]],
+    sort: { boxes: ["ma", "mo"], items: [["mamá", "/tarea/stories/es/m/mama.jpg", "ma"], ["mano", "/tarea/stories/es/m/mano.jpg", "ma"], ["mapa", "/tarea/stories/es/m/mapa.jpg", "ma"], ["mono", "/tarea/stories/es/m/mono.jpg", "mo"], ["moto", "/tarea/stories/es/m/moto.jpg", "mo"], ["mochila", "/tarea/stories/es/m/mochila.jpg", "mo"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["mamá", "/tarea/stories/es/m/mama.jpg", "mamá"], ["mano", "/tarea/stories/es/m/mano.jpg", "mano"], ["mapa", "/tarea/stories/es/m/mapa.jpg", "mapa"], ["mesa", "/tarea/stories/es/m/mesa.jpg", "mesa"], ["melón", "/tarea/stories/es/m/melon.jpg", "melón"]],
+    count: [["mamá", "/tarea/stories/es/m/mama.jpg", "mamás", "¿Cuántas mamás hay?"], ["mano", "/tarea/stories/es/m/mano.jpg", "manos", "¿Cuántas manos hay?"], ["mapa", "/tarea/stories/es/m/mapa.jpg", "mapas", "¿Cuántos mapas hay?"]], countMax: 5,
+    say: [["mamá", "/tarea/stories/es/m/mama.jpg"], ["mano", "/tarea/stories/es/m/mano.jpg"], ["mapa", "/tarea/stories/es/m/mapa.jpg"], ["mesa", "/tarea/stories/es/m/mesa.jpg"]]
+  },
+  {
+    /* Letra S (semana 2): palabras con S. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-s-2', start: '2027-01-18', lang: 'es', title: 'Palabras con S', es: 'Palabras con S',
+    icon: "Ss",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["sapo", "/tarea/stories/es/s/sapo.jpg"], ["sopa", "/tarea/stories/es/s/sopa.jpg"], ["sofá", "/tarea/stories/es/s/sofa.jpg"], ["silla", "/tarea/stories/es/s/silla.jpg"], ["sol", "/tarea/stories/es/s/sol.jpg"]],
+      pages: [{"img": "Ss", "text": "Palabras con **s**."}, {"img": "/tarea/stories/es/s/sopa.jpg", "text": "El **sapo** toma **sopa**."}, {"img": "/tarea/stories/es/s/sol.jpg", "text": "La **sirena** ve el **sol**."}, {"img": "/tarea/stories/es/s/silla.jpg", "text": "¡Me siento en la **silla**!"}]
+    },
+    words: [["sapo", "/tarea/stories/es/s/sapo.jpg", "sapos", "¿Dónde está el sapo?"], ["sopa", "/tarea/stories/es/s/sopa.jpg", "sopas", "¿Dónde está la sopa?"], ["sofá", "/tarea/stories/es/s/sofa.jpg", "sofás", "¿Dónde está el sofá?"], ["silla", "/tarea/stories/es/s/silla.jpg", "sillas", "¿Dónde está la silla?"], ["sol", "/tarea/stories/es/s/sol.jpg", "soles", "¿Dónde está el sol?"], ["sandía", "/tarea/stories/es/s/sandia.jpg", "sandías", "¿Dónde está la sandía?"], ["sirena", "/tarea/stories/es/s/sirena.jpg", "sirenas", "¿Dónde está la sirena?"], ["sushi", "/tarea/stories/es/s/sushi.jpg", "sushis", "¿Dónde está el sushi?"]],
+    build: [["sapo", "/tarea/stories/es/s/sapo.jpg", ["sa", "po"]], ["sopa", "/tarea/stories/es/s/sopa.jpg", ["so", "pa"]], ["sofá", "/tarea/stories/es/s/sofa.jpg", ["so", "fá"]], ["silla", "/tarea/stories/es/s/silla.jpg", ["si", "lla"]], ["sandía", "/tarea/stories/es/s/sandia.jpg", ["san", "dí", "a"]]],
+    sort: { boxes: ["sa", "si"], items: [["sapo", "/tarea/stories/es/s/sapo.jpg", "sa"], ["sandía", "/tarea/stories/es/s/sandia.jpg", "sa"], ["silla", "/tarea/stories/es/s/silla.jpg", "si"], ["sirena", "/tarea/stories/es/s/sirena.jpg", "si"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["sapo", "/tarea/stories/es/s/sapo.jpg", "sapo"], ["sopa", "/tarea/stories/es/s/sopa.jpg", "sopa"], ["sofá", "/tarea/stories/es/s/sofa.jpg", "sofá"], ["silla", "/tarea/stories/es/s/silla.jpg", "silla"], ["sol", "/tarea/stories/es/s/sol.jpg", "sol"]],
+    count: [["sapo", "/tarea/stories/es/s/sapo.jpg", "sapos", "¿Cuántos sapos hay?"], ["sopa", "/tarea/stories/es/s/sopa.jpg", "sopas", "¿Cuántas sopas hay?"], ["sofá", "/tarea/stories/es/s/sofa.jpg", "sofás", "¿Cuántos sofás hay?"]], countMax: 5,
+    say: [["sapo", "/tarea/stories/es/s/sapo.jpg"], ["sopa", "/tarea/stories/es/s/sopa.jpg"], ["sofá", "/tarea/stories/es/s/sofa.jpg"], ["silla", "/tarea/stories/es/s/silla.jpg"]]
+  },
+  {
+    /* Letra P (semana 1): sílabas pa, pe, pi, po, pu. Emoji por ahora. */
+    id: 'es-letra-p-1', start: '2027-01-25', lang: 'es', title: "Pa, pe, pi, po, pu", es: 'Sílabas con P',
+    icon: "Pp",
+    acts: ['story','listen','bubble','quiz','memory','say','trace'],
+    story: {
+      review: [["pato", "🦆"], ["pera", "🍐"], ["piña", "🍍"], ["pollo", "🐔"], ["pulpo", "🐙"]],
+      pages: [{"img": "Pp", "text": "Esta es la letra **p**."}, {"img": "🦆", "text": "**pa**, **pa**, **pato**."}, {"img": "🍐", "text": "**pe**, **pe**, **pera**."}, {"img": "🍍", "text": "**pi**, **pi**, **piña**."}, {"img": "🐔", "text": "**po**, **po**, **pollo**."}, {"img": "🐙", "text": "**pu**, **pu**, **pulpo**."}, {"img": "pa pe pi po pu", "text": "**pa**, **pe**, **pi**, **po**, **pu**."}]
+    },
+    words: [["pato", "🦆"], ["papa", "🥔"], ["pera", "🍐"], ["perro", "🐶"], ["piña", "🍍"], ["pizza", "🍕"], ["pollo", "🐔"], ["pulpo", "🐙"]],
+    listen: [["pa", "pa"], ["pe", "pe"], ["pi", "pi"], ["po", "po"], ["pu", "pu"]],
+    bubble: [["pa", "pa"], ["pe", "pe"], ["pi", "pi"], ["po", "po"], ["pu", "pu"]],
+    questions: [{"q": "¿Con qué sílaba empieza pato?", "a": "pa", "img": "🦆", "opts": [["pa", "pa"], ["pi", "pi"], ["pu", "pu"]]}, {"q": "¿Con qué sílaba empieza pera?", "a": "pe", "img": "🍐", "opts": [["pe", "pe"], ["po", "po"], ["pa", "pa"]]}, {"q": "¿Con qué sílaba empieza piña?", "a": "pi", "img": "🍍", "opts": [["pi", "pi"], ["pu", "pu"], ["pe", "pe"]]}, {"q": "¿Con qué sílaba empieza pollo?", "a": "po", "img": "🐔", "opts": [["po", "po"], ["pa", "pa"], ["pi", "pi"]]}, {"q": "¿Con qué sílaba empieza pulpo?", "a": "pu", "img": "🐙", "opts": [["pu", "pu"], ["pe", "pe"], ["po", "po"]]}],
+    memory: [["pa", "pa", "🦆"], ["pe", "pe", "🍐"], ["pi", "pi", "🍍"], ["po", "po", "🐔"], ["pu", "pu", "🐙"]],
+    say: [["pa", "pa"], ["pe", "pe"], ["pi", "pi"], ["po", "po"], ["pu", "pu"]],
+    trace: ["P", "p", "pa", "po"]
+  },
+  {
+    /* Letra P (semana 2): palabras con P. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-p-2', start: '2027-02-01', lang: 'es', title: 'Palabras con P', es: 'Palabras con P',
+    icon: "Pp",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["pato", "🦆"], ["papa", "🥔"], ["pera", "🍐"], ["perro", "🐶"], ["piña", "🍍"]],
+      pages: [{"img": "Pp", "text": "Palabras con **p**."}, {"img": "🦆", "text": "**Pepe** tiene un **pato**."}, {"img": "🍐", "text": "El **pato** come **pera**."}, {"img": "🍕", "text": "¡**Papá** hace **pizza**!"}]
+    },
+    words: [["pato", "🦆", "patos", "¿Dónde está el pato?"], ["papa", "🥔", "papas", "¿Dónde está la papa?"], ["pera", "🍐", "peras", "¿Dónde está la pera?"], ["perro", "🐶", "perros", "¿Dónde está el perro?"], ["piña", "🍍", "piñas", "¿Dónde está la piña?"], ["pizza", "🍕", "pizzas", "¿Dónde está la pizza?"], ["pollo", "🐔", "pollos", "¿Dónde está el pollo?"], ["pulpo", "🐙", "pulpos", "¿Dónde está el pulpo?"]],
+    build: [["pato", "🦆", ["pa", "to"]], ["papa", "🥔", ["pa", "pa"]], ["pera", "🍐", ["pe", "ra"]], ["perro", "🐶", ["pe", "rro"]], ["piña", "🍍", ["pi", "ña"]]],
+    sort: { boxes: ["pa", "pe"], items: [["pato", "🦆", "pa"], ["papa", "🥔", "pa"], ["pera", "🍐", "pe"], ["perro", "🐶", "pe"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["pato", "🦆", "pato"], ["papa", "🥔", "papa"], ["pera", "🍐", "pera"], ["perro", "🐶", "perro"], ["piña", "🍍", "piña"]],
+    count: [["pato", "🦆", "patos", "¿Cuántos patos hay?"], ["papa", "🥔", "papas", "¿Cuántas papas hay?"], ["pera", "🍐", "peras", "¿Cuántas peras hay?"]], countMax: 5,
+    say: [["pato", "🦆"], ["papa", "🥔"], ["pera", "🍐"], ["perro", "🐶"]]
+  },
+  {
+    /* Letra L (semana 1): sílabas la, le, li, lo, lu. Emoji por ahora. */
+    id: 'es-letra-l-1', start: '2027-02-08', lang: 'es', title: "La, le, li, lo, lu", es: 'Sílabas con L',
+    icon: "Ll",
+    acts: ['story','listen','bubble','quiz','memory','say','trace'],
+    story: {
+      review: [["lápiz", "✏️"], ["león", "🦁"], ["limón", "🍋"], ["loro", "🦜"], ["luna", "🌙"]],
+      pages: [{"img": "Ll", "text": "Esta es la letra **l**."}, {"img": "✏️", "text": "**la**, **la**, **lápiz**."}, {"img": "🦁", "text": "**le**, **le**, **león**."}, {"img": "🍋", "text": "**li**, **li**, **limón**."}, {"img": "🦜", "text": "**lo**, **lo**, **loro**."}, {"img": "🌙", "text": "**lu**, **lu**, **luna**."}, {"img": "la le li lo lu", "text": "**la**, **le**, **li**, **lo**, **lu**."}]
+    },
+    words: [["lápiz", "✏️"], ["lata", "🥫"], ["león", "🦁"], ["leche", "🥛"], ["limón", "🍋"], ["libro", "📖"], ["loro", "🦜"], ["lobo", "🐺"], ["luna", "🌙"], ["lupa", "🔍"]],
+    listen: [["la", "la"], ["le", "le"], ["li", "li"], ["lo", "lo"], ["lu", "lu"]],
+    bubble: [["la", "la"], ["le", "le"], ["li", "li"], ["lo", "lo"], ["lu", "lu"]],
+    questions: [{"q": "¿Con qué sílaba empieza lápiz?", "a": "la", "img": "✏️", "opts": [["la", "la"], ["li", "li"], ["lu", "lu"]]}, {"q": "¿Con qué sílaba empieza león?", "a": "le", "img": "🦁", "opts": [["le", "le"], ["lo", "lo"], ["la", "la"]]}, {"q": "¿Con qué sílaba empieza limón?", "a": "li", "img": "🍋", "opts": [["li", "li"], ["lu", "lu"], ["le", "le"]]}, {"q": "¿Con qué sílaba empieza loro?", "a": "lo", "img": "🦜", "opts": [["lo", "lo"], ["la", "la"], ["li", "li"]]}, {"q": "¿Con qué sílaba empieza luna?", "a": "lu", "img": "🌙", "opts": [["lu", "lu"], ["le", "le"], ["lo", "lo"]]}],
+    memory: [["la", "la", "✏️"], ["le", "le", "🦁"], ["li", "li", "🍋"], ["lo", "lo", "🦜"], ["lu", "lu", "🌙"]],
+    say: [["la", "la"], ["le", "le"], ["li", "li"], ["lo", "lo"], ["lu", "lu"]],
+    trace: ["L", "l", "la", "lo"]
+  },
+  {
+    /* Letra L (semana 2): palabras con L. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-l-2', start: '2027-02-15', lang: 'es', title: 'Palabras con L', es: 'Palabras con L',
+    icon: "Ll",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["lápiz", "✏️"], ["lata", "🥫"], ["león", "🦁"], ["leche", "🥛"], ["limón", "🍋"]],
+      pages: [{"img": "Ll", "text": "Palabras con **l**."}, {"img": "🦜", "text": "**Lola** tiene un **loro**."}, {"img": "🥛", "text": "El **león** toma **leche**."}, {"img": "🌙", "text": "¡Mira la **luna**!"}]
+    },
+    words: [["lápiz", "✏️", "lápices", "¿Dónde está el lápiz?"], ["lata", "🥫", "latas", "¿Dónde está la lata?"], ["león", "🦁", "leones", "¿Dónde está el león?"], ["leche", "🥛", "leches", "¿Dónde está la leche?"], ["limón", "🍋", "limones", "¿Dónde está el limón?"], ["libro", "📖", "libros", "¿Dónde está el libro?"], ["loro", "🦜", "loros", "¿Dónde está el loro?"], ["lobo", "🐺", "lobos", "¿Dónde está el lobo?"], ["luna", "🌙", "lunas", "¿Dónde está la luna?"], ["lupa", "🔍", "lupas", "¿Dónde está la lupa?"]],
+    build: [["lápiz", "✏️", ["lá", "piz"]], ["lata", "🥫", ["la", "ta"]], ["león", "🦁", ["le", "ón"]], ["leche", "🥛", ["le", "che"]], ["limón", "🍋", ["li", "món"]]],
+    sort: { boxes: ["le", "lo"], items: [["león", "🦁", "le"], ["leche", "🥛", "le"], ["loro", "🦜", "lo"], ["lobo", "🐺", "lo"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["lápiz", "✏️", "lápiz"], ["lata", "🥫", "lata"], ["león", "🦁", "león"], ["leche", "🥛", "leche"], ["limón", "🍋", "limón"]],
+    count: [["lápiz", "✏️", "lápices", "¿Cuántos lápices hay?"], ["lata", "🥫", "latas", "¿Cuántas latas hay?"], ["león", "🦁", "leones", "¿Cuántos leones hay?"]], countMax: 5,
+    say: [["lápiz", "✏️"], ["lata", "🥫"], ["león", "🦁"], ["leche", "🥛"]]
+  },
+  {
+    /* Letra T (semana 1): sílabas ta, te, ti, to, tu. Emoji por ahora. */
+    id: 'es-letra-t-1', start: '2027-02-22', lang: 'es', title: "Ta, te, ti, to, tu", es: 'Sílabas con T',
+    icon: "Tt",
+    acts: ['story','listen','bubble','quiz','memory','say','trace'],
+    story: {
+      review: [["taco", "🌮"], ["tenedor", "🍴"], ["tigre", "🐯"], ["tomate", "🍅"], ["tulipán", "🌷"]],
+      pages: [{"img": "Tt", "text": "Esta es la letra **t**."}, {"img": "🌮", "text": "**ta**, **ta**, **taco**."}, {"img": "🍴", "text": "**te**, **te**, **tenedor**."}, {"img": "🐯", "text": "**ti**, **ti**, **tigre**."}, {"img": "🍅", "text": "**to**, **to**, **tomate**."}, {"img": "🌷", "text": "**tu**, **tu**, **tulipán**."}, {"img": "ta te ti to tu", "text": "**ta**, **te**, **ti**, **to**, **tu**."}]
+    },
+    words: [["taco", "🌮"], ["taza", "☕"], ["tambor", "🥁"], ["tenedor", "🍴"], ["tigre", "🐯"], ["tijeras", "✂️"], ["tomate", "🍅"], ["tortuga", "🐢"], ["tulipán", "🌷"]],
+    listen: [["ta", "ta"], ["te", "te"], ["ti", "ti"], ["to", "to"], ["tu", "tu"]],
+    bubble: [["ta", "ta"], ["te", "te"], ["ti", "ti"], ["to", "to"], ["tu", "tu"]],
+    questions: [{"q": "¿Con qué sílaba empieza taco?", "a": "ta", "img": "🌮", "opts": [["ta", "ta"], ["ti", "ti"], ["tu", "tu"]]}, {"q": "¿Con qué sílaba empieza tenedor?", "a": "te", "img": "🍴", "opts": [["te", "te"], ["to", "to"], ["ta", "ta"]]}, {"q": "¿Con qué sílaba empieza tigre?", "a": "ti", "img": "🐯", "opts": [["ti", "ti"], ["tu", "tu"], ["te", "te"]]}, {"q": "¿Con qué sílaba empieza tomate?", "a": "to", "img": "🍅", "opts": [["to", "to"], ["ta", "ta"], ["ti", "ti"]]}, {"q": "¿Con qué sílaba empieza tulipán?", "a": "tu", "img": "🌷", "opts": [["tu", "tu"], ["te", "te"], ["to", "to"]]}],
+    memory: [["ta", "ta", "🌮"], ["te", "te", "🍴"], ["ti", "ti", "🐯"], ["to", "to", "🍅"], ["tu", "tu", "🌷"]],
+    say: [["ta", "ta"], ["te", "te"], ["ti", "ti"], ["to", "to"], ["tu", "tu"]],
+    trace: ["T", "t", "ta", "to"]
+  },
+  {
+    /* Letra T (semana 2): palabras con T. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-t-2', start: '2027-03-01', lang: 'es', title: 'Palabras con T', es: 'Palabras con T',
+    icon: "Tt",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["taco", "🌮"], ["taza", "☕"], ["tambor", "🥁"], ["tenedor", "🍴"], ["tigre", "🐯"]],
+      pages: [{"img": "Tt", "text": "Palabras con **t**."}, {"img": "Tt", "text": "**Tito** come **tacos**."}, {"img": "🐢", "text": "La **tortuga** toma **té**."}, {"img": "🥁", "text": "¡El **tigre** toca el **tambor**!"}]
+    },
+    words: [["taco", "🌮", "tacos", "¿Dónde está el taco?"], ["taza", "☕", "tazas", "¿Dónde está la taza?"], ["tambor", "🥁", "tambores", "¿Dónde está el tambor?"], ["tenedor", "🍴", "tenedores", "¿Dónde está el tenedor?"], ["tigre", "🐯", "tigres", "¿Dónde está el tigre?"], ["tijeras", "✂️", "tijeras", "¿Dónde está las tijeras?"], ["tomate", "🍅", "tomates", "¿Dónde está el tomate?"], ["tortuga", "🐢", "tortugas", "¿Dónde está la tortuga?"], ["tulipán", "🌷", "tulipanes", "¿Dónde está el tulipán?"]],
+    build: [["taco", "🌮", ["ta", "co"]], ["taza", "☕", ["ta", "za"]], ["tambor", "🥁", ["tam", "bor"]], ["tenedor", "🍴", ["te", "ne", "dor"]], ["tigre", "🐯", ["ti", "gre"]]],
+    sort: { boxes: ["ta", "ti"], items: [["taco", "🌮", "ta"], ["taza", "☕", "ta"], ["tambor", "🥁", "ta"], ["tigre", "🐯", "ti"], ["tijeras", "✂️", "ti"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["taco", "🌮", "taco"], ["taza", "☕", "taza"], ["tambor", "🥁", "tambor"], ["tenedor", "🍴", "tenedor"], ["tigre", "🐯", "tigre"]],
+    count: [["taco", "🌮", "tacos", "¿Cuántos tacos hay?"], ["taza", "☕", "tazas", "¿Cuántas tazas hay?"], ["tambor", "🥁", "tambores", "¿Cuántos tambores hay?"]], countMax: 5,
+    say: [["taco", "🌮"], ["taza", "☕"], ["tambor", "🥁"], ["tenedor", "🍴"]]
+  },
+  {
+    /* Letra D (semana 1): sílabas da, de, di, do, du. Emoji por ahora. */
+    id: 'es-letra-d-1', start: '2027-03-08', lang: 'es', title: "Da, de, di, do, du", es: 'Sílabas con D',
+    icon: "Dd",
+    acts: ['story','listen','bubble','quiz','memory','say','trace'],
+    story: {
+      review: [["dado", "🎲"], ["dedo", "👆"], ["dinosaurio", "🦕"], ["dona", "🍩"], ["ducha", "🚿"]],
+      pages: [{"img": "Dd", "text": "Esta es la letra **d**."}, {"img": "🎲", "text": "**da**, **da**, **dado**."}, {"img": "👆", "text": "**de**, **de**, **dedo**."}, {"img": "🦕", "text": "**di**, **di**, **dinosaurio**."}, {"img": "🍩", "text": "**do**, **do**, **dona**."}, {"img": "🚿", "text": "**du**, **du**, **ducha**."}, {"img": "da de di do du", "text": "**da**, **de**, **di**, **do**, **du**."}]
+    },
+    words: [["dado", "🎲"], ["dedo", "👆"], ["delfín", "🐬"], ["dinosaurio", "🦕"], ["diamante", "💎"], ["dona", "🍩"], ["doctor", "🧑‍⚕️"], ["ducha", "🚿"], ["durazno", "🍑"]],
+    listen: [["da", "da"], ["de", "de"], ["di", "di"], ["do", "do"], ["du", "du"]],
+    bubble: [["da", "da"], ["de", "de"], ["di", "di"], ["do", "do"], ["du", "du"]],
+    questions: [{"q": "¿Con qué sílaba empieza dado?", "a": "da", "img": "🎲", "opts": [["da", "da"], ["di", "di"], ["du", "du"]]}, {"q": "¿Con qué sílaba empieza dedo?", "a": "de", "img": "👆", "opts": [["de", "de"], ["do", "do"], ["da", "da"]]}, {"q": "¿Con qué sílaba empieza dinosaurio?", "a": "di", "img": "🦕", "opts": [["di", "di"], ["du", "du"], ["de", "de"]]}, {"q": "¿Con qué sílaba empieza dona?", "a": "do", "img": "🍩", "opts": [["do", "do"], ["da", "da"], ["di", "di"]]}, {"q": "¿Con qué sílaba empieza ducha?", "a": "du", "img": "🚿", "opts": [["du", "du"], ["de", "de"], ["do", "do"]]}],
+    memory: [["da", "da", "🎲"], ["de", "de", "👆"], ["di", "di", "🦕"], ["do", "do", "🍩"], ["du", "du", "🚿"]],
+    say: [["da", "da"], ["de", "de"], ["di", "di"], ["do", "do"], ["du", "du"]],
+    trace: ["D", "d", "da", "do"]
+  },
+  {
+    /* Letra D (semana 2): palabras con D. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-d-2', start: '2027-03-15', lang: 'es', title: 'Palabras con D', es: 'Palabras con D',
+    icon: "Dd",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["dado", "🎲"], ["dedo", "👆"], ["delfín", "🐬"], ["dinosaurio", "🦕"], ["diamante", "💎"]],
+      pages: [{"img": "Dd", "text": "Palabras con **d**."}, {"img": "🎲", "text": "**Dani** tiene un **dado**."}, {"img": "🍩", "text": "El **delfín** come una **dona**."}, {"img": "🚿", "text": "¡El **dinosaurio** se da una **ducha**!"}]
+    },
+    words: [["dado", "🎲", "dados", "¿Dónde está el dado?"], ["dedo", "👆", "dedos", "¿Dónde está el dedo?"], ["delfín", "🐬", "delfines", "¿Dónde está el delfín?"], ["dinosaurio", "🦕", "dinosaurios", "¿Dónde está el dinosaurio?"], ["diamante", "💎", "diamantes", "¿Dónde está el diamante?"], ["dona", "🍩", "donas", "¿Dónde está la dona?"], ["doctor", "🧑‍⚕️", "doctores", "¿Dónde está el doctor?"], ["ducha", "🚿", "duchas", "¿Dónde está la ducha?"], ["durazno", "🍑", "duraznos", "¿Dónde está el durazno?"]],
+    build: [["dado", "🎲", ["da", "do"]], ["dedo", "👆", ["de", "do"]], ["delfín", "🐬", ["del", "fín"]], ["dinosaurio", "🦕", ["di", "no", "sau", "rio"]], ["diamante", "💎", ["dia", "man", "te"]]],
+    sort: { boxes: ["do", "du"], items: [["dona", "🍩", "do"], ["doctor", "🧑‍⚕️", "do"], ["ducha", "🚿", "du"], ["durazno", "🍑", "du"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["dado", "🎲", "dado"], ["dedo", "👆", "dedo"], ["delfín", "🐬", "delfín"], ["dinosaurio", "🦕", "dinosaurio"], ["diamante", "💎", "diamante"]],
+    count: [["dado", "🎲", "dados", "¿Cuántos dados hay?"], ["dedo", "👆", "dedos", "¿Cuántos dedos hay?"], ["delfín", "🐬", "delfines", "¿Cuántos delfines hay?"]], countMax: 5,
+    say: [["dado", "🎲"], ["dedo", "👆"], ["delfín", "🐬"], ["dinosaurio", "🦕"]]
+  },
+  {
+    /* Letra N (semana 1): sílabas na, ne, ni, no, nu. Emoji por ahora. */
+    id: 'es-letra-n-1', start: '2027-03-22', lang: 'es', title: "Na, ne, ni, no, nu", es: 'Sílabas con N',
+    icon: "Nn",
+    acts: ['story','listen','bubble','quiz','memory','say','trace'],
+    story: {
+      review: [["nariz", "👃"], ["nene", "👶"], ["nido", "🪺"], ["nopal", "🌵"], ["nube", "☁️"]],
+      pages: [{"img": "Nn", "text": "Esta es la letra **n**."}, {"img": "👃", "text": "**na**, **na**, **nariz**."}, {"img": "👶", "text": "**ne**, **ne**, **nene**."}, {"img": "🪺", "text": "**ni**, **ni**, **nido**."}, {"img": "🌵", "text": "**no**, **no**, **nopal**."}, {"img": "☁️", "text": "**nu**, **nu**, **nube**."}, {"img": "na ne ni no nu", "text": "**na**, **ne**, **ni**, **no**, **nu**."}]
+    },
+    words: [["nariz", "👃"], ["naranja", "🍊"], ["nene", "👶"], ["nido", "🪺"], ["niño", "🧒"], ["nopal", "🌵"], ["noche", "🌙"], ["nube", "☁️"], ["nuez", "🌰"]],
+    listen: [["na", "na"], ["ne", "ne"], ["ni", "ni"], ["no", "no"], ["nu", "nu"]],
+    bubble: [["na", "na"], ["ne", "ne"], ["ni", "ni"], ["no", "no"], ["nu", "nu"]],
+    questions: [{"q": "¿Con qué sílaba empieza nariz?", "a": "na", "img": "👃", "opts": [["na", "na"], ["ni", "ni"], ["nu", "nu"]]}, {"q": "¿Con qué sílaba empieza nene?", "a": "ne", "img": "👶", "opts": [["ne", "ne"], ["no", "no"], ["na", "na"]]}, {"q": "¿Con qué sílaba empieza nido?", "a": "ni", "img": "🪺", "opts": [["ni", "ni"], ["nu", "nu"], ["ne", "ne"]]}, {"q": "¿Con qué sílaba empieza nopal?", "a": "no", "img": "🌵", "opts": [["no", "no"], ["na", "na"], ["ni", "ni"]]}, {"q": "¿Con qué sílaba empieza nube?", "a": "nu", "img": "☁️", "opts": [["nu", "nu"], ["ne", "ne"], ["no", "no"]]}],
+    memory: [["na", "na", "👃"], ["ne", "ne", "👶"], ["ni", "ni", "🪺"], ["no", "no", "🌵"], ["nu", "nu", "☁️"]],
+    say: [["na", "na"], ["ne", "ne"], ["ni", "ni"], ["no", "no"], ["nu", "nu"]],
+    trace: ["N", "n", "na", "no"]
+  },
+  {
+    /* Letra N (semana 2): palabras con N. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-n-2', start: '2027-03-29', lang: 'es', title: 'Palabras con N', es: 'Palabras con N',
+    icon: "Nn",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["nariz", "👃"], ["naranja", "🍊"], ["nene", "👶"], ["nido", "🪺"], ["niño", "🧒"]],
+      pages: [{"img": "Nn", "text": "Palabras con **n**."}, {"img": "🍊", "text": "**Nora** come una **naranja**."}, {"img": "☁️", "text": "El **nene** ve una **nube**."}, {"img": "🌵", "text": "¡El **nido** está en el **nopal**!"}]
+    },
+    words: [["nariz", "👃", "narices", "¿Dónde está la nariz?"], ["naranja", "🍊", "naranjas", "¿Dónde está la naranja?"], ["nene", "👶", "nenes", "¿Dónde está el nene?"], ["nido", "🪺", "nidos", "¿Dónde está el nido?"], ["niño", "🧒", "niños", "¿Dónde está el niño?"], ["nopal", "🌵", "nopales", "¿Dónde está el nopal?"], ["noche", "🌙", "noches", "¿Dónde está la noche?"], ["nube", "☁️", "nubes", "¿Dónde está la nube?"], ["nuez", "🌰", "nueces", "¿Dónde está la nuez?"]],
+    build: [["nariz", "👃", ["na", "riz"]], ["naranja", "🍊", ["na", "ran", "ja"]], ["nene", "👶", ["ne", "ne"]], ["nido", "🪺", ["ni", "do"]], ["niño", "🧒", ["ni", "ño"]]],
+    sort: { boxes: ["na", "no"], items: [["nariz", "👃", "na"], ["naranja", "🍊", "na"], ["nopal", "🌵", "no"], ["noche", "🌙", "no"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["nariz", "👃", "nariz"], ["naranja", "🍊", "naranja"], ["nene", "👶", "nene"], ["nido", "🪺", "nido"], ["niño", "🧒", "niño"]],
+    count: [["nariz", "👃", "narices", "¿Cuántas narices hay?"], ["naranja", "🍊", "naranjas", "¿Cuántas naranjas hay?"], ["nene", "👶", "nenes", "¿Cuántos nenes hay?"]], countMax: 5,
+    say: [["nariz", "👃"], ["naranja", "🍊"], ["nene", "👶"], ["nido", "🪺"]]
+  },
+  {
+    /* Letra R (semana 1): sílabas ra, re, ri, ro, ru. Emoji por ahora. */
+    id: 'es-letra-r-1', start: '2027-04-05', lang: 'es', title: "Ra, re, ri, ro, ru", es: 'Sílabas con R',
+    icon: "Rr",
+    acts: ['story','listen','bubble','quiz','memory','say','trace'],
+    story: {
+      review: [["rana", "🐸"], ["regalo", "🎁"], ["rinoceronte", "🦏"], ["rosa", "🌹"], ["rueda", "🛞"]],
+      pages: [{"img": "Rr", "text": "Esta es la letra **r**."}, {"img": "🐸", "text": "**ra**, **ra**, **rana**."}, {"img": "🎁", "text": "**re**, **re**, **regalo**."}, {"img": "🦏", "text": "**ri**, **ri**, **rinoceronte**."}, {"img": "🌹", "text": "**ro**, **ro**, **rosa**."}, {"img": "🛞", "text": "**ru**, **ru**, **rueda**."}, {"img": "ra re ri ro ru", "text": "**ra**, **re**, **ri**, **ro**, **ru**."}]
+    },
+    words: [["rana", "🐸"], ["ratón", "🐭"], ["regalo", "🎁"], ["reloj", "⌚"], ["rinoceronte", "🦏"], ["río", "🏞️"], ["rosa", "🌹"], ["robot", "🤖"], ["rueda", "🛞"]],
+    listen: [["ra", "ra"], ["re", "re"], ["ri", "ri"], ["ro", "ro"], ["ru", "ru"]],
+    bubble: [["ra", "ra"], ["re", "re"], ["ri", "ri"], ["ro", "ro"], ["ru", "ru"]],
+    questions: [{"q": "¿Con qué sílaba empieza rana?", "a": "ra", "img": "🐸", "opts": [["ra", "ra"], ["ri", "ri"], ["ru", "ru"]]}, {"q": "¿Con qué sílaba empieza regalo?", "a": "re", "img": "🎁", "opts": [["re", "re"], ["ro", "ro"], ["ra", "ra"]]}, {"q": "¿Con qué sílaba empieza rinoceronte?", "a": "ri", "img": "🦏", "opts": [["ri", "ri"], ["ru", "ru"], ["re", "re"]]}, {"q": "¿Con qué sílaba empieza rosa?", "a": "ro", "img": "🌹", "opts": [["ro", "ro"], ["ra", "ra"], ["ri", "ri"]]}, {"q": "¿Con qué sílaba empieza rueda?", "a": "ru", "img": "🛞", "opts": [["ru", "ru"], ["re", "re"], ["ro", "ro"]]}],
+    memory: [["ra", "ra", "🐸"], ["re", "re", "🎁"], ["ri", "ri", "🦏"], ["ro", "ro", "🌹"], ["ru", "ru", "🛞"]],
+    say: [["ra", "ra"], ["re", "re"], ["ri", "ri"], ["ro", "ro"], ["ru", "ru"]],
+    trace: ["R", "r", "ra", "ro"]
+  },
+  {
+    /* Letra R (semana 2): palabras con R. Emoji por ahora (M y S usan sus dibujos). */
+    id: 'es-letra-r-2', start: '2027-04-12', lang: 'es', title: 'Palabras con R', es: 'Palabras con R',
+    icon: "Rr",
+    acts: ['story','listen','build','sort','peek','memory','count','say'],
+    story: {
+      review: [["rana", "🐸"], ["ratón", "🐭"], ["regalo", "🎁"], ["reloj", "⌚"], ["rinoceronte", "🦏"]],
+      pages: [{"img": "Rr", "text": "Palabras con **r**."}, {"img": "🌹", "text": "**Rita** tiene una **rosa**."}, {"img": "🎁", "text": "La **rana** ve un **regalo**."}, {"img": "⌚", "text": "¡El **ratón** tiene un **reloj**!"}]
+    },
+    words: [["rana", "🐸", "ranas", "¿Dónde está la rana?"], ["ratón", "🐭", "ratones", "¿Dónde está el ratón?"], ["regalo", "🎁", "regalos", "¿Dónde está el regalo?"], ["reloj", "⌚", "relojes", "¿Dónde está el reloj?"], ["rinoceronte", "🦏", "rinocerontes", "¿Dónde está el rinoceronte?"], ["río", "🏞️", "ríos", "¿Dónde está el río?"], ["rosa", "🌹", "rosas", "¿Dónde está la rosa?"], ["robot", "🤖", "robots", "¿Dónde está el robot?"], ["rueda", "🛞", "ruedas", "¿Dónde está la rueda?"]],
+    build: [["rana", "🐸", ["ra", "na"]], ["ratón", "🐭", ["ra", "tón"]], ["regalo", "🎁", ["re", "ga", "lo"]], ["reloj", "⌚", ["re", "loj"]], ["rinoceronte", "🦏", ["ri", "no", "ce", "ron", "te"]]],
+    sort: { boxes: ["ra", "ro"], items: [["rana", "🐸", "ra"], ["ratón", "🐭", "ra"], ["rosa", "🌹", "ro"], ["robot", "🤖", "ro"]] },
+    peek: { say: '¡Busca: {w}!' },
+    memory: [["rana", "🐸", "rana"], ["ratón", "🐭", "ratón"], ["regalo", "🎁", "regalo"], ["reloj", "⌚", "reloj"], ["rinoceronte", "🦏", "rinoceronte"]],
+    count: [["rana", "🐸", "ranas", "¿Cuántas ranas hay?"], ["ratón", "🐭", "ratones", "¿Cuántos ratones hay?"], ["regalo", "🎁", "regalos", "¿Cuántos regalos hay?"]], countMax: 5,
+    say: [["rana", "🐸"], ["ratón", "🐭"], ["regalo", "🎁"], ["reloj", "⌚"]]
   }
 ],
 };
