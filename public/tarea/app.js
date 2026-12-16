@@ -42,12 +42,18 @@ const ACTS = [
   {k:'sort', t:'Sort', s:'Clasifica', es:'Clasifica', col:'#8A3FD1', fg:'#fff', sh:'#6A2BA6', ic:'<rect x="3" y="11" width="8" height="10" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><path d="M12 3v5M9.5 5.5L12 8l2.5-2.5"/>'},
   {k:'peek',  t:'Peekaboo',     s:'¿Dónde está?',   col:'#2FB36B', fg:'#fff', sh:'#1E8A50', ic:'<path d="M3 19c1-4 4-6 9-6s8 2 9 6z"/><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="9" r="1.6"/><path d="M6 11a6 6 0 0 1 12 0"/>'},
   {k:'card',  t:'Make a card',  s:'Haz una tarjeta', col:'#FF7FB8', fg:'#fff', sh:'#D1528C', ic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 16s-4-2.5-4-5a2 2 0 0 1 4-.5 2 2 0 0 1 4 .5c0 2.5-4 5-4 5z"/>'},
+  {k:'order', t:'Line them up', s:'Ordena',          col:'#F2C428', fg:'#10301F', sh:'#C99A0E', ic:'<rect x="3" y="14" width="4" height="6" rx="1"/><rect x="10" y="10" width="4" height="10" rx="1"/><rect x="17" y="5" width="4" height="15" rx="1"/>'},
+  {k:'match', t:'Oops!',        s:'¿De quién es?',   col:'#FF8A1F', fg:'#fff', sh:'#C25A08', ic:'<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 16c2-1.5 4-1.5 6 0"/>'},
+  {k:'riddle',t:'Who am I?',    s:'Adivinanzas',     col:'#8A3FD1', fg:'#fff', sh:'#6A2BA6', ic:'<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15"/><path d="M12 19h.01"/><circle cx="12" cy="12" r="10"/>'},
+  {k:'scene', t:'Make a picture', s:'Arma el dibujo', col:'#05C2DF', fg:'#10301F', sh:'#0496AD', ic:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/>'},
+  {k:'action',t:'Move!',        s:'¡A moverse!',     col:'#00B866', fg:'#fff', sh:'#008A4C', ic:'<circle cx="13" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l4-4 3 2 3-1 2 3"/>'},
+  {k:'album', t:'My year',      s:'Mis stickers del año', col:'#FF5FA2', fg:'#fff', sh:'#D13A7E', ic:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8l1.2 2.5 2.8.4-2 2 .5 2.8L12 14.4 9.5 15.7l.5-2.8-2-2 2.8-.4z"/>'},
   {k:'trace', t:'Trace',        s:'Traza',          col:'#05C2DF', fg:'#10301F', sh:'#0496AD', ic:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>'}
 ];
 const $ = id => document.getElementById(id);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress', build: 'build', sort: 'sort', card: 'card' };
+const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress', build: 'build', sort: 'sort', card: 'card', order: 'order', match: 'match', riddle: 'riddles', scene: 'scene', action: 'actions' };
 const DEFAULT_ACTS = ['story', 'listen', 'quiz', 'count', 'tpr', 'memory', 'dress'];   // colors, say, trace: only if a week lists them in `acts`
 const actsOf = w => ACTS.filter(a => w && (!NEEDS[a.k] || w[NEEDS[a.k]]) && (w.acts || DEFAULT_ACTS).includes(a.k));
 /* Spanish weeks (lang: 'es', e.g. the syllable weeks): Spanish titles, Spanish voice, Spanish praise */
@@ -369,6 +375,13 @@ function build(k) {
   if (k === 'peek') { const pool = W.peek && W.peek.words ? W.peek.words.map(b => W.words.find(w => w[0] === b)).filter(Boolean) : W.words;
     return pick(pool, Math.min(5, pool.length)).map(w => ({ w, pool })); }
   if (k === 'card') return [{ w: [W.card.word || 'card'] }];
+  if (k === 'order') return W.order.sets.map(set => ({ set, tiles: shuffle(set.map((x, i) => ({ x, i }))) }));   // each set: smallest first
+  if (k === 'match') return shuffle(W.match.items).map(m => ({ m, opts: shuffle([W.match.animals.find(a => a[0] === m[2]), ...pick(W.match.animals.filter(a => a[0] !== m[2]), 2)]) }));
+  if (k === 'riddle') return shuffle(W.riddles).map(r => { const ans = W.words.find(w => w[0] === r[1]) || [r[1], '⭐'];
+    return { r, ans, opts: shuffle([ans, ...pick(W.words.filter(w => w[0] !== r[1]), 2)]) }; });
+  if (k === 'scene') return shuffle(W.scene.items).map(it => ({ it }));
+  if (k === 'action') return W.actions.map(a => ({ a }));
+  if (k === 'album') return [{}];
   if (k === 'story') { const rv = reviewOf(W); return (rv.length >= 2 ? [{ review: rv, p: {} }] : []).concat(W.story.pages.map((p, i) => ({ p, i }))); }
 }
 function start(k) { act = ACTS.find(a => a.k === k); rounds = build(k); round = 0; log = []; $('actName').textContent = tOf(act); show('play'); draw(); }
@@ -462,6 +475,26 @@ function draw() {
       <div class="tools"><button class="btn white sm" id="cardClr">Borrar</button><button class="btn teal sm" id="cardSave">Guardar tarjeta</button></div>
       <div class="card-say"><b>${esc(W.card.say)}</b></div><div class="rec" id="rec"></div><div class="recmsg" id="recmsg"></div>`;
     setupCard(); recUI('idle'); }
+  if (act.k === 'order') { line = W.order.say || 'Small to big! Put them in order.'; cur.got = 0;
+    st.innerHTML = promptHTML(line, 'Toquen los dibujos del más pequeño al más grande.') +
+      `<div class="oslots">${cur.set.map((_, i) => `<div class="oslot" style="--z:${(0.5 + 0.5 * i / Math.max(1, cur.set.length - 1)).toFixed(2)}"></div>`).join('')}</div>
+      <div class="opts">${cur.tiles.map((t, j) => `<button class="opt otile" data-t="${j}" aria-label="${esc(t.x[0])}">${pic(t.x[1])}</button>`).join('')}</div>`; }
+  if (act.k === 'match') { line = (W.match.say || 'Oops! Who lost the {part}?').replace('{part}', cur.m[0]);
+    st.innerHTML = promptHTML(line, 'Toquen el animal al que le pertenece.') + `<div class="qpic">${pic(cur.m[1])}</div><div class="opts">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`; }
+  if (act.k === 'riddle') { line = cur.r[0];
+    st.innerHTML = promptHTML(line, 'Escuchen la adivinanza y toquen la respuesta.') + `<div class="opts">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`; }
+  if (act.k === 'scene') { line = (W.scene.say || 'Put the {w} in the picture!').replace('{w}', cur.it[0]);
+    cur.opts = shuffle(rounds.slice(round).map(r => r.it)).slice(0, 4); if (!cur.opts.includes(cur.it)) cur.opts[0] = cur.it; cur.opts = shuffle(cur.opts);
+    st.innerHTML = promptHTML(line, 'Escuchen y toquen el dibujo que va en la escena.') +
+      `<div class="pscene ${esc(W.scene.bg || 'beach')}">${rounds.slice(0, round).map(r => `<span class="pin" style="left:${r.it[2]}%;top:${r.it[3]}%">${pic(r.it[1])}</span>`).join('')}</div>
+      <div class="opts${cur.opts.length === 4 ? ' n4' : ''}">${cur.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-label="${esc(o[0])}">${pic(o[1])}</button>`).join('')}</div>`; }
+  if (act.k === 'action') { line = cur.a[2] || cur.a[0].charAt(0).toUpperCase() + cur.a[0].slice(1) + '!';
+    st.innerHTML = promptHTML(line, 'Su hijo/a hace la acción. Cuando lo haga, toquen el botón verde.') + `<div class="action-big">${pic(cur.a[1])}</div><div class="tools"><button class="btn teal" id="didIt">✓ ¡Lo hizo!</button></div>`;
+    $('didIt').onclick = () => { if (locked) return; locked = true; log.push({ item: cur.a[0], tries: 1 }); sfx('ding'); const m = L('Great job!', '¡Muy bien!'); yay(m); sayThen(m, 900, next); }; }
+  if (act.k === 'album') { const all = []; for (const w of WEEKS) { const e = earned(w); if (e) all.push(...stickersOf(w).slice(0, e)); }
+    line = all.length ? `Look! You have ${all.length} stickers! Great job this year!` : 'Great job this year!';
+    st.innerHTML = promptHTML(line, 'Todos los stickers que ganaron este año.') + `<div class="yalbum">${all.map(x => stkPic(x, 'ya-stk')).join('')}</div><div class="tools"><button class="btn teal" id="albOk">¡Gracias!</button></div>`;
+    $('albOk').onclick = () => { if (locked) return; locked = true; log.push({ item: 'album', tries: 1 }); sfx('ding'); next(); }; }
   if (act.k === 'trace') { line = ES() ? (cur.g.length > 1 && !/^\d+$/.test(cur.g) ? `Traza ${cur.g}.` : (/\d/.test(cur.g) ? `Traza el número ${cur.g}.` : `Traza la letra ${cur.g}.`)) : `Trace the ${/\d/.test(cur.g) ? 'number' : 'letter'} ${cur.g}.`; st.innerHTML = promptHTML(line) + `<div class="trace" id="tr"><canvas id="cv"></canvas></div><div class="tools"><button class="btn white sm" id="clr">Borrar</button></div>`; setupTrace(); }
   const src = act.k === 'story' ? cur.p.audio : null;
   if ((act.k === 'memory' || act.k === 'bubble' || act.k === 'sort') && round > 0) return;
@@ -474,16 +507,30 @@ $('stage').addEventListener('click', e => {
     if (!$('stage').querySelector('.rv:not(.heard)')) $('sNext').classList.add('pulse'); return; }
   const kw = e.target.closest('.kw'); if (kw) { say(kw.dataset.w, soundOf(kw.dataset.w)); return; }
   const bt = e.target.closest('.btile'); if (bt && act.k === 'build') { buildTap(bt); return; }
+  const ot = e.target.closest('.otile'); if (ot && act.k === 'order') { orderTap(ot); return; }
   const b = e.target.closest('.opt'); if (!b || locked) return; const i = +b.dataset.i; let ok = false, item = '';
   if (act.k === 'listen') { ok = cur.opts[i] === cur.ans; item = cur.ans[0]; }
   if (act.k === 'quiz') { ok = (cur.q.names || cur.q.colors ? cur.opts[i] : cur.opts[i][0]) === cur.q.a; item = cur.q.a; }
   if (act.k === 'count') { ok = cur.opts[i] === cur.n; item = String(cur.n); }
   if (act.k === 'colors') { ok = cur.opts[i] === cur.c; item = cur.c; }
+  if (act.k === 'match') { ok = cur.opts[i][0] === cur.m[2]; item = cur.m[2]; }
+  if (act.k === 'riddle') { ok = cur.opts[i] === cur.ans; item = cur.ans[0]; }
+  if (act.k === 'scene') { ok = cur.opts[i] === cur.it; item = cur.it[0]; }
   tries++;
   if (ok) { locked = true; b.classList.add('ok'); log.push({ item, tries }); const m = yesLine(item); yay(m); sayThen(m, 1200, next); }
   else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); say(L('Try again!', '¡Intenta otra vez!')); }
 });
 const yesLine = item => L(`Yes! ${item}! Great job!`, `¡Sí! ¡${item}! ¡Muy bien!`);
+/* Line them up: tap the pictures from the smallest to the biggest */
+function orderTap(bt) {
+  if (locked || bt.disabled) return;
+  const t = cur.tiles[+bt.dataset.t];
+  if (t.i === cur.got) {
+    bt.disabled = true; bt.classList.add('used');
+    const slot = $('stage').querySelectorAll('.oslot')[cur.got]; slot.innerHTML = pic(t.x[1]); slot.classList.add('on'); cur.got++; say(t.x[0]);
+    if (cur.got >= cur.set.length) { locked = true; log.push({ item: cur.set.map(x => x[0]).join(', '), tries: tries + 1 }); const m = L('Small, big, bigger! Great job!', '¡Muy bien!'); yay(m); sayThen(m, 1400, next); }
+  } else { tries++; bt.classList.remove('no'); void bt.offsetWidth; bt.classList.add('no'); say(L('Try again!', '¡Intenta otra vez!')); }
+}
 /* Build the word: tap the syllables in order (me + sa = mesa) */
 function buildTap(bt) {
   if (locked || bt.disabled) return;
@@ -695,7 +742,7 @@ function next() {
   const firstTry = act.k === 'say' ? log.filter(l => l.sent).length : log.filter(l => l.tries === 1 || l.sent).length;
   sendResult({ student_id: kid.id, week: W.id, activity: act.k, total: rounds.length, first_try: firstTry, details: log });
   /* results card: stars, right on the first try, mistakes; Otra vez (try again) or Seguir (go on) */
-  const scored = act.k !== 'story' && act.k !== 'say' && act.k !== 'card', tot = rounds.length;
+  const scored = !['story', 'say', 'card', 'action', 'album'].includes(act.k), tot = rounds.length;
   const mistakes = log.reduce((n, l) => n + Math.max(0, (l.tries || 1) - 1), 0);
   const nStars = !tot || firstTry / tot >= .9 ? 3 : firstTry / tot >= .6 ? 2 : 1;
   const c = $('cheer'), k = act.k;
