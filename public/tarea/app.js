@@ -277,7 +277,8 @@ async function openHome() {
   $('hiName').textContent = kid.name; $('hiAva').textContent = (kid.name || '?').trim().charAt(0).toUpperCase();
   allDone = PREVIEW ? allDone : store.get(`k3:all:${kid.id}`, {});
   const L = latest(); calMonth = calMonth || (L.start ? parse(L.start) : new Date());
-  renderHome(); show('home'); if (PREVIEW) return;
+  renderHome(); show('home'); if (PREVIEW) { $('notices').innerHTML = ''; return; }
+  loadNotices();
   const id = kid.id; await flush();
   try { const p = await api(`/api/tarea/progress?student=${id}`); if (!kid || kid.id !== id) return;
     /* the server's list is the truth (so a reset by the teacher also clears the phone); results still waiting to be sent count too */
@@ -287,6 +288,33 @@ async function openHome() {
     allDone = fresh; done = allDone[W.id] = allDone[W.id] || {};
     saveAll(); renderHome(); } catch (e) {}
 }
+/* ---------- notices from the teacher (whole class or just this family), shown above the homework ---------- */
+let notices = [];
+async function loadNotices() {
+  if (PREVIEW || !kid) { $('notices').innerHTML = ''; return; }
+  const id = kid.id;
+  try { const r = await api(`/api/tarea/notices?student=${id}`); if (!kid || kid.id !== id) return; notices = r.rows || []; } catch (e) { return; }
+  renderNotices();
+}
+function renderNotices() {
+  const hide = store.get('k3:hiddenN', []);
+  const list = notices.filter(n => !hide.includes(n.id));
+  $('notices').innerHTML = list.map(n => {
+    let when = ''; try { when = new Date(n.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
+    return `<div class="card notice-card${n.mine ? ' mine' : ''}" role="status">
+      <span class="nc-ic" aria-hidden="true">📣</span>
+      <div class="nc-body"><span class="eyebrow pink">${n.mine ? 'Aviso para su familia' : 'Aviso de la maestra'}</span>
+        <p class="nc-text">${esc(n.text)}</p>
+        <small class="note">${esc(n.teacher_name || 'La maestra')}${when ? ' · ' + esc(when) : ''}</small></div>
+      <button class="nc-x" data-nid="${esc(n.id)}" type="button" aria-label="Ocultar aviso">✕</button></div>`;
+  }).join('');
+}
+$('notices').addEventListener('click', e => {
+  const b = e.target.closest('[data-nid]'); if (!b) return;
+  const hide = store.get('k3:hiddenN', []), id = +b.dataset.nid;
+  /* keep only ids that are still current, so the list doesn't grow forever */
+  store.set('k3:hiddenN', [...hide.filter(x => notices.some(n => n.id === x)), id]); renderNotices();
+});
 function renderHome() {
   const L = latest(), n = nDone(L);
   $('hero').dataset.w = L.id;

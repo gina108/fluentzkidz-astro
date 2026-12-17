@@ -46,6 +46,21 @@
         <code id="clsLink"></code>
         <div class="inline"><button class="ghost" id="clsCopy" type="button">Copiar enlace</button><button class="ghost" id="clsWa" type="button">WhatsApp</button><button class="ghost" id="clsQr" type="button">Cartel con QR</button><span class="ok-msg" id="clsMsg" role="status"></span></div>
       </div>
+      <details class="card notices" id="noticeCard">
+        <summary><b>Avisos para papás</b> <span class="muted" id="noticeCount"></span></summary>
+        <p class="muted">Un mensaje corto que la familia ve arriba de la tarea, en su pantalla de inicio, hasta la fecha que elijas.</p>
+        <form id="noticeForm">
+          <div class="row">
+            <label for="noticeTo">Para</label><select id="noticeTo"></select>
+            <label for="noticeUntil">Mostrar hasta</label><input type="date" id="noticeUntil" required>
+          </div>
+          <label class="sr" for="noticeText">Aviso</label>
+          <textarea id="noticeText" rows="3" maxlength="400" required placeholder="Ej. Mañana no hay clase de inglés. / Por favor traigan su libro el lunes."></textarea>
+          <div class="row"><button class="btn">Publicar aviso</button><span class="muted" id="noticeLeft">400</span><span class="ok-msg" id="noticeMsg" role="status"></span></div>
+        </form>
+        <div class="list" id="noticeList"></div>
+      </details>
+
       <h1 id="title">Resultados</h1>
       <div class="kpis" id="kpis"></div>
       <p class="muted">Cada casilla: correctas al primer intento / total (la última vez). Verde ≥ 80 %, amarillo ≥ 50 %, rojo &lt; 50 %.</p>
@@ -140,8 +155,48 @@ async function load() {
   for (const id of ['stuH', 'stuCard', 'clsLinkCard']) $(id).hidden = !!c.subject;
   $('subjTag').textContent = c.subject === 'es' ? ' · español' : c.subject === 'en' ? ' · inglés' : ''; $('clsName2').textContent = c.name; $('clsName3').textContent = c.name; renderLessons();
   data = await (await api(`/api/tarea/teacher/results?class=${c.id}&week=${encodeURIComponent($('week').value)}`)).json();
-  render();
+  render(); loadNotices();
 }
+
+/* ---------- Notices for families: whole class or one child, shown on the family's home screen until a date ---------- */
+let notices = [];
+const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+async function loadNotices() {
+  const c = curClass(), keep = $('noticeTo').value;
+  $('noticeTo').innerHTML = `<option value="">Toda la clase (${esc(c.name)})</option>` +
+    data.students.filter(s => s.active).map(s => `<option value="${s.id}">Familia de ${esc(s.name)}</option>`).join('');
+  if ([...$('noticeTo').options].some(o => o.value === keep)) $('noticeTo').value = keep;
+  if (!$('noticeUntil').value) $('noticeUntil').value = plusDays(7);
+  $('noticeUntil').min = plusDays(0);
+  try { notices = (await (await api(`/api/tarea/teacher/notices?class=${c.id}`)).json()).rows; } catch (e) { notices = []; }
+  renderNotices();
+}
+function renderNotices() {
+  $('noticeCount').textContent = notices.length ? `· ${notices.length} activo${notices.length === 1 ? '' : 's'}` : '';
+  $('noticeList').innerHTML = notices.map(n => `<div class="item"><div class="meta">
+      <span><span class="tag ${n.student_id ? 'code' : ''}">${n.student_id ? 'Familia de ' + esc(n.student || '?') : 'Toda la clase'}</span>
+      <span class="muted"> · hasta ${n.until ? esc(nice(n.until)) : 'siempre'} · ${esc(n.teacher_name || '')}</span></span>
+      <span class="ntext">${esc(n.text)}</span></div>
+    <button class="ghost" data-ndel="${n.id}" type="button">Borrar</button></div>`).join('') || '<p class="muted">No hay avisos activos.</p>';
+}
+$('noticeText').addEventListener('input', () => { $('noticeLeft').textContent = 400 - $('noticeText').value.length; });
+$('noticeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('noticeText').value.trim(); if (!text) return;
+  const b = e.submitter || $('noticeForm').querySelector('button'); b.disabled = true;
+  try {
+    const r = await (await api('/api/tarea/teacher/notices', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ class: curClass().id, student: $('noticeTo').value || null, text, until: $('noticeUntil').value || null }) })).json();
+    notices = r.rows; renderNotices(); $('noticeText').value = ''; $('noticeLeft').textContent = 400;
+    $('noticeMsg').textContent = 'Publicado.';
+  } catch (err) { $('noticeMsg').textContent = 'No se pudo publicar.'; }
+  b.disabled = false; setTimeout(() => { $('noticeMsg').textContent = ''; }, 2500);
+});
+$('noticeList').addEventListener('click', async e => {
+  const d = e.target.closest('[data-ndel]'); if (!d || !confirm('¿Borrar este aviso? Las familias ya no lo verán.')) return;
+  try { notices = (await (await api('/api/tarea/teacher/notices?id=' + d.dataset.ndel, { method: 'DELETE' })).json()).rows; renderNotices(); }
+  catch (err) { $('noticeMsg').textContent = 'No se pudo borrar.'; }
+});
 function render() {
   const w = weeksOf(curClass()).find(x => x.id === $('week').value) || {};
   const NEEDS = { story: 'story', quiz: 'questions', tpr: 'directions', dress: 'dress', build: 'build', sort: 'sort' };

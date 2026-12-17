@@ -592,3 +592,12 @@ body{background:radial-gradient(circle at 8% 55%,var(--g2) 0 90px,transparent 91
 /* ---------- My year (sticker album) ---------- */
 .yalbum{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0 16px}
 .yalbum .ya-stk{width:100%;aspect-ratio:1;border-radius:14px;background:#fff;object-fit:contain;display:grid;place-items:center;font-size:36px;box-shadow:0 4px 0 rgba(0,0,0,.12);animation:pop .4s}
+/* notice from the teacher, above the homework */
+#notices:empty{display:none}
+#notices{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.notice-card{display:flex;gap:12px;align-items:flex-start;padding:14px 12px 14px 16px;background:#FFF8D6;box-shadow:0 6px 0 #E8D48A}
+.notice-card.mine{background:var(--pink-tint);box-shadow:0 6px 0 var(--pink-bg)}
+.nc-ic{font-size:26px;line-height:1}
+.nc-body{flex:1;min-width:0}
+.nc-text{margin:2px 0 6px;font-size:17px;font-weight:800;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.nc-x{flex:none;border:0;background:transparent;color:var(--muted);font-size:18px;width:44px;height:44px;margin:-8px -4px 0 0;border-radius:50%;cursor:pointer}

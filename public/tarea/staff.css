@@ -83,3 +83,10 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--blue);padding:6p
 .att{display:block;font-size:11px;color:#6b7a72;margin-top:2px;white-space:nowrap}
 .classlink{display:flex;flex-direction:column;gap:6px;margin:10px 0}.classlink code{font-size:15px;word-break:break-all;background:#f3f7f5;border-radius:8px;padding:6px 10px}
 .es-h{margin:16px 0 4px;color:#E5232A}
+/* notices for families */
+details.notices{margin:12px 0}
+details.notices summary{cursor:pointer;padding:4px 0}
+details.notices form{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+details.notices .row label{font-weight:800;font-size:14px}
+details.notices textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line)}
+.ntext{white-space:pre-line;margin-top:4px}
