@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chloe’s answers | Fluentz Kidz</title>
+<link rel="icon" href="/logo1_192x192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #faf8fd; color: #2a1745; font: 400 1rem/1.5 "Nunito", sans-serif; }
+  main { width: min(100% - 2rem, 860px); margin: 0 auto; padding: 1.5rem 0 3rem; }
+  h1 { margin: 0; font: 600 2rem/1.2 "Fredoka", sans-serif; }
+  button, input { font: inherit; }
+  button { min-height: 44px; padding: 0.4rem 1.1rem; border: 2px solid #703192; border-radius: 999px; background: #fff; color: #703192; font-weight: 800; cursor: pointer; }
+  button.main { background: #703192; color: #fff; }
+  :focus-visible { outline: 3px solid #fc9208; outline-offset: 2px; }
+  form { max-width: 340px; margin-top: 1.5rem; display: grid; gap: 0.7rem; }
+  label { font-weight: 800; }
+  input[type=password] { min-height: 48px; padding: 0.5rem 0.9rem; border: 2px solid #b9a8cd; border-radius: 12px; background: #fff; }
+  .error { color: #a3221a; font-weight: 700; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+  header div { display: flex; gap: 0.5rem; }
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1.4rem 0; padding: 1.1rem 1.3rem; border-radius: 18px; background: #efe7f7; }
+  .totals dt { font-size: 0.95rem; }
+  .totals dd { margin: 0; font: 600 1.7rem/1.2 "Fredoka", sans-serif; }
+  .totals small { display: block; font: 400 0.9rem/1.4 "Nunito", sans-serif; }
+  .filter { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
+  .filter input { width: 22px; height: 22px; accent-color: #703192; }
+  details { border-top: 1px solid #d9cde6; }
+  summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.9rem 0.2rem; font-weight: 800; cursor: pointer; }
+  summary::before { content: "▸"; } details[open] > summary::before { content: "▾"; }
+  summary span:first-of-type { flex: 1; }
+  summary span + span { font-weight: 400; }
+  .story { margin: 0 0 1rem; padding: 0.9rem 1.1rem; border-radius: 12px; background: #fff; white-space: pre-line; }
+  ol { margin: 0 0 1.2rem; padding-left: 1.8rem; }
+  li { padding: 0.5rem 0; }
+  li p { margin: 0; }
+  .q { font-weight: 800; }
+  .ok { color: #2c6a10; } .no { color: #a3221a; }
+  .soft { color: #5d4e73; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="/chloe/questions.js"></script>
+<script>
+(function () {
+  var DAYS = window.CHLOE_DAYS, p = window.CHLOE_START.split("-"), app = document.getElementById("app");
+  var pin = "", onlyMissed = false, opened = null, answers = [];
+  try { pin = sessionStorage.getItem("chloe-pin") || ""; } catch (e) {}
+  function keep(v) { pin = v; try { v ? sessionStorage.setItem("chloe-pin", v) : sessionStorage.removeItem("chloe-pin"); } catch (e) {} }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function btn(cls, text, fn) { var b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; }
+  function dateOf(i) { return new Date(+p[0], p[1] - 1, +p[2] + i); }
+  function when(ms) { return new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+
+  function login(message) {
+    var f = el("form"), l = el("label", "", "Admin PIN"), i = el("input"), b = el("button", "main", "See her answers");
+    i.type = "password"; i.id = "pin"; i.required = true; i.autocomplete = "current-password"; l.htmlFor = "pin";
+    f.append(l, i, b);
+    if (message) { var m = el("p", "error", message); m.setAttribute("role", "alert"); f.append(m); }
+    f.onsubmit = function (e) { e.preventDefault(); keep(i.value.trim()); load(); };
+    app.replaceChildren(el("h1", "", "Chloe’s answers"), el("p", "", "Use the same PIN as your homework admin page."), f);
+    i.focus();
+  }
+
+  function load() {
+    fetch("/api/chloe/answers", { headers: { "X-User": "admin", "X-Pin": pin } }).then(function (r) {
+      if (r.status === 401) { keep(""); login("That PIN didn’t work. Try again."); return; }
+      if (r.status === 429) { keep(""); login("Too many wrong tries. Wait 15 minutes, then try again."); return; }
+      if (!r.ok) throw new Error(r.status);
+      return r.json().then(function (d) { answers = d.answers; draw(); });
+    }).catch(function () { login("The answers couldn’t load. Check your connection and try again."); });
+  }
+
+  function draw() {
+    // tries[day][question] = every answer she gave, oldest first
+    var tries = DAYS.map(function (d) { return d.questions.map(function () { return []; }); });
+    answers.forEach(function (a) { if (tries[a.day] && tries[a.day][a.q]) tries[a.day][a.q].push(a); });
+
+    var area = [["Stories", 0, 3], ["Words", 3, 5], ["Math", 5, 10]].map(function (g) {
+      var n = 0, ok = 0;
+      tries.forEach(function (d) { d.slice(g[1], g[2]).forEach(function (t) { if (t.length) { n++; if (t[0].choice === 0) ok++; } }); });
+      return { name: g[0], n: n, ok: ok };
+    });
+    var dl = el("dl", "totals");
+    area.forEach(function (g) {
+      var box = el("div"), dd = el("dd", "", g.n ? Math.round(g.ok / g.n * 100) + "%" : "–");
+      dd.append(el("small", "", g.n ? g.ok + " of " + g.n + " right on the first try" : "No answers yet"));
+      box.append(el("dt", "", g.name), dd); dl.append(box);
+    });
+
+    var head = el("header"), tools = el("div");
+    tools.append(btn("main", "Refresh", load), btn("", "Sign out", function () { keep(""); login(); }));
+    head.append(el("h1", "", "Chloe’s answers"), tools);
+    var filter = el("label", "filter"), box = el("input");
+    box.type = "checkbox"; box.checked = onlyMissed; box.onchange = function () { onlyMissed = box.checked; draw(); };
+    filter.append(box, "Show only questions she missed on the first try");
+    var nodes = [head, dl, filter];
+
+    if (!opened) { opened = {}; tries.forEach(function (d, i) { if (d.some(function (t) { return t.length; })) opened = { [i]: true }; }); }   // newest day with answers
+
+    tries.forEach(function (d, i) {
+      var done = d.filter(function (t) { return t.length; }), first = done.filter(function (t) { return t[0].choice === 0; }).length;
+      var det = el("details"), sum = el("summary");
+      sum.append(el("span", "", dateOf(i).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })),
+        el("span", done.length ? "" : "soft", done.length ? done.length + " of 10 answered, " + first + " right on the first try" : "No answers yet"));
+      det.append(sum); det.open = !!opened[i];
+      det.addEventListener("toggle", function () { opened[i] = det.open; });
+      var ol = el("ol");
+      DAYS[i].questions.forEach(function (item, q) {
+        var t = d[q];
+        if (onlyMissed && !(t.length && t[0].choice !== 0)) return;
+        var li = el("li"); li.value = q + 1;
+        li.append(el("p", "q", item.q));
+        if (!t.length) li.append(el("p", "soft", "Not answered yet. Correct answer: " + item.a[0]));
+        t.forEach(function (a) {
+          var ok = a.choice === 0, line = el("p", ok ? "ok" : "no", (ok ? "✓ " : "✗ ") + item.a[a.choice] + " ");
+          line.append(el("span", "soft", when(a.at))); li.append(line);
+        });
+        if (t.length && !t.some(function (a) { return a.choice === 0; })) li.append(el("p", "", "Correct answer: " + item.a[0]));
+        ol.append(li);
+      });
+      if (!onlyMissed) det.append(el("p", "story", DAYS[i].text));
+      det.append(ol.children.length ? ol : el("p", "soft", done.length ? "No missed questions this day." : "No answers yet."));
+      nodes.push(det);
+    });
+    app.replaceChildren.apply(app, nodes);
+  }
+
+  pin ? load() : login();
+})();
+</script>
+</body>
+</html>

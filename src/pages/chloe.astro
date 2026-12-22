@@ -12,75 +12,203 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   </main>
 
   <style is:global>
-    .quiz { max-width: 760px; padding: 1.5rem 0 3rem; }
-    .quiz h1, .quiz h2 { font-family: "Fredoka", sans-serif; line-height: 1.15; margin: 0; }
-    .quiz h1 { font-size: clamp(2rem, 7vw, 3rem); }
+    html body { min-height: 100vh; background: #c9eefb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 150' preserveAspectRatio='none'%3E%3Cpath d='M0 70Q300-30 640 60T1200 40V150H0Z' fill='%23a6e34a'/%3E%3Cpath d='M0 110Q260 50 560 105T1200 90V150H0Z' fill='%237cc624'/%3E%3C/svg%3E") bottom / max(100%, 900px) 130px no-repeat; }
+    .quiz { --plum: #3a1259; --pink: #d9127f; --teal: #0b7489; --orange: #ff9a2e; --purple: #8e2fb3; --lime: #a4e635; --sun: #ffd530; max-width: 760px; padding: 1.25rem 0 170px; color: var(--plum); }
+    .quiz h1, .quiz h2, .quiz button, .quiz-top, .cal-name { font-family: "Fredoka", "Nunito", sans-serif; }
+    .quiz h1, .quiz h2 { margin: 0; line-height: 1.12; }
+    .quiz h1 { font-size: clamp(2.4rem, 10vw, 4rem); font-weight: 700; }
     .quiz h1:focus, .quiz h2:focus { outline: none; }
-    .quiz h2 { font-size: clamp(1.4rem, 4.5vw, 1.8rem); margin-bottom: 1.1rem; }
-    .quiz p { font-size: 1.2rem; line-height: 1.6; }
-    .quiz button { font: inherit; cursor: pointer; color: var(--ink); }
-    .quiz button:focus-visible { outline: 4px solid var(--highlight); outline-offset: 3px; }
-    .quiz-choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-    .quiz .quiz-subject { padding: 2rem 1rem; border: 0; border-radius: var(--radius-lg); color: #200d3a; font-family: "Fredoka", sans-serif; font-size: 1.9rem; font-weight: 600; }
-    .quiz-subject small { display: block; margin-top: 0.3rem; font-family: "Nunito", sans-serif; font-size: 1.05rem; font-weight: 700; }
-    .quiz-subject.reading { background: var(--brand); }
-    .quiz-subject.math { background: var(--accent); }
-    .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 800; }
-    .quiz .quiz-home { min-height: 44px; padding: 0.4rem 1rem; border: 2px solid var(--muted); border-radius: 999px; background: none; font-weight: 800; }
-    .quiz-bar { height: 12px; margin: 0.9rem 0 1.4rem; border-radius: 99px; background: #3b2360; overflow: hidden; }
-    .quiz-bar span { display: block; height: 100%; border-radius: 99px; background: var(--highlight); }
-    .quiz-passage { margin-bottom: 1.4rem; padding: 1.1rem 1.3rem; border-radius: var(--radius-md); background: #fff8e8; color: #2a1745; }
+    .quiz h2 { margin-bottom: 1.1rem; font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 600; }
+    .quiz p { font-size: 1.2rem; font-weight: 600; line-height: 1.55; }
+    .quiz button { font-size: 1.2rem; font-weight: 600; color: var(--plum); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+    .quiz button:focus-visible { outline: 4px solid var(--plum); outline-offset: 4px; }
+
+    /* chunky buttons that press down */
+    .quiz .quiz-next, .quiz .quiz-home { border: 0; border-radius: 20px; transition: transform 90ms, box-shadow 90ms; }
+    .quiz .quiz-next { min-height: 64px; padding: 0.8rem 1.8rem; background: var(--lime); box-shadow: 0 7px 0 #5c9a0c; font-size: 1.4rem; }
+    .quiz .quiz-home { min-height: 48px; padding: 0.5rem 1.2rem; background: #fff; box-shadow: 0 5px 0 #8fc9dd; }
+    .quiz .quiz-next:active { transform: translateY(6px); box-shadow: 0 1px 0 #5c9a0c; }
+    .quiz .quiz-home:active { transform: translateY(4px); box-shadow: 0 1px 0 #8fc9dd; }
+    .quiz-end { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem; margin-top: 1.6rem; }
+
+    /* the gecko says hello */
+    .hello { display: grid; grid-template-columns: 1fr clamp(104px, 28vw, 170px); align-items: center; gap: 1rem; }
+    .hello img { width: 100%; }
+    .hello p { position: relative; margin: 0.9rem 0 0; padding: 0.8rem 1.1rem; border-radius: 20px; background: #fff; }
+    .hello p::after { content: ""; position: absolute; top: 40%; right: -13px; border: solid transparent; border-width: 9px 0 9px 15px; border-left-color: #fff; }
+
+    /* calendar: each week is a string of papel picado */
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px 6px; margin-top: 1.8rem; }
+    .cal-name { margin-bottom: -8px; text-align: center; font-size: 0.95rem; font-weight: 600; }
+    .cal > span, .quiz .cal-day { position: relative; min-width: 0; min-height: 96px; }
+    .cal > span::after, .cal-day::after { content: ""; position: absolute; top: 0; left: -4px; right: -4px; height: 4px; background: var(--plum); }
+    .quiz .cal-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 0 18px; border: 0; background: none; color: #fff; line-height: 1.1; transform-origin: top; }
+    .cal-day::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(circle, #c9eefb 2.6px, transparent 3.2px) center bottom 9px / 12px 8px repeat-x var(--flag);
+      -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, radial-gradient(8px at 50% 0, #000 96%, transparent) bottom / 16px 8px repeat-x;
+      mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, radial-gradient(8px at 50% 0, #000 96%, transparent) bottom / 16px 8px repeat-x; }
+    .quiz .cal { position: relative; z-index: 0; }
+    .cal-day b { font-size: 1.5rem; font-weight: 700; }
+    .cal-day small { font-size: 0.9rem; font-weight: 600; }
+    .cal-day .sticker { font-size: 1.7rem; }
+    .c0 { --flag: var(--pink); --pale: #f7c3df; } .c1 { --flag: var(--teal); --pale: #a5d6e0; } .c2 { --flag: var(--orange); --pale: #ffdcb3; }
+    .c3 { --flag: var(--purple); --pale: #dfc0ec; } .c4 { --flag: #7a1259; --pale: #dcb5cd; }
+    .quiz .cal-day.c2 { color: var(--plum); }
+    .quiz .cal-day:disabled { --flag: var(--pale); color: var(--plum); cursor: default; }
+    .quiz .cal-day.today { --flag: var(--sun); color: var(--plum); animation: sway 2.6s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+    /* questions */
+    .quiz-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; font-size: 1.2rem; font-weight: 600; }
+    .quiz-top + h1 { margin-top: 1.2rem; }
+    .quiz-top .quiz-bar { order: 3; width: 100%; }
+    .quiz-bar { position: relative; z-index: 0; display: flex; gap: 4px; margin: 0 0 2rem; border-top: 4px solid var(--plum); }
+    .quiz .quiz-bar button { position: relative; flex: 1; min-width: 0; max-width: 76px; height: 46px; padding: 0; border: 0; border-radius: 0 0 14px 14px; background: #fff; font-size: 1.15rem; }
+    .quiz .quiz-bar .on { background: var(--flag); color: #fff; }
+    .quiz .quiz-bar .on.c2 { color: var(--plum); }
+    .quiz .quiz-bar .here { height: 56px; background: var(--sun); color: var(--plum); }
+    .quiz-bar span { position: absolute; left: 0; right: 0; bottom: -16px; font-size: 1.1rem; line-height: 1; }
+    .quiz-bar.big { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6rem 8px; border: 0; }
+    .quiz .quiz-bar.big button { max-width: none; height: 68px; border-top: 4px solid var(--plum); font-size: 1.6rem; }
+    .quiz-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 1.8rem; }
+    .quiz .quiz-nav button { min-height: 60px; padding: 0.5rem 1.1rem; font-size: 1.2rem; }
+    .quiz .quiz-nav button:disabled { visibility: hidden; }
+    .quiz .quiz-flag.on { background: #ffd9de; box-shadow: 0 5px 0 #c22f45; }
+    .quiz-passage { margin: 5rem 0 1.6rem; padding: 1.2rem 1.4rem; border-radius: 24px; background: #fff; box-shadow: 0 7px 0 #8fc9dd; }
+    .quiz-passage img { float: right; width: 112px; margin: -76px -8px 4px 10px; }
     .quiz-passage p { margin: 0; }
-    .quiz-pic { margin: 0 0 1.2rem; }
-    .quiz-pic svg { display: block; width: 200px; max-width: 100%; }
-    .quiz-answers { display: grid; gap: 0.75rem; }
-    .quiz .quiz-answer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0.8rem 1.2rem; border: 3px solid #5b3a86; border-radius: var(--radius-md); background: #2e1652; font-size: 1.2rem; font-weight: 700; text-align: left; }
-    .quiz-answer:disabled { cursor: default; }
-    .quiz .quiz-answer.right { border-color: var(--accent); background: #24501a; }
-    .quiz .quiz-answer.wrong { border-color: #ff9d8a; background: #5c2136; }
-    .quiz-feedback:not(:empty) { margin-top: 1.2rem; }
-    .quiz-feedback p { margin: 0 0 1rem; }
-    .quiz .quiz-next { min-height: 56px; padding: 0.8rem 2rem; border: 0; border-radius: 999px; background: var(--highlight); color: #200d3a; font-size: 1.2rem; font-weight: 800; }
-    .quiz-end { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
-    .quiz-score { margin: 1rem 0 0; font-family: "Fredoka", sans-serif; font-size: 3.5rem !important; color: var(--highlight); }
+    .quiz-passage::after { content: ""; display: block; clear: both; }
+    .quiz-pic { margin: 0 0 1.4rem; }
+    .quiz-pic svg { display: block; width: 210px; max-width: 100%; }
+    .quiz-answers { display: grid; gap: 1rem; }
+    .quiz .quiz-answer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 66px; padding: 0.8rem 1.3rem; border: 4px solid var(--flag); border-radius: 20px; background: #fff; box-shadow: 0 6px 0 var(--flag); font-size: 1.3rem; text-align: left; transition: transform 90ms, box-shadow 90ms; }
+    .quiz .quiz-answer:active:enabled { transform: translateY(5px); box-shadow: 0 1px 0 var(--flag); }
+    .quiz .quiz-answer:disabled { --flag: #a9cfdc; cursor: default; }
+    .quiz .quiz-answer.right { --flag: #4c8a08; background: #d9f7a4; }
+    .quiz .quiz-answer.wrong { --flag: #c22f45; background: #ffd9de; }
+    .quiz-feedback:not(:empty) { margin-top: 1.6rem; }
+    .quiz-feedback p { margin: 0 0 1.2rem; }
+
+    /* stickers */
+    .sticker { display: inline-block; line-height: 1.2; filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 2px rgba(58, 18, 89, 0.35)); }
+    .quiz-won { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.2rem; }
+    .quiz-won .sticker { flex: none; font-size: 5rem; animation: stick 450ms cubic-bezier(.2, 1.5, .4, 1); }
+    .quiz-won p { margin: 0; }
+    @keyframes stick { from { transform: scale(2.4) rotate(-25deg); opacity: 0; } }
+    .quiz-score { margin: 0.4rem 0 0; }
+    .quiz-new { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; margin-top: 1.4rem; font-size: 3.2rem; }
+    .paper { position: fixed; z-index: 5; top: -30px; width: 14px; height: 20px; background: var(--flag); pointer-events: none; animation: fall 2.8s ease-in forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(700deg); } }
+    .book { margin-top: 1.8rem; }
+    .book h2 { width: fit-content; margin: 0 0 -4px 1rem; padding: 0.45rem 1rem 0.6rem; border-radius: 16px 16px 0 0; background: var(--flag); color: #fff; font-size: 1.2rem; }
+    .book.c2 h2 { color: var(--plum); }
+    .book-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7rem; padding: 1rem; border: 4px solid var(--flag); border-radius: 24px; background: #fff; }
+    .book-row > span { display: grid; place-items: center; aspect-ratio: 1; font-size: clamp(2.1rem, 9.5vw, 3.2rem); }
+    .book-row .empty { border: 3px dashed var(--pale); border-radius: 50%; }
+    @media (min-width: 640px) { .cal > span, .quiz .cal-day { min-height: 118px; } .cal-day b { font-size: 1.9rem; } .cal-day .sticker { font-size: 2.2rem; } .book-row { grid-template-columns: repeat(10, 1fr); } .book-row > span { font-size: 2.4rem; } }
+
+    /* iPad held sideways (how Chloe uses it): everything fits on one screen */
+    @media (min-width: 900px) and (orientation: landscape) {
+      html body { background-size: 100% 104px; }
+      .quiz { max-width: 860px; padding-bottom: 130px; }
+      .quiz.home { max-width: 1120px; min-height: 100vh; min-height: 100dvh; padding: 16px 0 100px; display: grid; grid-template-columns: 5fr 8fr; align-items: center; gap: 2.4rem; }
+      .home .hello { grid-template-columns: 1fr 128px; }
+      .home h1 { font-size: 3.3rem; }
+      .home .quiz-end { flex-direction: column; align-items: stretch; }
+      .home .cal { margin: 0; gap: 18px 8px; }
+      .home .cal > span, .quiz.home .cal-day { min-height: clamp(118px, 20vh, 160px); }
+      .home .cal-name { margin-bottom: -12px; font-size: 1.1rem; }
+      .home .cal-day b { font-size: 2.1rem; } .home .cal-day small { font-size: 1.05rem; } .home .cal-day .sticker { font-size: 2.6rem; }
+
+      .quiz.playing { max-width: 1160px; min-height: 100vh; min-height: 100dvh; padding: 14px 0; display: flex; flex-direction: column; }
+      .playing .quiz-top { flex-wrap: nowrap; }
+      .playing .quiz-top > span { min-width: 8.4rem; }
+      .playing .quiz-top .quiz-bar { order: 0; flex: 1; width: auto; margin: 0 0 20px; }
+      .quiz-body { flex: 1; display: grid; align-items: center; padding: 6px 0 14px; }
+      .quiz-body.two { grid-template-columns: 1fr 1fr; gap: 2.2rem; }
+      .quiz-body:not(.two) .quiz-main { width: 100%; max-width: 860px; margin: 0 auto; }
+      .quiz-body:not(.two) h2 { margin-bottom: 1.6rem; font-size: 2.2rem; text-align: center; }
+      .quiz-body:not(.two) .quiz-answers { grid-template-columns: 1fr 1fr; gap: 1.3rem; }
+      .quiz-body:not(.two) .quiz-answer { min-height: 92px; font-size: 1.5rem; }
+      .playing h2 { font-size: 1.75rem; }
+      .playing .quiz-passage { margin: 56px 0 0; }
+      .playing .quiz-passage p { font-size: 1.25rem; line-height: 1.5; }
+      .playing .quiz-pic { margin: 0; }
+      .playing .quiz-pic svg { width: min(100%, 340px) !important; max-height: 390px; margin: 0 auto; }
+      .quiz-foot { display: flex; align-items: center; gap: 1rem; min-height: 92px; }
+      .quiz-foot .quiz-nav { display: contents; }
+      .quiz-foot .quiz-nav > :first-child { order: 1; } .quiz-foot .quiz-nav > :nth-child(2) { order: 2; } .quiz-foot .quiz-nav > :last-child { order: 4; }
+      .quiz-foot .quiz-nav button { flex: none; min-width: 108px; }
+      .quiz-foot .quiz-feedback { order: 3; flex: 1; margin: 0; }
+      .quiz-foot .quiz-feedback:not(:empty) { padding: 0.6rem 1.1rem; border-radius: 20px; background: #fff; }
+      .quiz-foot .quiz-feedback p { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+      .quiz-foot .quiz-won { margin: 0; } .quiz-foot .quiz-won .sticker { font-size: 3.6rem; }
+
+      .quiz-bar.big { grid-template-columns: repeat(10, 1fr); }
+      .quiz:not(.home):not(.playing) .hello { grid-template-columns: 1fr 140px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .quiz .cal-day.today, .quiz-won .sticker { animation: none; } .paper { display: none; } }
   </style>
 
+  <script is:inline src="/chloe/questions.js"></script>
   <script is:inline>
     (function () {
-      // To add or change questions: "a" lists the answers, and the FIRST one is
-      // always the correct one. The page mixes the order for the student.
-      var MAYA = "Maya planted a bean seed in a cup. Every morning she gave it water and set it by the window. After five days, nothing had grown. “Maybe my seed is broken,” she sighed. Grandpa smiled. “Some things take time,” he said. Maya kept watering. On the ninth day, a tiny green sprout peeked out of the soil. Maya jumped up and down. “It just needed me to wait!” she said.";
-      var MANATEE = "Manatees are large, gentle animals that live in Florida’s waters. They eat mostly sea grass and other plants. Manatees cannot stay in cold water for long. In winter, many of them travel to warm springs. Boats can hurt manatees because they swim slowly near the surface. Drivers can help by slowing down.";
-
-      var SETS = {
-        reading: { name: "Reading", questions: [
-          { text: MAYA, q: "How does Maya feel after five days?", a: ["disappointed", "excited", "sleepy", "angry at Grandpa"], why: "Maya sighed because nothing had grown." },
-          { text: MAYA, q: "What lesson does Maya learn?", a: ["Be patient.", "Share with friends.", "Seeds do not need water.", "Always tell the truth."], why: "Maya says the seed just needed her to wait." },
-          { text: MAYA, q: "What happens right after Grandpa talks to Maya?", a: ["She keeps watering.", "She plants a seed.", "She throws the cup away.", "She buys a new seed."], why: "The next sentence says Maya kept watering." },
-          { text: MANATEE, q: "What is the passage mostly about?", a: ["what manatees are like and what they need", "how to drive a boat", "why springs are warm", "how sea grass grows"], why: "Almost every sentence tells about manatees." },
-          { text: MANATEE, q: "Why do many manatees go to springs in winter?", a: ["to stay warm", "to find boats", "to sleep all day", "to get away from fish"], why: "Manatees cannot stay in cold water for long, and the springs are warm." },
-          { text: MANATEE, q: "What does “surface” mean in the passage?", a: ["the top of the water", "the bottom of the water", "a kind of plant", "a fast boat"], why: "Boats move along the top of the water, and that is where they can hurt manatees." },
-          { q: "Which word means “not happy”?", a: ["unhappy", "happier", "happily", "rehappy"], why: "The word part “un-” means “not.”" },
-          { q: "Which word has the same vowel sound as “boat”?", a: ["snow", "boot", "shop", "out"], why: "“Boat” and “snow” both have the long o sound." },
-          { q: "Which word means almost the same as “tiny”?", a: ["small", "loud", "giant", "quick"], why: "Something tiny is very small." },
-          { q: "Which word has two syllables?", a: ["basket", "train", "elephant", "stopped"], why: "Clap it: bas-ket. That is two claps." }
-        ] },
-        math: { name: "Math", questions: [
-          { q: "Which number has 4 hundreds, 0 tens, and 7 ones?", a: ["407", "47", "470", "4,007"], why: "400 + 0 + 7 = 407." },
-          { q: "Which one is true?", a: ["582 > 528", "582 < 528", "582 = 528", "528 > 582"], why: "Both have 5 hundreds, but 8 tens is more than 2 tens." },
-          { q: "46 + 38 = ?", a: ["84", "74", "714", "88"], why: "6 + 8 = 14, so make a new ten. 40 + 30 + 14 = 84." },
-          { q: "73 − 27 = ?", a: ["46", "54", "56", "100"], why: "73 − 20 = 53, and 53 − 7 = 46." },
-          { q: "Leo has 35 shells. He finds 18 more. Then he gives 10 away. How many shells does he have now?", a: ["43", "53", "63", "27"], why: "35 + 18 = 53, and 53 − 10 = 43." },
-          { q: "Which number is even?", a: ["36", "17", "23", "41"], why: "Even numbers end in 0, 2, 4, 6, or 8." },
-          { pic: "array", q: "There are 4 rows with 5 dots in each row. Which one shows the total?", a: ["5 + 5 + 5 + 5 = 20", "4 + 5 = 9", "5 + 5 + 5 = 15", "4 + 4 + 4 + 4 = 16"], why: "Add 5 one time for each of the 4 rows." },
-          { pic: "clock", q: "What time does the clock show?", a: ["3:35", "3:07", "4:35", "7:15"], why: "The short hand is past 3 but not yet at 4. The long hand is on 7, and 7 fives make 35 minutes." },
-          { q: "Ana has 2 quarters, 1 dime, and 3 pennies. How much money does she have?", a: ["63¢", "58¢", "36¢", "68¢"], why: "50¢ + 10¢ + 3¢ = 63¢." },
-          { q: "A rectangle is 6 inches long and 4 inches wide. What is its perimeter?", a: ["20 inches", "10 inches", "14 inches", "24 inches"], why: "Add all four sides: 6 + 4 + 6 + 4 = 20." }
-        ] }
-      };
-
+      var DAYS = window.CHLOE_DAYS, p = window.CHLOE_START.split("-");
+      // /chloe?preview opens every day and saves nothing, so a teacher can look around.
+      var PREVIEW = !!window.CHLOE_PREVIEW || /[?&]preview\b/.test(location.search);
+      var NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       var root = document.getElementById("quiz");
-      var subject, list, at, score, missed;
+      var day, list, at, fresh, atHome;
+      var practice, picks, marks, orders;   // this round: picks[q] = answer she tapped, marks = flagged, orders[q] = mixed answers
+
+      function dateOf(i) { return new Date(+p[0], p[1] - 1, +p[2] + i); }
+      function dateText(i) { return dateOf(i).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); }
+      function todayIndex() {
+        var n = new Date();
+        return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - dateOf(0)) / 864e5);
+      }
+      function isOpen(i) { return PREVIEW || i <= todayIndex(); }
+
+      // Stickers live on this device; answers are also sent to the teacher page.
+      var memory = {};
+      function load(key, empty) {
+        if (!(key in memory)) {
+          memory[key] = empty;
+          if (!PREVIEW) try { memory[key] = JSON.parse(localStorage.getItem(key)) || empty; } catch (e) {}
+        }
+        return memory[key];
+      }
+      function save(key) {
+        if (!PREVIEW) try { localStorage.setItem(key, JSON.stringify(memory[key])); } catch (e) {}
+      }
+      var stickers = load("chloe-stickers", {}), waiting = load("chloe-waiting", []), tried = load("chloe-tried", {});
+      var firstPicks = load("chloe-picks", {}), flags = load("chloe-flags", {});   // day -> her first answers, day -> flagged questions
+      function won(i) { return stickers[i] || []; }
+      function done(i) {   // questions she has answered at least once
+        return (tried[i] || []).concat(won(i)).filter(function (q, k, all) { return all.indexOf(q) === k; });
+      }
+      function total() { var n = 0; DAYS.forEach(function (d, i) { n += won(i).length; }); return n; }
+
+      var sending = false;
+      function send() {
+        if (PREVIEW || sending || !waiting.length) return;
+        sending = true;
+        var batch = waiting.slice(0, 50), ids = batch.map(function (a) { return a.id; });
+        fetch("/api/chloe/answers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: batch }), keepalive: true })
+          .then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            waiting = memory["chloe-waiting"] = waiting.filter(function (a) { return ids.indexOf(a.id) < 0; });
+            save("chloe-waiting");
+            sending = false;
+            send();
+          })
+          .catch(function () { sending = false; });   // stays in the list and goes with the next answer or visit
+      }
+      function record(q, choice) {
+        if (PREVIEW) return;
+        waiting.push({ id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12).padEnd(10, "0"), day: day, q: q, choice: choice, at: Date.now() });
+        save("chloe-waiting");
+        send();
+      }
 
       function el(tag, cls, text) {
         var n = document.createElement(tag);
@@ -102,27 +230,44 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         }
         return out;
       }
-      function show(nodes, focusOn) {
+      function show(nodes, focusOn, view) {
+        root.className = "quiz container " + (view || "");
         root.replaceChildren.apply(root, nodes);
         window.scrollTo(0, 0);
         if (focusOn) { focusOn.tabIndex = -1; focusOn.focus({ preventScroll: true }); }
       }
 
-      function picture(kind) {
-        var s = "", i, label;
+      function picture(pic) {
+        var s = "", i, label, kind = pic[0];
         if (kind === "array") {
-          label = "4 rows of 5 dots";
-          for (i = 0; i < 20; i++) s += '<circle cx="' + (20 + (i % 5) * 40) + '" cy="' + (20 + Math.floor(i / 5) * 40) + '" r="14" fill="#fc9208"/>';
-          s = '<svg viewBox="0 0 200 160" role="img" aria-label="' + label + '">' + s + "</svg>";
+          var rows = pic[1], cols = pic[2];
+          label = rows + " rows of " + cols + " dots";
+          for (i = 0; i < rows * cols; i++) s += '<circle cx="' + (20 + (i % cols) * 40) + '" cy="' + (20 + Math.floor(i / cols) * 40) + '" r="14" fill="#fc9208"/>';
+          s = '<svg style="width:' + cols * 40 + 'px" viewBox="0 0 ' + cols * 40 + " " + rows * 40 + '" role="img" aria-label="' + label + '">' + s + "</svg>";
+        } else if (kind === "fraction") {
+          var n = pic[1], at = function (k) { var r = k * 2 * Math.PI / n; return (100 + 92 * Math.sin(r)).toFixed(1) + " " + (100 - 92 * Math.cos(r)).toFixed(1); };
+          for (i = 0; i < n; i++) s += '<path d="M100 100 L' + at(i) + " A92 92 0 0 1 " + at(i + 1) + ' Z" fill="' + (i ? "#fff8e8" : "#fc9208") + '" stroke="#200d3a" stroke-width="5"/>';
+          s = '<svg viewBox="0 0 200 200" role="img" aria-label="Circle cut into ' + n + ' equal parts. 1 part is orange.">' + s + "</svg>";
+        } else if (kind === "bars") {
+          var data = pic[2], X = function (v) { return 92 + v * 22; };
+          label = pic[1] + ": ";
+          for (i = 0; i <= 9; i++) s += '<line x1="' + X(i) + '" y1="32" x2="' + X(i) + '" y2="152" stroke="#ddcfb4"/><text x="' + X(i) + '" y="170" text-anchor="middle" font-size="14" font-weight="700" fill="#2a1745">' + i + "</text>";
+          data.forEach(function (d, k) {
+            var y = 40 + k * 38;
+            label += d[0] + " " + d[1] + ". ";
+            s += '<text x="84" y="' + (y + 19) + '" text-anchor="end" font-size="15" font-weight="700" fill="#2a1745">' + d[0] + '</text><rect x="92" y="' + y + '" width="' + d[1] * 22 + '" height="28" fill="#703192"/>';
+          });
+          s = '<svg style="width:340px" viewBox="0 0 306 180" role="img" aria-label="' + label + '"><rect width="306" height="180" rx="12" fill="#fff8e8"/><text x="153" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="#2a1745">' + pic[1] + "</text>" + s + "</svg>";
         } else {
-          label = "Clock. The short hand is between 3 and 4. The long hand points to 7.";
+          var h = pic[1], mins = pic[2];
+          label = "Clock. The short hand is " + (mins < 10 ? "just past " + h : "between " + h + " and " + (h % 12 + 1)) + ". The long hand points to " + (mins / 5 || 12) + ".";
           for (i = 1; i <= 12; i++) {
             var r = i * Math.PI / 6;
             s += '<text x="' + (100 + 74 * Math.sin(r)) + '" y="' + (100 - 74 * Math.cos(r)) + '" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="800" fill="#2a1745">' + i + "</text>";
           }
           s = '<svg viewBox="0 0 200 200" role="img" aria-label="' + label + '"><circle cx="100" cy="100" r="95" fill="#fff8e8" stroke="#fc9208" stroke-width="7"/>' + s +
-            '<line x1="100" y1="100" x2="100" y2="57" stroke="#2a1745" stroke-width="8" stroke-linecap="round" transform="rotate(107.5 100 100)"/>' +
-            '<line x1="100" y1="100" x2="100" y2="40" stroke="#c2410c" stroke-width="5" stroke-linecap="round" transform="rotate(210 100 100)"/>' +
+            '<line x1="100" y1="100" x2="100" y2="57" stroke="#2a1745" stroke-width="8" stroke-linecap="round" transform="rotate(' + (h * 30 + mins / 2) + ' 100 100)"/>' +
+            '<line x1="100" y1="100" x2="100" y2="40" stroke="#c2410c" stroke-width="5" stroke-linecap="round" transform="rotate(' + mins * 6 + ' 100 100)"/>' +
             '<circle cx="100" cy="100" r="6" fill="#2a1745"/></svg>';
         }
         var box = el("div", "quiz-pic");
@@ -130,78 +275,238 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         return box;
       }
 
+      function sticker(text) { return el("span", "sticker", text); }
+
+      function gecko(name) { var i = el("img"); i.src = "/chloe/gecko-" + name + ".webp"; i.alt = ""; return i; }
+      function hello(title, line) {   // big greeting with the gecko beside it
+        var box = el("div", "hello"), words = el("div");
+        words.appendChild(title);
+        words.appendChild(el("p", "", line));
+        box.appendChild(words);
+        box.appendChild(gecko("climb"));
+        return box;
+      }
+
       function home() {
-        var h = el("h1", "", "Hi, Chloe!");
-        var choose = el("div", "quiz-choose");
-        ["reading", "math"].forEach(function (key) {
-          var b = button("quiz-subject " + key, SETS[key].name, function () { start(key, SETS[key].questions); });
-          b.appendChild(el("small", "", SETS[key].questions.length + " questions"));
-          choose.appendChild(b);
-        });
-        show([h, el("p", "", "What do you want to practice?"), choose]);
-      }
-
-      function start(key, questions) {
-        subject = key; list = questions; at = 0; score = 0; missed = [];
-        ask();
-      }
-
-      function ask() {
-        var item = list[at], nodes = [], answered = false;
-        var top = el("div", "quiz-top");
-        top.appendChild(el("span", "", SETS[subject].name + ": " + (at + 1) + " of " + list.length));
-        top.appendChild(button("quiz-home", "Start over", home));
-        var bar = el("div", "quiz-bar"), fill = el("span");
-        fill.style.width = (at / list.length * 100) + "%";
-        bar.appendChild(fill);
-        nodes.push(top, bar);
-        if (item.text) {
-          var box = el("div", "quiz-passage");
-          box.appendChild(el("p", "", item.text));
-          nodes.push(box);
+        atHome = true;
+        var now = todayIndex(), last = DAYS.length - 1, side = el("div", "home-side"), n = total();
+        side.appendChild(hello(el("h1", "", "Hi, Chloe!"), n ? "You have " + n + (n === 1 ? " sticker!" : " stickers!") : "Get it right on the first try to win a sticker!"));
+        var row = el("div", "quiz-end");
+        if (now >= 0 && now <= last) {
+          var left = 10 - done(now).length;
+          row.appendChild(button("quiz-next", left === 10 ? "Start today’s questions" : left ? "Finish today’s questions" : "Play today again", function () { start(now); }));
         }
-        var h = el("h2", "", item.q);
-        nodes.push(h);
-        if (item.pic) nodes.push(picture(item.pic));
+        row.appendChild(button("quiz-home", "My sticker book", book));
+        side.appendChild(row);
+        if (now > last) side.appendChild(el("p", "", "You made it to the last day! You can still open any day to practice."));
 
-        var answers = el("div", "quiz-answers"), feedback = el("div", "quiz-feedback");
-        feedback.setAttribute("aria-live", "polite");
-        mix(item.a).forEach(function (text) {
-          var b = button("quiz-answer", text, function () {
-            if (answered) return;
-            answered = true;
-            var ok = text === item.a[0];
-            if (ok) score++; else missed.push(item);
-            Array.prototype.forEach.call(answers.children, function (c) {
-              c.disabled = true;
-              if (c.firstChild.textContent === item.a[0]) { c.classList.add("right"); c.appendChild(el("span", "", "✓")); }
-              else if (c === b) { c.classList.add("wrong"); c.appendChild(el("span", "", "✗")); }
-            });
-            fill.style.width = ((at + 1) / list.length * 100) + "%";
-            feedback.appendChild(el("p", "", (ok ? "Yes! " : "Not quite. ") + item.why));
-            var next = button("quiz-next", at + 1 < list.length ? "Next" : "See my score", function () {
-              at++;
-              if (at < list.length) ask(); else finish();
-            });
-            feedback.appendChild(next);
-            next.focus({ preventScroll: true });
-            next.scrollIntoView({ block: "nearest", behavior: "smooth" });
-          });
-          answers.appendChild(b);
+        var cal = el("div", "cal"), i;
+        NAMES.forEach(function (d) { cal.appendChild(el("div", "cal-name", d)); });
+        for (i = 0; i < dateOf(0).getDay(); i++) cal.appendChild(el("span"));
+        DAYS.forEach(function (d, i) {
+          var date = dateOf(i), got = done(i).length, stuck = won(i).length, open = isOpen(i);
+          var b = button("cal-day c" + i % 5 + (i === now ? " today" : "") + "", null, function () { start(i); });
+          if (i === 0 || date.getDate() === 1) b.appendChild(el("small", "", i === 0 ? "Dec" : "Jan"));
+          b.appendChild(el("b", "", date.getDate()));
+          if (got === 10 && stuck) b.appendChild(sticker(d.stickers[Math.min.apply(null, won(i))]));
+          else if (open) b.appendChild(el("small", "", got + "/10"));
+          b.disabled = !open;
+          b.setAttribute("aria-label", dateText(i) + (open ? ", " + got + " of 10 answered, " + stuck + " stickers" : ", not open yet"));
+          cal.appendChild(b);
         });
-        nodes.push(answers, feedback);
+        show([side, cal], null, "home");
+      }
+
+      function book() {
+        atHome = false;
+        var top = el("div", "quiz-top"), h = el("h1", "", "My sticker book");
+        top.appendChild(el("span", "", total() + " of " + DAYS.length * 10 + " stickers"));
+        top.appendChild(button("quiz-home", "Calendar", home));
+        var nodes = [top, h];
+        DAYS.forEach(function (d, i) {
+          if (!isOpen(i)) return;
+          var page = el("section", "book c" + i % 5), row = el("div", "book-row");
+          page.appendChild(el("h2", "", dateText(i)));
+          d.stickers.forEach(function (s, q) {
+            var cell = el("span", won(i).indexOf(q) < 0 ? "empty" : "");
+            if (!cell.className) cell.appendChild(sticker(s));
+            row.appendChild(cell);
+          });
+          page.appendChild(row);
+          nodes.push(page);
+        });
         show(nodes, h);
       }
 
-      function finish() {
-        var all = score === list.length, wrong = missed;
-        var h = el("h1", "", all ? "You got them all!" : "You finished!");
-        var row = el("div", "quiz-end");
-        if (!all) row.appendChild(button("quiz-next", "Try the ones I missed", function () { start(subject, wrong); }));
-        row.appendChild(button("quiz-next", "Pick reading or math", home));
-        show([h, el("p", "quiz-score", score + " out of " + list.length), row], h);
+      // Opens a day at the first question she has not answered, or all 10 again for practice.
+      // Only a first try can win a sticker.
+      function start(i) {
+        day = i;
+        var all = DAYS[i].questions.map(function (_, q) { return q; }), before = {};
+        won(i).forEach(function (q) { before[q] = 0; });
+        for (var q in firstPicks[i] || {}) before[q] = firstPicks[i][q];
+        if (done(i).length === 10) play(all, true, {}, []);
+        else play(all, false, before, flags[i] || []);
+      }
+      function play(questions, isPractice, before, flagged) {
+        atHome = false; list = questions; practice = isPractice; picks = before; marks = flagged; orders = {}; fresh = [];
+        at = Math.max(0, list.findIndex(isLeft));
+        ask();
+      }
+      function isLeft(q) { return !(q in picks); }
+      function isMarked(q) { return marks.indexOf(q) >= 0; }
+      function mark(q, on) {
+        marks = marks.filter(function (m) { return m !== q; });
+        if (on) marks.push(q);
+        if (!practice) { flags[day] = marks; save("chloe-flags"); }
+      }
+      function go(k) { at = k; ask(); }
+
+      // What the Next button does: the next question, the check page if something is left, or the score.
+      function ahead() {
+        var left = list.some(isLeft);
+        if (!left && !marks.length) return { text: "See my score", go: finish };
+        if (left && at + 1 < list.length) return { text: "Next", go: function () { go(at + 1); } };
+        return { text: "Check my work", go: check };
       }
 
+      // One numbered paper flag per question. Tap one to jump to it.
+      function strip(big) {
+        var bar = el("div", "quiz-bar" + (big ? " big" : ""));
+        list.forEach(function (q, k) {
+          var here = !big && k === at, b = button("c" + k % 5 + (isLeft(q) ? "" : " on") + (here ? " here" : ""), k + 1, function () { go(k); });
+          if (isMarked(q)) b.appendChild(el("span", "", "🚩"));
+          if (here) b.setAttribute("aria-current", "step");
+          b.setAttribute("aria-label", "Question " + (k + 1) + (isLeft(q) ? ", not answered" : ", answered") + (isMarked(q) ? ", flagged" : ""));
+          bar.appendChild(b);
+        });
+        return bar;
+      }
+
+      function ask() {
+        var q = list[at], item = DAYS[day].questions[q], nodes = [];
+        var top = el("div", "quiz-top"), bar = strip();
+        top.appendChild(el("span", "", (q < 5 ? "Reading" : "Math") + ": " + (at + 1) + " of " + list.length));
+        top.appendChild(bar);
+        top.appendChild(button("quiz-home", "Calendar", home));
+        nodes.push(top);
+        var side = el("div", "quiz-side"), main = el("div", "quiz-main"), body = el("div", "quiz-body");
+        if (item.text) {
+          var box = el("div", "quiz-passage"), story = el("p", "", DAYS[day].text);
+          story.style.whiteSpace = "pre-line";
+          box.appendChild(gecko("peek"));
+          box.appendChild(story);
+          side.appendChild(box);
+        }
+        var h = el("h2", "", item.q);
+        if (item.pic) side.appendChild(picture(item.pic));
+        if (side.firstChild) { body.classList.add("two"); body.appendChild(side); }
+        body.appendChild(main);
+
+        var answers = el("div", "quiz-answers"), feedback = el("div", "quiz-feedback"), nav = el("div", "quiz-nav");
+        feedback.setAttribute("aria-live", "polite");
+        orders[q] = orders[q] || mix([0, 1, 2, 3]);
+        orders[q].forEach(function (choice, k) {
+          var b = button("quiz-answer c" + k, item.a[choice], function () { if (isLeft(q)) answer(choice); });
+          b.dataset.choice = choice;
+          answers.appendChild(b);
+        });
+
+        function answer(choice) {
+          var first = !practice && done(day).indexOf(q) < 0, isNew = first && choice === 0;
+          record(q, choice);
+          picks[q] = choice;
+          mark(q, false);
+          if (first) {
+            tried[day] = done(day).concat(q); save("chloe-tried");
+            firstPicks[day] = firstPicks[day] || {}; firstPicks[day][q] = choice; save("chloe-picks");
+          }
+          if (isNew) { fresh.push(q); stickers[day] = won(day).concat(q); save("chloe-stickers"); }
+          reveal(isNew);
+          var fresher = strip();
+          bar.replaceWith(fresher); bar = fresher;
+          drawNav();
+          nav.lastChild.focus({ preventScroll: true });
+          nav.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+        function reveal(isNew) {
+          Array.prototype.forEach.call(answers.children, function (c) {
+            var choice = +c.dataset.choice;
+            c.disabled = true;
+            if (choice === 0) { c.classList.add("right"); c.appendChild(el("span", "", "✓")); }
+            else if (choice === picks[q]) { c.classList.add("wrong"); c.appendChild(el("span", "", "✗")); }
+          });
+          var ok = picks[q] === 0;
+          if (isNew || (ok && !practice && won(day).indexOf(q) >= 0)) {
+            var prize = el("div", "quiz-won");
+            prize.appendChild(sticker(DAYS[day].stickers[q]));
+            prize.appendChild(el("p", "", "Yes! You won a sticker! " + item.why));
+            feedback.appendChild(prize);
+          } else feedback.appendChild(el("p", "", (ok ? "Yes! " : "Not quite. ") + item.why));
+        }
+        function drawNav() {
+          var back = button("quiz-home", "Back", function () { go(at - 1); }), on = isMarked(q), next = ahead();
+          back.disabled = at === 0;
+          var flag = button("quiz-home quiz-flag" + (on ? " on" : ""), on ? "🚩 Flagged" : "🚩 Flag", function () {
+            mark(q, !isMarked(q));
+            var fresher = strip();
+            bar.replaceWith(fresher); bar = fresher;
+            drawNav();
+            nav.children[1].focus({ preventScroll: true });
+          });
+          flag.setAttribute("aria-pressed", on);
+          nav.replaceChildren(back, flag, button(isLeft(q) ? "quiz-home" : "quiz-next", next.text, next.go));
+        }
+
+        if (!isLeft(q)) reveal(false);
+        drawNav();
+        var foot = el("div", "quiz-foot");
+        main.appendChild(h); main.appendChild(answers);
+        foot.appendChild(feedback); foot.appendChild(nav);
+        nodes.push(body, foot);
+        show(nodes, h, "playing");
+      }
+
+      // Shown at the end when a question is still unanswered or flagged.
+      function check() {
+        var left = list.filter(isLeft).length, h = el("h1", "", "Check your work"), row = el("div", "quiz-end"), say = [];
+        if (left) say.push(left === 1 ? "1 question still needs an answer." : left + " questions still need an answer.");
+        if (marks.length) say.push(marks.length === 1 ? "You flagged 1 question." : "You flagged " + marks.length + " questions.");
+        var target = list.findIndex(isMarked);
+        if (target < 0) target = list.findIndex(isLeft);
+        row.appendChild(button("quiz-next", "Go to question " + (target + 1), function () { go(target); }));
+        if (!left) row.appendChild(button("quiz-next", "See my score", finish));
+        row.appendChild(button("quiz-home", "Calendar", home));
+        show([hello(h, say.join(" ")), el("p", "", (left ? "White numbers are not answered yet. " : "") + "Tap a number to go to it."), strip(true), row], h);
+      }
+
+      function finish() {
+        var wrong = list.filter(function (q) { return picks[q] !== 0; }), score = list.length - wrong.length, full = won(day).length === 10;
+        var h = el("h1", "", full ? "You got every sticker!" : "You finished!"), row = el("div", "quiz-end");
+        if (wrong.length) row.appendChild(button("quiz-next", "Practice the ones I missed", function () { play(wrong, true, {}, []); }));
+        row.appendChild(button("quiz-next", "Back to calendar", home));
+        row.appendChild(button("quiz-home", "My sticker book", book));
+        var nodes = [hello(h, "You got " + score + " out of " + list.length + " right.")];
+        if (fresh.length) {
+          var pile = el("div", "quiz-new");
+          fresh.forEach(function (q) { pile.appendChild(sticker(DAYS[day].stickers[q])); });
+          nodes.push(el("p", "", fresh.length === 1 ? "Your new sticker:" : "Your new stickers:"), pile);
+        }
+        nodes.push(row);
+        if (fresh.length) for (var k = 0; k < 30; k++) {
+          var bit = el("span", "paper c" + k % 5);
+          bit.style.left = Math.random() * 100 + "%";
+          bit.style.animationDelay = Math.random() * 900 + "ms";
+          nodes.push(bit);
+        }
+        show(nodes, h);
+      }
+
+      // A tablet left open overnight unlocks the new day when she comes back to it.
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) { send(); if (atHome) home(); }
+      });
+      send();
       home();
     })();
   </script>
