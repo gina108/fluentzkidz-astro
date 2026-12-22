@@ -4,33 +4,205 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout
   title="Chloe | Fluentz Kidz"
-  description="Interactive Fluentz Kidz activity."
+  description="2nd grade reading and math practice from Fluentz Kidz."
   path="/chloe"
 >
-  <main class="embed-shell">
-    <iframe
-      class="embed-frame"
-      src="https://view.genially.com/691e9a0e7641006e03d538cb"
-      title="Chloe Activity"
-      allow="fullscreen; autoplay"
-      allowfullscreen
-      loading="lazy"
-    ></iframe>
+  <main class="quiz container" id="quiz">
+    <noscript>Please turn on JavaScript to use this practice.</noscript>
   </main>
 
-  <style>
-    .embed-shell {
-      width: 100%;
-      margin: 0;
-      padding: 0;
-    }
-
-    .embed-frame {
-      display: block;
-      width: 100%;
-      min-height: 100vh;
-      border: 0;
-      background: transparent;
-    }
+  <style is:global>
+    .quiz { max-width: 760px; padding: 1.5rem 0 3rem; }
+    .quiz h1, .quiz h2 { font-family: "Fredoka", sans-serif; line-height: 1.15; margin: 0; }
+    .quiz h1 { font-size: clamp(2rem, 7vw, 3rem); }
+    .quiz h1:focus, .quiz h2:focus { outline: none; }
+    .quiz h2 { font-size: clamp(1.4rem, 4.5vw, 1.8rem); margin-bottom: 1.1rem; }
+    .quiz p { font-size: 1.2rem; line-height: 1.6; }
+    .quiz button { font: inherit; cursor: pointer; color: var(--ink); }
+    .quiz button:focus-visible { outline: 4px solid var(--highlight); outline-offset: 3px; }
+    .quiz-choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .quiz .quiz-subject { padding: 2rem 1rem; border: 0; border-radius: var(--radius-lg); color: #200d3a; font-family: "Fredoka", sans-serif; font-size: 1.9rem; font-weight: 600; }
+    .quiz-subject small { display: block; margin-top: 0.3rem; font-family: "Nunito", sans-serif; font-size: 1.05rem; font-weight: 700; }
+    .quiz-subject.reading { background: var(--brand); }
+    .quiz-subject.math { background: var(--accent); }
+    .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 800; }
+    .quiz .quiz-home { min-height: 44px; padding: 0.4rem 1rem; border: 2px solid var(--muted); border-radius: 999px; background: none; font-weight: 800; }
+    .quiz-bar { height: 12px; margin: 0.9rem 0 1.4rem; border-radius: 99px; background: #3b2360; overflow: hidden; }
+    .quiz-bar span { display: block; height: 100%; border-radius: 99px; background: var(--highlight); }
+    .quiz-passage { margin-bottom: 1.4rem; padding: 1.1rem 1.3rem; border-radius: var(--radius-md); background: #fff8e8; color: #2a1745; }
+    .quiz-passage p { margin: 0; }
+    .quiz-pic { margin: 0 0 1.2rem; }
+    .quiz-pic svg { display: block; width: 200px; max-width: 100%; }
+    .quiz-answers { display: grid; gap: 0.75rem; }
+    .quiz .quiz-answer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0.8rem 1.2rem; border: 3px solid #5b3a86; border-radius: var(--radius-md); background: #2e1652; font-size: 1.2rem; font-weight: 700; text-align: left; }
+    .quiz-answer:disabled { cursor: default; }
+    .quiz .quiz-answer.right { border-color: var(--accent); background: #24501a; }
+    .quiz .quiz-answer.wrong { border-color: #ff9d8a; background: #5c2136; }
+    .quiz-feedback:not(:empty) { margin-top: 1.2rem; }
+    .quiz-feedback p { margin: 0 0 1rem; }
+    .quiz .quiz-next { min-height: 56px; padding: 0.8rem 2rem; border: 0; border-radius: 999px; background: var(--highlight); color: #200d3a; font-size: 1.2rem; font-weight: 800; }
+    .quiz-end { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
+    .quiz-score { margin: 1rem 0 0; font-family: "Fredoka", sans-serif; font-size: 3.5rem !important; color: var(--highlight); }
   </style>
+
+  <script is:inline>
+    (function () {
+      // To add or change questions: "a" lists the answers, and the FIRST one is
+      // always the correct one. The page mixes the order for the student.
+      var MAYA = "Maya planted a bean seed in a cup. Every morning she gave it water and set it by the window. After five days, nothing had grown. “Maybe my seed is broken,” she sighed. Grandpa smiled. “Some things take time,” he said. Maya kept watering. On the ninth day, a tiny green sprout peeked out of the soil. Maya jumped up and down. “It just needed me to wait!” she said.";
+      var MANATEE = "Manatees are large, gentle animals that live in Florida’s waters. They eat mostly sea grass and other plants. Manatees cannot stay in cold water for long. In winter, many of them travel to warm springs. Boats can hurt manatees because they swim slowly near the surface. Drivers can help by slowing down.";
+
+      var SETS = {
+        reading: { name: "Reading", questions: [
+          { text: MAYA, q: "How does Maya feel after five days?", a: ["disappointed", "excited", "sleepy", "angry at Grandpa"], why: "Maya sighed because nothing had grown." },
+          { text: MAYA, q: "What lesson does Maya learn?", a: ["Be patient.", "Share with friends.", "Seeds do not need water.", "Always tell the truth."], why: "Maya says the seed just needed her to wait." },
+          { text: MAYA, q: "What happens right after Grandpa talks to Maya?", a: ["She keeps watering.", "She plants a seed.", "She throws the cup away.", "She buys a new seed."], why: "The next sentence says Maya kept watering." },
+          { text: MANATEE, q: "What is the passage mostly about?", a: ["what manatees are like and what they need", "how to drive a boat", "why springs are warm", "how sea grass grows"], why: "Almost every sentence tells about manatees." },
+          { text: MANATEE, q: "Why do many manatees go to springs in winter?", a: ["to stay warm", "to find boats", "to sleep all day", "to get away from fish"], why: "Manatees cannot stay in cold water for long, and the springs are warm." },
+          { text: MANATEE, q: "What does “surface” mean in the passage?", a: ["the top of the water", "the bottom of the water", "a kind of plant", "a fast boat"], why: "Boats move along the top of the water, and that is where they can hurt manatees." },
+          { q: "Which word means “not happy”?", a: ["unhappy", "happier", "happily", "rehappy"], why: "The word part “un-” means “not.”" },
+          { q: "Which word has the same vowel sound as “boat”?", a: ["snow", "boot", "shop", "out"], why: "“Boat” and “snow” both have the long o sound." },
+          { q: "Which word means almost the same as “tiny”?", a: ["small", "loud", "giant", "quick"], why: "Something tiny is very small." },
+          { q: "Which word has two syllables?", a: ["basket", "train", "elephant", "stopped"], why: "Clap it: bas-ket. That is two claps." }
+        ] },
+        math: { name: "Math", questions: [
+          { q: "Which number has 4 hundreds, 0 tens, and 7 ones?", a: ["407", "47", "470", "4,007"], why: "400 + 0 + 7 = 407." },
+          { q: "Which one is true?", a: ["582 > 528", "582 < 528", "582 = 528", "528 > 582"], why: "Both have 5 hundreds, but 8 tens is more than 2 tens." },
+          { q: "46 + 38 = ?", a: ["84", "74", "714", "88"], why: "6 + 8 = 14, so make a new ten. 40 + 30 + 14 = 84." },
+          { q: "73 − 27 = ?", a: ["46", "54", "56", "100"], why: "73 − 20 = 53, and 53 − 7 = 46." },
+          { q: "Leo has 35 shells. He finds 18 more. Then he gives 10 away. How many shells does he have now?", a: ["43", "53", "63", "27"], why: "35 + 18 = 53, and 53 − 10 = 43." },
+          { q: "Which number is even?", a: ["36", "17", "23", "41"], why: "Even numbers end in 0, 2, 4, 6, or 8." },
+          { pic: "array", q: "There are 4 rows with 5 dots in each row. Which one shows the total?", a: ["5 + 5 + 5 + 5 = 20", "4 + 5 = 9", "5 + 5 + 5 = 15", "4 + 4 + 4 + 4 = 16"], why: "Add 5 one time for each of the 4 rows." },
+          { pic: "clock", q: "What time does the clock show?", a: ["3:35", "3:07", "4:35", "7:15"], why: "The short hand is past 3 but not yet at 4. The long hand is on 7, and 7 fives make 35 minutes." },
+          { q: "Ana has 2 quarters, 1 dime, and 3 pennies. How much money does she have?", a: ["63¢", "58¢", "36¢", "68¢"], why: "50¢ + 10¢ + 3¢ = 63¢." },
+          { q: "A rectangle is 6 inches long and 4 inches wide. What is its perimeter?", a: ["20 inches", "10 inches", "14 inches", "24 inches"], why: "Add all four sides: 6 + 4 + 6 + 4 = 20." }
+        ] }
+      };
+
+      var root = document.getElementById("quiz");
+      var subject, list, at, score, missed;
+
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+      function button(cls, text, onClick) {
+        var b = el("button", cls, text);
+        b.type = "button";
+        b.addEventListener("click", onClick);
+        return b;
+      }
+      function mix(items) {
+        var out = items.slice();
+        for (var i = out.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), t = out[i];
+          out[i] = out[j]; out[j] = t;
+        }
+        return out;
+      }
+      function show(nodes, focusOn) {
+        root.replaceChildren.apply(root, nodes);
+        window.scrollTo(0, 0);
+        if (focusOn) { focusOn.tabIndex = -1; focusOn.focus({ preventScroll: true }); }
+      }
+
+      function picture(kind) {
+        var s = "", i, label;
+        if (kind === "array") {
+          label = "4 rows of 5 dots";
+          for (i = 0; i < 20; i++) s += '<circle cx="' + (20 + (i % 5) * 40) + '" cy="' + (20 + Math.floor(i / 5) * 40) + '" r="14" fill="#fc9208"/>';
+          s = '<svg viewBox="0 0 200 160" role="img" aria-label="' + label + '">' + s + "</svg>";
+        } else {
+          label = "Clock. The short hand is between 3 and 4. The long hand points to 7.";
+          for (i = 1; i <= 12; i++) {
+            var r = i * Math.PI / 6;
+            s += '<text x="' + (100 + 74 * Math.sin(r)) + '" y="' + (100 - 74 * Math.cos(r)) + '" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="800" fill="#2a1745">' + i + "</text>";
+          }
+          s = '<svg viewBox="0 0 200 200" role="img" aria-label="' + label + '"><circle cx="100" cy="100" r="95" fill="#fff8e8" stroke="#fc9208" stroke-width="7"/>' + s +
+            '<line x1="100" y1="100" x2="100" y2="57" stroke="#2a1745" stroke-width="8" stroke-linecap="round" transform="rotate(107.5 100 100)"/>' +
+            '<line x1="100" y1="100" x2="100" y2="40" stroke="#c2410c" stroke-width="5" stroke-linecap="round" transform="rotate(210 100 100)"/>' +
+            '<circle cx="100" cy="100" r="6" fill="#2a1745"/></svg>';
+        }
+        var box = el("div", "quiz-pic");
+        box.innerHTML = s;
+        return box;
+      }
+
+      function home() {
+        var h = el("h1", "", "Hi, Chloe!");
+        var choose = el("div", "quiz-choose");
+        ["reading", "math"].forEach(function (key) {
+          var b = button("quiz-subject " + key, SETS[key].name, function () { start(key, SETS[key].questions); });
+          b.appendChild(el("small", "", SETS[key].questions.length + " questions"));
+          choose.appendChild(b);
+        });
+        show([h, el("p", "", "What do you want to practice?"), choose]);
+      }
+
+      function start(key, questions) {
+        subject = key; list = questions; at = 0; score = 0; missed = [];
+        ask();
+      }
+
+      function ask() {
+        var item = list[at], nodes = [], answered = false;
+        var top = el("div", "quiz-top");
+        top.appendChild(el("span", "", SETS[subject].name + ": " + (at + 1) + " of " + list.length));
+        top.appendChild(button("quiz-home", "Start over", home));
+        var bar = el("div", "quiz-bar"), fill = el("span");
+        fill.style.width = (at / list.length * 100) + "%";
+        bar.appendChild(fill);
+        nodes.push(top, bar);
+        if (item.text) {
+          var box = el("div", "quiz-passage");
+          box.appendChild(el("p", "", item.text));
+          nodes.push(box);
+        }
+        var h = el("h2", "", item.q);
+        nodes.push(h);
+        if (item.pic) nodes.push(picture(item.pic));
+
+        var answers = el("div", "quiz-answers"), feedback = el("div", "quiz-feedback");
+        feedback.setAttribute("aria-live", "polite");
+        mix(item.a).forEach(function (text) {
+          var b = button("quiz-answer", text, function () {
+            if (answered) return;
+            answered = true;
+            var ok = text === item.a[0];
+            if (ok) score++; else missed.push(item);
+            Array.prototype.forEach.call(answers.children, function (c) {
+              c.disabled = true;
+              if (c.firstChild.textContent === item.a[0]) { c.classList.add("right"); c.appendChild(el("span", "", "✓")); }
+              else if (c === b) { c.classList.add("wrong"); c.appendChild(el("span", "", "✗")); }
+            });
+            fill.style.width = ((at + 1) / list.length * 100) + "%";
+            feedback.appendChild(el("p", "", (ok ? "Yes! " : "Not quite. ") + item.why));
+            var next = button("quiz-next", at + 1 < list.length ? "Next" : "See my score", function () {
+              at++;
+              if (at < list.length) ask(); else finish();
+            });
+            feedback.appendChild(next);
+            next.focus({ preventScroll: true });
+            next.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          });
+          answers.appendChild(b);
+        });
+        nodes.push(answers, feedback);
+        show(nodes, h);
+      }
+
+      function finish() {
+        var all = score === list.length, wrong = missed;
+        var h = el("h1", "", all ? "You got them all!" : "You finished!");
+        var row = el("div", "quiz-end");
+        if (!all) row.appendChild(button("quiz-next", "Try the ones I missed", function () { start(subject, wrong); }));
+        row.appendChild(button("quiz-next", "Pick reading or math", home));
+        show([h, el("p", "quiz-score", score + " out of " + list.length), row], h);
+      }
+
+      home();
+    })();
+  </script>
 </BaseLayout>
