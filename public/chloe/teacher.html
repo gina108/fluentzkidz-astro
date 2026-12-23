@@ -33,6 +33,7 @@
   summary::before { content: "▸"; } details[open] > summary::before { content: "▾"; }
   summary span:first-of-type { flex: 1; }
   summary span + span { font-weight: 400; }
+  h3 { margin: 0.8rem 0 0; font: 600 1.25rem/1.3 "Fredoka", sans-serif; }
   .story { margin: 0 0 1rem; padding: 0.9rem 1.1rem; border-radius: 12px; background: #fff; white-space: pre-line; }
   ol { margin: 0 0 1.2rem; padding-left: 1.8rem; }
   li { padding: 0.5rem 0; }
@@ -80,9 +81,9 @@
     var tries = DAYS.map(function (d) { return d.questions.map(function () { return []; }); });
     answers.forEach(function (a) { if (tries[a.day] && tries[a.day][a.q]) tries[a.day][a.q].push(a); });
 
-    var area = [["Stories", 0, 3], ["Words", 3, 5], ["Math", 5, 10]].map(function (g) {
+    var area = [["Stories", 0, 3], ["Words", 3, 5], ["Math", 5, 10]]   /* same places in each block of 10 */.map(function (g) {
       var n = 0, ok = 0;
-      tries.forEach(function (d) { d.slice(g[1], g[2]).forEach(function (t) { if (t.length) { n++; if (t[0].choice === 0) ok++; } }); });
+      tries.forEach(function (d) { d.forEach(function (t, q) { if (q % 10 < g[1] || q % 10 >= g[2]) return; if (t.length) { n++; if (t[0].choice === 0) ok++; } }); });
       return { name: g[0], n: n, ok: ok };
     });
     var dl = el("dl", "totals");
@@ -106,25 +107,34 @@
       var done = d.filter(function (t) { return t.length; }), first = done.filter(function (t) { return t[0].choice === 0; }).length;
       var det = el("details"), sum = el("summary");
       sum.append(el("span", "", dateOf(i).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })),
-        el("span", done.length ? "" : "soft", done.length ? done.length + " of 10 answered, " + first + " right on the first try" : "No answers yet"));
+        el("span", done.length ? "" : "soft", done.length ? done.length + " of " + d.length + " answered, " + first + " right on the first try" : "No answers yet"));
       det.append(sum); det.open = !!opened[i];
       det.addEventListener("toggle", function () { opened[i] = det.open; });
-      var ol = el("ol");
-      DAYS[i].questions.forEach(function (item, q) {
-        var t = d[q];
-        if (onlyMissed && !(t.length && t[0].choice !== 0)) return;
-        var li = el("li"); li.value = q + 1;
-        li.append(el("p", "q", item.q));
-        if (!t.length) li.append(el("p", "soft", "Not answered yet. Correct answer: " + item.a[0]));
-        t.forEach(function (a) {
-          var ok = a.choice === 0, line = el("p", ok ? "ok" : "no", (ok ? "✓ " : "✗ ") + item.a[a.choice] + " ");
-          line.append(el("span", "soft", when(a.at))); li.append(line);
-        });
-        if (t.length && !t.some(function (a) { return a.choice === 0; })) li.append(el("p", "", "Correct answer: " + item.a[0]));
-        ol.append(li);
+      if (!onlyMissed) [1, 2].forEach(function (n) {
+        var text = DAYS[i][n === 1 ? "text" : "text2"];
+        if (text) det.append(el("p", "story", DAYS[i][n === 1 ? "title" : "title2"] + "\n" + text));
       });
-      if (!onlyMissed) det.append(el("p", "story", DAYS[i].text));
-      det.append(ol.children.length ? ol : el("p", "soft", done.length ? "No missed questions this day." : "No answers yet."));
+      var shown = 0;
+      ["Reading", "Math"].forEach(function (name) {
+        var ol = el("ol"), n = 0;
+        window.CHLOE_ORDER(DAYS[i]).forEach(function (q) {
+          if (window.CHLOE_READING(q) !== (name === "Reading")) return;
+          n++;
+          var item = DAYS[i].questions[q], t = d[q];
+          if (onlyMissed && !(t.length && t[0].choice !== 0)) return;
+          var li = el("li"); li.value = n;
+          li.append(el("p", "q", item.q));
+          if (!t.length) li.append(el("p", "soft", "Not answered yet. Correct answer: " + item.a[0]));
+          t.forEach(function (a) {
+            var ok = a.choice === 0, line = el("p", ok ? "ok" : "no", (ok ? "✓ " : "✗ ") + item.a[a.choice] + " ");
+            line.append(el("span", "soft", when(a.at))); li.append(line);
+          });
+          if (t.length && !t.some(function (a) { return a.choice === 0; })) li.append(el("p", "", "Correct answer: " + item.a[0]));
+          ol.append(li); shown++;
+        });
+        if (ol.children.length) det.append(el("h3", "", name), ol);
+      });
+      if (!shown) det.append(el("p", "soft", done.length ? "No missed questions this day." : "No answers yet."));
       nodes.push(det);
     });
     app.replaceChildren.apply(app, nodes);

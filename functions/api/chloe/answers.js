@@ -1,6 +1,6 @@
 import { json, staffFromRequest } from '../../../lib/tarea.js';
 
-const DAYS = 19, START = Date.UTC(2026, 11, 22), MAX_ROWS = 10000;
+const DAYS = 19, START = Date.UTC(2026, 11, 22), MAX_ROWS = 20000;
 const ensure = env => env.DB.prepare(`CREATE TABLE IF NOT EXISTS chloe_answers (
   id     TEXT PRIMARY KEY,      -- made by the browser, so a resend is never saved twice
   day    INTEGER NOT NULL,      -- 0 = December 22
@@ -14,7 +14,7 @@ const inRange = (n, max) => Number.isInteger(n) && n >= 0 && n < max;
 export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
   const now = Date.now(), list = b && Array.isArray(b.answers) ? b.answers.slice(0, 50) : [];
-  const ok = list.filter(a => a && /^[a-z0-9-]{8,40}$/.test(a.id) && inRange(a.day, DAYS) && inRange(a.q, 10) && inRange(a.choice, 4));
+  const ok = list.filter(a => a && /^[a-z0-9-]{8,40}$/.test(a.id) && inRange(a.day, DAYS) && inRange(a.q, 20) && inRange(a.choice, 4));
   if (!ok.length) return json({ ok: true, saved: 0 });
   await ensure(env);
   const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM chloe_answers').first();

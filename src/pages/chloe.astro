@@ -69,6 +69,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     .quiz-bar span { position: absolute; left: 0; right: 0; bottom: -16px; font-size: 1.1rem; line-height: 1; }
     .quiz-bar.big { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6rem 8px; border: 0; }
     .quiz .quiz-bar.big button { max-width: none; height: 68px; border-top: 4px solid var(--plum); font-size: 1.6rem; }
+    .quiz-tabs { display: flex; gap: 6px; }
+    .quiz .quiz-tabs button { min-height: 48px; padding: 0.4rem 1rem; border: 0; border-radius: 16px; background: none; }
+    .quiz .quiz-tabs .on { background: var(--plum); color: #fff; }
+    .quiz .quiz-part { margin: 0 0 0.6rem; font-size: 1.3rem; }
     .quiz-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 1.8rem; }
     .quiz .quiz-nav button { min-height: 60px; padding: 0.5rem 1.1rem; font-size: 1.2rem; }
     .quiz .quiz-nav button:disabled { visibility: hidden; }
@@ -76,6 +80,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     .quiz-passage { margin: 5rem 0 1.6rem; padding: 1.2rem 1.4rem; border-radius: 24px; background: #fff; box-shadow: 0 7px 0 #8fc9dd; }
     .quiz-passage img { float: right; width: 112px; margin: -76px -8px 4px 10px; }
     .quiz-passage p { margin: 0; }
+    .para { display: block; position: relative; padding-left: 1.5rem; }
+    .para + .para { margin-top: 0.35rem; }
+    .para b { position: absolute; left: 0; color: var(--pink); }
     .quiz-passage::after { content: ""; display: block; clear: both; }
     .quiz-pic { margin: 0 0 1.4rem; }
     .quiz-pic svg { display: block; width: 210px; max-width: 100%; }
@@ -121,10 +128,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
       .quiz.playing { max-width: 1160px; min-height: 100vh; min-height: 100dvh; padding: 14px 0; display: flex; flex-direction: column; }
       .playing .quiz-top { flex-wrap: nowrap; }
-      .playing .quiz-top > span { min-width: 8.4rem; }
       .playing .quiz-top .quiz-bar { order: 0; flex: 1; width: auto; margin: 0 0 20px; }
       .quiz-body { flex: 1; display: grid; align-items: center; padding: 6px 0 14px; }
-      .quiz-body.two { grid-template-columns: 1fr 1fr; gap: 2.2rem; }
+      .quiz-body.two { grid-template-columns: 1.18fr 1fr; gap: 2rem; }
       .quiz-body:not(.two) .quiz-main { width: 100%; max-width: 860px; margin: 0 auto; }
       .quiz-body:not(.two) h2 { margin-bottom: 1.6rem; font-size: 2.2rem; text-align: center; }
       .quiz-body:not(.two) .quiz-answers { grid-template-columns: 1fr 1fr; gap: 1.3rem; }
@@ -144,8 +150,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       .quiz-foot .quiz-won { margin: 0; } .quiz-foot .quiz-won .sticker { font-size: 3.6rem; }
 
       .quiz-bar.big { grid-template-columns: repeat(10, 1fr); }
-      .quiz:not(.home):not(.playing) .hello { grid-template-columns: 1fr 140px; }
+      .checking .quiz-bar.big { margin-bottom: 1.6rem; } .quiz.checking .quiz-bar.big button { height: 46px; }
+      .quiz:not(.home):not(.playing) .hello { grid-template-columns: 1fr 120px; }
     }
+    @media (min-width: 900px) and (orientation: landscape) and (max-height: 760px) { .playing .quiz-passage { padding: 1rem 1.3rem; } .playing .quiz-passage p { font-size: 1.15rem; line-height: 1.45; } .playing .two h2 { margin-bottom: 0.9rem; font-size: 1.6rem; } .playing .two .quiz-answers { gap: 0.85rem; } .playing .two .quiz-answer { min-height: 60px; padding: 0.55rem 1.2rem; font-size: 1.2rem; } }
     @media (prefers-reduced-motion: reduce) { .quiz .cal-day.today, .quiz-won .sticker { animation: none; } .paper { display: none; } }
   </style>
 
@@ -182,6 +190,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       }
       var stickers = load("chloe-stickers", {}), waiting = load("chloe-waiting", []), tried = load("chloe-tried", {});
       var firstPicks = load("chloe-picks", {}), flags = load("chloe-flags", {});   // day -> her first answers, day -> flagged questions
+      function size(i) { return DAYS[i].questions.length; }
       function won(i) { return stickers[i] || []; }
       function done(i) {   // questions she has answered at least once
         return (tried[i] || []).concat(won(i)).filter(function (q, k, all) { return all.indexOf(q) === k; });
@@ -293,8 +302,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         side.appendChild(hello(el("h1", "", "Hi, Chloe!"), n ? "You have " + n + (n === 1 ? " sticker!" : " stickers!") : "Get it right on the first try to win a sticker!"));
         var row = el("div", "quiz-end");
         if (now >= 0 && now <= last) {
-          var left = 10 - done(now).length;
-          row.appendChild(button("quiz-next", left === 10 ? "Start today’s questions" : left ? "Finish today’s questions" : "Play today again", function () { start(now); }));
+          var left = size(now) - done(now).length;
+          row.appendChild(button("quiz-next", left === size(now) ? "Start today’s questions" : left ? "Finish today’s questions" : "Play today again", function () { start(now); }));
         }
         row.appendChild(button("quiz-home", "My sticker book", book));
         side.appendChild(row);
@@ -308,10 +317,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           var b = button("cal-day c" + i % 5 + (i === now ? " today" : "") + "", null, function () { start(i); });
           if (i === 0 || date.getDate() === 1) b.appendChild(el("small", "", i === 0 ? "Dec" : "Jan"));
           b.appendChild(el("b", "", date.getDate()));
-          if (got === 10 && stuck) b.appendChild(sticker(d.stickers[Math.min.apply(null, won(i))]));
-          else if (open) b.appendChild(el("small", "", got + "/10"));
+          if (got === size(i) && stuck) b.appendChild(sticker(d.stickers[Math.min.apply(null, won(i))]));
+          else if (open) b.appendChild(el("small", "", got + "/" + size(i)));
           b.disabled = !open;
-          b.setAttribute("aria-label", dateText(i) + (open ? ", " + got + " of 10 answered, " + stuck + " stickers" : ", not open yet"));
+          b.setAttribute("aria-label", dateText(i) + (open ? ", " + got + " of " + size(i) + " answered, " + stuck + " stickers" : ", not open yet"));
           cal.appendChild(b);
         });
         show([side, cal], null, "home");
@@ -320,7 +329,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       function book() {
         atHome = false;
         var top = el("div", "quiz-top"), h = el("h1", "", "My sticker book");
-        top.appendChild(el("span", "", total() + " of " + DAYS.length * 10 + " stickers"));
+        top.appendChild(el("span", "", total() + " of " + DAYS.reduce(function (n, d) { return n + d.questions.length; }, 0) + " stickers"));
         top.appendChild(button("quiz-home", "Calendar", home));
         var nodes = [top, h];
         DAYS.forEach(function (d, i) {
@@ -338,14 +347,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         show(nodes, h);
       }
 
-      // Opens a day at the first question she has not answered, or all 10 again for practice.
+      // Opens a day at the first question she has not answered, or all of them again for practice.
       // Only a first try can win a sticker.
       function start(i) {
         day = i;
-        var all = DAYS[i].questions.map(function (_, q) { return q; }), before = {};
+        var all = window.CHLOE_ORDER(DAYS[i]), before = {};
         won(i).forEach(function (q) { before[q] = 0; });
         for (var q in firstPicks[i] || {}) before[q] = firstPicks[i][q];
-        if (done(i).length === 10) play(all, true, {}, []);
+        if (done(i).length === size(i)) play(all, true, {}, []);
         else play(all, false, before, flags[i] || []);
       }
       function play(questions, isPractice, before, flagged) {
@@ -366,34 +375,59 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       function ahead() {
         var left = list.some(isLeft);
         if (!left && !marks.length) return { text: "See my score", go: finish };
-        if (left && at + 1 < list.length) return { text: "Next", go: function () { go(at + 1); } };
+        if (left && at + 1 < list.length) return { text: kind(list[at]) === kind(list[at + 1]) ? "Next" : "Go to math", go: function () { go(at + 1); } };
         return { text: "Check my work", go: check };
       }
 
-      // One numbered paper flag per question. Tap one to jump to it.
-      function strip(big) {
+      function kind(q) { return window.CHLOE_READING(q) ? "Reading" : "Math"; }
+      function spots(name) { return list.map(function (_, k) { return k; }).filter(function (k) { return kind(list[k]) === name; }); }
+      function label(k) { return kind(list[k]) + " " + (spots(kind(list[k])).indexOf(k) + 1); }
+
+      // One numbered paper flag per question in reading or in math. Tap one to jump to it.
+      function strip(name, big) {
         var bar = el("div", "quiz-bar" + (big ? " big" : ""));
-        list.forEach(function (q, k) {
-          var here = !big && k === at, b = button("c" + k % 5 + (isLeft(q) ? "" : " on") + (here ? " here" : ""), k + 1, function () { go(k); });
+        spots(name).forEach(function (k, n) {
+          var q = list[k], here = !big && k === at, b = button("c" + n % 5 + (isLeft(q) ? "" : " on") + (here ? " here" : ""), n + 1, function () { go(k); });
           if (isMarked(q)) b.appendChild(el("span", "", "🚩"));
           if (here) b.setAttribute("aria-current", "step");
-          b.setAttribute("aria-label", "Question " + (k + 1) + (isLeft(q) ? ", not answered" : ", answered") + (isMarked(q) ? ", flagged" : ""));
+          b.setAttribute("aria-label", label(k) + (isLeft(q) ? ", not answered" : ", answered") + (isMarked(q) ? ", flagged" : ""));
           bar.appendChild(b);
         });
         return bar;
       }
+      // Reading and Math tabs. Each opens at its first unanswered question.
+      function tabs() {
+        var box = el("div", "quiz-tabs");
+        ["Reading", "Math"].forEach(function (name) {
+          var ks = spots(name), on = name === kind(list[at]);
+          if (!ks.length) return;
+          var b = button(on ? "on" : "", name, function () {
+            var open = ks.filter(function (k) { return isLeft(list[k]); });
+            go(open.length ? open[0] : ks[0]);
+          });
+          if (on) b.setAttribute("aria-current", "true");
+          box.appendChild(b);
+        });
+        return box;
+      }
 
       function ask() {
         var q = list[at], item = DAYS[day].questions[q], nodes = [];
-        var top = el("div", "quiz-top"), bar = strip();
-        top.appendChild(el("span", "", (q < 5 ? "Reading" : "Math") + ": " + (at + 1) + " of " + list.length));
+        var top = el("div", "quiz-top"), bar = strip(kind(q));
+        top.appendChild(tabs());
         top.appendChild(bar);
         top.appendChild(button("quiz-home", "Calendar", home));
         nodes.push(top);
         var side = el("div", "quiz-side"), main = el("div", "quiz-main"), body = el("div", "quiz-body");
         if (item.text) {
-          var box = el("div", "quiz-passage"), story = el("p", "", DAYS[day].text);
-          story.style.whiteSpace = "pre-line";
+          var box = el("div", "quiz-passage"), words = item.text === 2 ? DAYS[day].text2 : DAYS[day].text, story = el("p");
+          if (/^1  /.test(words)) words.split("\n").forEach(function (line) {   // numbered paragraphs: "1  Text"
+            var part = el("span", "para");
+            part.appendChild(el("b", "", line.split("  ")[0]));
+            part.appendChild(document.createTextNode(line.slice(line.indexOf("  ") + 2)));
+            story.appendChild(part);
+          });
+          else { story.textContent = words; story.style.whiteSpace = "pre-line"; }
           box.appendChild(gecko("peek"));
           box.appendChild(story);
           side.appendChild(box);
@@ -423,7 +457,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           }
           if (isNew) { fresh.push(q); stickers[day] = won(day).concat(q); save("chloe-stickers"); }
           reveal(isNew);
-          var fresher = strip();
+          var fresher = strip(kind(q));
           bar.replaceWith(fresher); bar = fresher;
           drawNav();
           nav.lastChild.focus({ preventScroll: true });
@@ -449,7 +483,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           back.disabled = at === 0;
           var flag = button("quiz-home quiz-flag" + (on ? " on" : ""), on ? "🚩 Flagged" : "🚩 Flag", function () {
             mark(q, !isMarked(q));
-            var fresher = strip();
+            var fresher = strip(kind(q));
             bar.replaceWith(fresher); bar = fresher;
             drawNav();
             nav.children[1].focus({ preventScroll: true });
@@ -474,14 +508,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         if (marks.length) say.push(marks.length === 1 ? "You flagged 1 question." : "You flagged " + marks.length + " questions.");
         var target = list.findIndex(isMarked);
         if (target < 0) target = list.findIndex(isLeft);
-        row.appendChild(button("quiz-next", "Go to question " + (target + 1), function () { go(target); }));
+        row.appendChild(button("quiz-next", "Go to " + label(target), function () { go(target); }));
         if (!left) row.appendChild(button("quiz-next", "See my score", finish));
         row.appendChild(button("quiz-home", "Calendar", home));
-        show([hello(h, say.join(" ")), el("p", "", (left ? "White numbers are not answered yet. " : "") + "Tap a number to go to it."), strip(true), row], h);
+        var nodes = [hello(h, say.join(" ")), el("p", "", (left ? "White numbers are not answered yet. " : "") + "Tap a number to go to it.")];
+        ["Reading", "Math"].forEach(function (name) { if (spots(name).length) nodes.push(el("h2", "quiz-part", name), strip(name, true)); });
+        nodes.push(row);
+        show(nodes, h, "checking");
       }
 
       function finish() {
-        var wrong = list.filter(function (q) { return picks[q] !== 0; }), score = list.length - wrong.length, full = won(day).length === 10;
+        var wrong = list.filter(function (q) { return picks[q] !== 0; }), score = list.length - wrong.length, full = won(day).length === size(day);
         var h = el("h1", "", full ? "You got every sticker!" : "You finished!"), row = el("div", "quiz-end");
         if (wrong.length) row.appendChild(button("quiz-next", "Practice the ones I missed", function () { play(wrong, true, {}, []); }));
         row.appendChild(button("quiz-next", "Back to calendar", home));
