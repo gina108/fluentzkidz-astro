@@ -45,7 +45,7 @@
 </head>
 <body>
 <main id="app"></main>
-<script src="/chloe/questions.js"></script>
+<script src="/chloe/questions.js?v=20261225"></script>
 <script>
 (function () {
   var DAYS = window.CHLOE_DAYS, p = window.CHLOE_START.split("-"), app = document.getElementById("app");
@@ -112,7 +112,7 @@
       det.addEventListener("toggle", function () { opened[i] = det.open; });
       if (!onlyMissed) [1, 2].forEach(function (n) {
         var text = DAYS[i][n === 1 ? "text" : "text2"];
-        if (text) det.append(el("p", "story", DAYS[i][n === 1 ? "title" : "title2"] + "\n" + text));
+        if (text) det.append(el("p", "story", DAYS[i][n === 1 ? "title" : "title2"] + "\n" + text.replace(/^# /gm, "")));
       });
       var shown = 0;
       ["Reading", "Math"].forEach(function (name) {

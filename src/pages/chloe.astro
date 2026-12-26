@@ -81,6 +81,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     .quiz-passage img { float: right; width: 112px; margin: -76px -8px 4px 10px; }
     .quiz-passage p { margin: 0; }
     .para { display: block; position: relative; padding-left: 1.5rem; }
+    .para-title { display: block; font-family: "Fredoka", "Nunito", sans-serif; font-size: 1.1em; }
+    .para + .para-title { margin-top: 0.7rem; }
     .para + .para { margin-top: 0.35rem; }
     .para b { position: absolute; left: 0; color: var(--pink); }
     .quiz-passage::after { content: ""; display: block; clear: both; }
@@ -88,12 +90,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     .quiz-pic svg { display: block; width: 210px; max-width: 100%; }
     .quiz-answers { display: grid; gap: 1rem; }
     .quiz .quiz-answer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 66px; padding: 0.8rem 1.3rem; border: 4px solid var(--flag); border-radius: 20px; background: #fff; box-shadow: 0 6px 0 var(--flag); font-size: 1.3rem; text-align: left; transition: transform 90ms, box-shadow 90ms; }
-    .quiz .quiz-answer:active:enabled { transform: translateY(5px); box-shadow: 0 1px 0 var(--flag); }
-    .quiz .quiz-answer:disabled { --flag: #a9cfdc; cursor: default; }
+    .quiz .quiz-answer:active:not(.locked) { transform: translateY(5px); box-shadow: 0 1px 0 var(--flag); }
+    .quiz .quiz-answer.locked { --flag: #a9cfdc; cursor: default; }
     .quiz .quiz-answer.right { --flag: #4c8a08; background: #d9f7a4; }
     .quiz .quiz-answer.wrong { --flag: #c22f45; background: #ffd9de; }
     .quiz-feedback:not(:empty) { margin-top: 1.6rem; }
     .quiz-feedback p { margin: 0 0 1.2rem; }
+    .quiz .quiz-done { color: var(--pink); font-weight: 800; }
 
     /* stickers */
     .sticker { display: inline-block; line-height: 1.2; filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 2px rgba(58, 18, 89, 0.35)); }
@@ -140,6 +143,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       .playing .quiz-passage p { font-size: 1.25rem; line-height: 1.5; }
       .playing .quiz-pic { margin: 0; }
       .playing .quiz-pic svg { width: min(100%, 340px) !important; max-height: 390px; margin: 0 auto; }
+      .quiz .quiz-answer { touch-action: none; }   /* the page does not scroll here, so a sliding finger still counts as a tap */
       .quiz-foot { display: flex; align-items: center; gap: 1rem; min-height: 92px; }
       .quiz-foot .quiz-nav { display: contents; }
       .quiz-foot .quiz-nav > :first-child { order: 1; } .quiz-foot .quiz-nav > :nth-child(2) { order: 2; } .quiz-foot .quiz-nav > :last-child { order: 4; }
@@ -157,7 +161,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     @media (prefers-reduced-motion: reduce) { .quiz .cal-day.today, .quiz-won .sticker { animation: none; } .paper { display: none; } }
   </style>
 
-  <script is:inline src="/chloe/questions.js"></script>
+  <!-- Change the number after v= (here and in public/chloe/teacher.html) whenever questions.js changes, so an iPad never uses an old copy. -->
+  <script is:inline src="/chloe/questions.js?v=20261225"></script>
   <script is:inline>
     (function () {
       var DAYS = window.CHLOE_DAYS, p = window.CHLOE_START.split("-");
@@ -230,6 +235,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         b.type = "button";
         b.addEventListener("click", onClick);
         return b;
+      }
+      // Answer buttons also react when a finger or Apple Pencil lifts, because an iPad can drop
+      // the normal click if the finger slides a little.
+      function easyTap(b, onTap) {
+        var from = null;
+        b.addEventListener("pointerdown", function (e) { from = e.pointerType === "mouse" ? null : [e.clientX, e.clientY]; });
+        b.addEventListener("pointercancel", function () { from = null; });
+        b.addEventListener("pointerup", function (e) {
+          var ok = from && Math.abs(e.clientX - from[0]) < 60 && Math.abs(e.clientY - from[1]) < 40;
+          from = null;
+          if (ok) { e.preventDefault(); onTap(); }
+        });
       }
       function mix(items) {
         var out = items.slice();
@@ -421,7 +438,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         var side = el("div", "quiz-side"), main = el("div", "quiz-main"), body = el("div", "quiz-body");
         if (item.text) {
           var box = el("div", "quiz-passage"), words = item.text === 2 ? DAYS[day].text2 : DAYS[day].text, story = el("p");
-          if (/^1  /.test(words)) words.split("\n").forEach(function (line) {   // numbered paragraphs: "1  Text"
+          if (/^(1  |# )/.test(words)) words.split("\n").forEach(function (line) {   // "1  Text" is a numbered paragraph, "# Text" a heading
+            if (line[0] === "#") { story.appendChild(el("span", "para-title", line.slice(2))); return; }
             var part = el("span", "para");
             part.appendChild(el("b", "", line.split("  ")[0]));
             part.appendChild(document.createTextNode(line.slice(line.indexOf("  ") + 2)));
@@ -441,12 +459,21 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         feedback.setAttribute("aria-live", "polite");
         orders[q] = orders[q] || mix([0, 1, 2, 3]);
         orders[q].forEach(function (choice, k) {
-          var b = button("quiz-answer c" + k, item.a[choice], function () { if (isLeft(q)) answer(choice); });
+          var b = button("quiz-answer c" + k, item.a[choice], tap);
+          function tap() { if (isLeft(q)) answer(choice); else if (Date.now() - answeredAt > 700) remind(); }
+          easyTap(b, tap);
           b.dataset.choice = choice;
           answers.appendChild(b);
         });
 
+        var answeredAt = 0;
+        function remind() {   // she tapped a question that is already done
+          var old = feedback.querySelector(".quiz-done");
+          if (old) old.remove();
+          feedback.insertBefore(el("p", "quiz-done", "You already answered this one. Tap " + ahead().text + "."), feedback.firstChild);
+        }
         function answer(choice) {
+          answeredAt = Date.now();
           var first = !practice && done(day).indexOf(q) < 0, isNew = first && choice === 0;
           record(q, choice);
           picks[q] = choice;
@@ -466,7 +493,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         function reveal(isNew) {
           Array.prototype.forEach.call(answers.children, function (c) {
             var choice = +c.dataset.choice;
-            c.disabled = true;
+            c.classList.add("locked");
+            c.setAttribute("aria-disabled", "true");
             if (choice === 0) { c.classList.add("right"); c.appendChild(el("span", "", "✓")); }
             else if (choice === picks[q]) { c.classList.add("wrong"); c.appendChild(el("span", "", "✗")); }
           });
