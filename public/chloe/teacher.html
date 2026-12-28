@@ -45,7 +45,7 @@
 </head>
 <body>
 <main id="app"></main>
-<script src="/chloe/questions.js?v=20261225"></script>
+<script src="/chloe/questions.js?v=20261228"></script>
 <script>
 (function () {
   var DAYS = window.CHLOE_DAYS, p = window.CHLOE_START.split("-"), app = document.getElementById("app");
@@ -104,10 +104,11 @@
     if (!opened) { opened = {}; tries.forEach(function (d, i) { if (d.some(function (t) { return t.length; })) opened = { [i]: true }; }); }   // newest day with answers
 
     tries.forEach(function (d, i) {
+      var used = window.CHLOE_ORDER(DAYS[i]), extra = d.map(function (_, q) { return q; }).filter(function (q) { return d[q].length && used.indexOf(q) < 0; }), use = used.concat(extra);
       var done = d.filter(function (t) { return t.length; }), first = done.filter(function (t) { return t[0].choice === 0; }).length;
       var det = el("details"), sum = el("summary");
       sum.append(el("span", "", dateOf(i).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })),
-        el("span", done.length ? "" : "soft", done.length ? done.length + " of " + d.length + " answered, " + first + " right on the first try" : "No answers yet"));
+        el("span", done.length ? "" : "soft", done.length ? done.length + " of " + use.length + " answered, " + first + " right on the first try" : "No answers yet"));
       det.append(sum); det.open = !!opened[i];
       det.addEventListener("toggle", function () { opened[i] = det.open; });
       if (!onlyMissed) [1, 2].forEach(function (n) {
@@ -117,7 +118,7 @@
       var shown = 0;
       ["Reading", "Math"].forEach(function (name) {
         var ol = el("ol"), n = 0;
-        window.CHLOE_ORDER(DAYS[i]).forEach(function (q) {
+        use.forEach(function (q) {
           if (window.CHLOE_READING(q) !== (name === "Reading")) return;
           n++;
           var item = DAYS[i].questions[q], t = d[q];

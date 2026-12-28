@@ -162,7 +162,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   </style>
 
   <!-- Change the number after v= (here and in public/chloe/teacher.html) whenever questions.js changes, so an iPad never uses an old copy. -->
-  <script is:inline src="/chloe/questions.js?v=20261225"></script>
+  <script is:inline src="/chloe/questions.js?v=20261228"></script>
   <script is:inline>
     (function () {
       var DAYS = window.CHLOE_DAYS, p = window.CHLOE_START.split("-");
@@ -195,10 +195,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       }
       var stickers = load("chloe-stickers", {}), waiting = load("chloe-waiting", []), tried = load("chloe-tried", {});
       var firstPicks = load("chloe-picks", {}), flags = load("chloe-flags", {});   // day -> her first answers, day -> flagged questions
-      function size(i) { return DAYS[i].questions.length; }
+      function shown(i) { return window.CHLOE_ORDER(DAYS[i]); }   // the questions this day uses
+      function size(i) { return shown(i).length; }
       function won(i) { return stickers[i] || []; }
       function done(i) {   // questions she has answered at least once
-        return (tried[i] || []).concat(won(i)).filter(function (q, k, all) { return all.indexOf(q) === k; });
+        return (tried[i] || []).concat(won(i)).filter(function (q, k, all) { return all.indexOf(q) === k && shown(i).indexOf(q) >= 0; });
       }
       function total() { var n = 0; DAYS.forEach(function (d, i) { n += won(i).length; }); return n; }
 
@@ -346,7 +347,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       function book() {
         atHome = false;
         var top = el("div", "quiz-top"), h = el("h1", "", "My sticker book");
-        top.appendChild(el("span", "", total() + " of " + DAYS.reduce(function (n, d) { return n + d.questions.length; }, 0) + " stickers"));
+        top.appendChild(el("span", "", total() + " of " + DAYS.reduce(function (n, d) { return n + window.CHLOE_ORDER(d).length; }, 0) + " stickers"));
         top.appendChild(button("quiz-home", "Calendar", home));
         var nodes = [top, h];
         DAYS.forEach(function (d, i) {
@@ -354,6 +355,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           var page = el("section", "book c" + i % 5), row = el("div", "book-row");
           page.appendChild(el("h2", "", dateText(i)));
           d.stickers.forEach(function (s, q) {
+            if (shown(i).indexOf(q) < 0 && won(i).indexOf(q) < 0) return;
             var cell = el("span", won(i).indexOf(q) < 0 ? "empty" : "");
             if (!cell.className) cell.appendChild(sticker(s));
             row.appendChild(cell);
@@ -546,7 +548,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       }
 
       function finish() {
-        var wrong = list.filter(function (q) { return picks[q] !== 0; }), score = list.length - wrong.length, full = won(day).length === size(day);
+        var wrong = list.filter(function (q) { return picks[q] !== 0; }), score = list.length - wrong.length, full = shown(day).every(function (q) { return won(day).indexOf(q) >= 0; });
         var h = el("h1", "", full ? "You got every sticker!" : "You finished!"), row = el("div", "quiz-end");
         if (wrong.length) row.appendChild(button("quiz-next", "Practice the ones I missed", function () { play(wrong, true, {}, []); }));
         row.appendChild(button("quiz-next", "Back to calendar", home));

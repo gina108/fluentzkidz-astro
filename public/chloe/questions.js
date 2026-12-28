@@ -1,6 +1,8 @@
 // Chloe's FAST practice: one block per day, starting December 22, 2026.
 // December 22 has 10 questions: 1-3 story, 4-5 words, 6-10 math.
 // Every other day has 10 more: 11-13 second story (text2), 14-15 words, 16-20 math.
+// "skip" lists questions that are left out (counting from 0). From December 28 on, each day shows 7 reading and 7 math.
+// To bring one back, take its number out of "skip". Never delete a question: answers and stickers are saved by position.
 // "a" lists the answers and the FIRST one is always the correct one. The page mixes the order.
 // Don't reorder questions or answers after she has done a day: answers and stickers are saved by position.
 window.CHLOE_START = "2026-12-22";
@@ -25,6 +27,7 @@ window.CHLOE_DAYS = [
     title2: "The Lost Paddle",
     text2: "Max and Grandpa were in the middle of the lake in a small green boat. The morning sun was warm. Max leaned over to look at a fish. Splash! His paddle fell in and floated away. “Oh no!” cried Max. “How will we get back?” Grandpa smiled and held up his own paddle. “We still have one,” he said. “We will take turns.” They paddled slowly, first Max and then Grandpa, until they reached the dock.",
     stickers: ["🐶", "🐱", "🐹", "🐰", "🦜", "🐟", "🦎", "🐾", "🦴", "🐩", "🐕", "🐈", "🐁", "🐇", "🐽", "🐤", "🐥", "🐣", "🐦", "🕊️"],
+    skip: [6, 15, 19],
     questions: [
       {"q": "What is the passage mostly about?", "a": ["what manatees are like and what they need", "how to drive a boat", "why springs are warm", "how sea grass grows"], "why": "Almost every sentence tells about manatees.", "text": 1},
       {"q": "Why do many manatees go to springs in winter?", "a": ["to stay warm", "to find boats", "to sleep all day", "to get away from fish"], "why": "Manatees cannot stay in cold water for long, and the springs are warm.", "text": 1},
@@ -106,6 +109,7 @@ window.CHLOE_DAYS = [
     title2: "The Heron and the Turtle",
     text2: "1  One hot summer morning, Heron stepped into the pond to fish. A vine wrapped around his leg.\n2  “I can help you,” said Turtle.\n3  Heron laughed. “You are too small and too slow,” he said. He pulled and pulled, but the vine only got tighter.\n4  Turtle swam over anyway. Bite by bite, she chewed the vine until it broke.\n5  “Even a small friend can be a big help,” said Turtle.\n6  Heron bowed his long neck. Then he caught two fish and gave one to her.",
     stickers: ["🍎", "🍌", "🍇", "🍓", "🍉", "🍍", "🍒", "🍑", "🥝", "🍊", "🍐", "🍋", "🥭", "🥥", "🍈", "🍏", "🥑", "🍅", "🌶️", "🥒"],
+    skip: [5, 8, 19],
     questions: [
       {"q": "What happens after the petals fall?", "a": ["Tiny green balls begin to grow.", "The flowers open.", "The tree is cut down.", "Bees make juice."], "why": "The passage says the petals fall, and tiny green balls begin to grow.", "text": 1},
       {"q": "How do bees help the orange tree?", "a": ["They carry pollen from flower to flower.", "They pick the oranges.", "They water the tree.", "They squeeze the juice."], "why": "Bees visit the flowers and carry pollen.", "text": 1},
@@ -160,6 +164,7 @@ window.CHLOE_DAYS = [
     title2: "Night in the Tent",
     text2: "1  Ruben zipped the tent shut. It was his first night camping, and the woods were very dark.\n2  “Isn’t this great?” said his sister, Cora. “Listen to all the sounds!”\n3  Hoo! Hoo! Ruben pulled his blanket up to his nose. “I want to go home,” he whispered.\n4  “That is just an owl,” said Cora. “She is saying good night to us.”\n5  Ruben listened again. Hoo! Hoo! This time he smiled. “Good night, Owl,” he called. Soon he was fast asleep.",
     stickers: ["🦋", "🐞", "🐝", "🐌", "🐛", "🐜", "🦗", "🌿", "🍁", "🌳", "🕷️", "🦂", "🕸️", "🔑", "🦠", "🍃", "🦇", "🐀", "🧦", "🐲"],
+    skip: [1, 3, 6, 14, 15, 18],
     questions: [
       {"q": "What does the pelican use its pouch for?", "a": ["scooping up fish", "carrying its babies", "keeping its feet warm", "building a nest"], "why": "The passage says the pouch scoops up fish and water.", "text": 1},
       {"q": "What does the pelican do just before it swallows the fish?", "a": ["It lets the water drain out.", "It dives into the water.", "It flies high.", "It looks for a fish."], "why": "It tips its head to drain the water, and then it swallows.", "text": 1},
@@ -187,6 +192,7 @@ window.CHLOE_DAYS = [
     title2: "Ants Work Together",
     text2: "1  Ants live in large groups called colonies. Every ant in a colony has a job to do.\n2  The queen lays the eggs. Worker ants do almost everything else. Some take care of the eggs. Some dig tunnels. Others go out to look for food.\n3  When a worker finds food, she leaves a smell on the ground. Other ants follow the smell to the food. If something is too heavy for one ant, many ants carry it together.\n4  By sharing the work, tiny ants can do big things.",
     stickers: ["🌈", "🌧️", "⛅", "❄️", "⚡", "🌊", "☂️", "⛄", "🔥", "🌞", "☀️", "🌤️", "🌩️", "🌨️", "🌬️", "🌀", "💧", "💦", "☃️", "🌪️"],
+    skip: [1, 5, 9, 13, 14, 19],
     questions: [
       {"q": "Which word rhymes with “three” in the poem?", "a": ["me", "two", "frogs", "one"], "why": "“Three” and “me” both end with the long e sound.", "text": 1},
       {"q": "How does the child in the poem feel about the rain?", "a": ["happy", "sad", "afraid", "angry"], "why": "The child splashes, hops, and says there is so much to do.", "text": 1},
@@ -214,6 +220,7 @@ window.CHLOE_DAYS = [
     title2: "Snow at Last",
     text2: "1  Marisol lived in Florida, and she had never touched snow. This winter, she flew north to visit her cousin Ben.\n2  On the first morning, she looked out his window. Everything was white! She ran outside in her pajamas.\n3  “Brrr!” she shouted, and she ran right back in.\n4  Ben laughed. He handed her a coat, a hat, and boots. “Now you are ready,” he said.\n5  They built a snowman as tall as Marisol. She did not want to go inside, even for lunch.",
     stickers: ["🍩", "🍪", "🧁", "🍦", "🍭", "🍫", "🍬", "🍿", "🥧", "🍰", "🎃", "🍮", "🍯", "🍨", "🍧", "🥠", "🥮", "🍡", "🥛", "🧃"],
+    skip: [1, 4, 13, 15, 16, 19],
     questions: [
       {"q": "What do you do right after you spread the peanut butter?", "a": ["roll the pinecone in birdseed", "tie on the string", "hang the feeder", "find a pinecone"], "why": "The word “then” tells the next step: roll it in the birdseed.", "text": 1},
       {"q": "Why do you need peanut butter?", "a": ["It makes the seeds stick.", "It makes the string strong.", "It keeps birds away.", "It makes the tree grow."], "why": "The passage says the seeds will stick to the peanut butter.", "text": 1},
@@ -241,6 +248,7 @@ window.CHLOE_DAYS = [
     title2: "Owls at Night",
     text2: "1  Most owls sleep in the day and hunt at night. Their bodies are just right for finding food in the dark.\n2  An owl’s big eyes help it see when there is very little light. Owls also hear very well. They can hear a mouse under the leaves!\n3  The feathers on an owl’s wings are soft. This helps the owl fly without making much noise. The mouse does not hear it coming.",
     stickers: ["🎉", "🎈", "🎁", "🎂", "🎆", "🎊", "🥳", "🎇", "🎶", "✨", "🕯️", "👟", "🎩", "🎏", "🎐", "🧢", "👒", "📣", "💫", "🕛"],
+    skip: [2, 5, 9, 13, 14, 16],
     questions: [
       {"q": "When does most of this story happen?", "a": ["on the last night of the year", "on the first day of school", "on a summer morning", "on Eli’s birthday"], "why": "When a story happens is part of the setting. The first sentence tells us.", "text": 1},
       {"q": "Which clue shows that Eli really is tired?", "a": ["He yawned.", "He played a game.", "He has a sister.", "He put on a hat."], "why": "People often yawn when they are tired.", "text": 1},
@@ -268,6 +276,7 @@ window.CHLOE_DAYS = [
     title2: "Rocket to the Moon",
     text2: "1  After dinner, Omar and Lily carried a big box into the backyard. The stars were already out.\n2  They drew buttons on the box and taped on paper wings. “Five, four, three, two, one!” they shouted.\n3  “We are on the Moon!” said Lily. Omar stepped out in slow motion. “The ground is as soft as a pillow,” he said.\n4  Just then, a voice called from the house. “Astronauts! Time for bed!”",
     stickers: ["🚀", "🌙", "⭐", "🪐", "👽", "🛸", "🌍", "☄️", "🔭", "🌟", "🛰️", "👾", "👩‍🚀", "🌕", "🌓", "👓", "🌠", "🌌", "🌎", "🌏"],
+    skip: [1, 3, 7, 9, 13, 15],
     questions: [
       {"q": "Where does the Moon’s light come from?", "a": ["the Sun", "its rocks", "the wind", "Earth’s cities"], "why": "The Moon does not make light. Sunlight bounces off it.", "text": 1},
       {"q": "What is a crater?", "a": ["a big hole made by a space rock", "a bright star", "a kind of dust", "a footprint"], "why": "The passage tells us what a crater is.", "text": 1},
@@ -295,6 +304,7 @@ window.CHLOE_DAYS = [
     title2: "Two Ways to Get a Book",
     text2: "# Text 1: The Town Library\n1  Our town library is a big, quiet building. It has thousands of books and many places to sit. You can stay all afternoon. When you find a book you like, you can take it home for free.\n# Text 2: The Bookmobile\n2  Some people live far from a library. A bookmobile is a bus filled with books. It stops at parks and schools. It holds fewer books than a library, but you can take them home for free, too.",
     stickers: ["📚", "✏️", "🎒", "🖍️", "📏", "🏫", "🎨", "📎", "🔬", "🦉", "📖", "📕", "📗", "📘", "📙", "📓", "🔖", "📐", "✂️", "📌"],
+    skip: [1, 3, 8, 13, 16, 19],
     questions: [
       {"q": "What is the setting when Sam talks to Ms. Lee?", "a": ["at school", "in his bedroom", "on the bus", "at a toy store"], "why": "Sam put the book in his bag and took it to school.", "text": 1},
       {"q": "How does Sam feel before he talks to Ms. Lee?", "a": ["worried", "proud", "sleepy", "silly"], "why": "Sam wonders if Ms. Lee will be mad.", "text": 1},
@@ -322,6 +332,7 @@ window.CHLOE_DAYS = [
     title2: "Peanut Is Missing",
     text2: "1  On Monday morning, the children in Room 6 ran to see their hamster, Peanut. The cage door was open, and Peanut was gone!\n2  First, they looked under the desks. Next, they looked behind the books.\n3  Then Kim heard a tiny crunch. It came from Mr. Diaz’s lunch bag. There was Peanut, eating a cracker!\n4  Mr. Diaz laughed. “From now on, I will close the cage door,” he said, “and my lunch bag!”",
     stickers: ["🐸", "🐊", "🐍", "🦩", "🦅", "🐻", "🦊", "🐿️", "🦔", "🐺", "🐭", "🐨", "🐼", "🦙", "🧤", "🦨", "🦢", "🦚", "🐧", "🧣"],
+    skip: [0, 3, 4, 6, 8, 19],
     questions: [
       {"q": "How does it help an alligator to have eyes on top of its head?", "a": ["It can see while its body is under water.", "It can see behind trees.", "It can sleep in the sun.", "It can build a bigger nest."], "why": "The eyes stay above the water while the body hides.", "text": 1},
       {"q": "Why do alligators lie in the sun?", "a": ["to warm up", "to dry their eggs", "to find food", "to hide"], "why": "They are cold-blooded, so they use the sun to warm up.", "text": 1},
@@ -349,6 +360,7 @@ window.CHLOE_DAYS = [
     title2: "The Playful Wind",
     text2: "The wind came dancing down the street.\nIt tossed the leaves around my feet.\nIt took my hat and flew it high,\nA little red bird in the sky.\n\nIt shook the trees. It rang the bell.\nIt had a hundred jokes to tell.\nThen, soft as snow, it said good night\nAnd tucked the town in, snug and tight.",
     stickers: ["⚽", "🏀", "🎾", "🏐", "🛹", "🏓", "🥇", "🏆", "🚲", "🎯", "⚾", "🥎", "🏈", "🎱", "🏸", "🏒", "🥊", "⛸️", "🛷", "🏅"],
+    skip: [1, 3, 5, 13, 15, 19],
     questions: [
       {"q": "What is the setting of this story?", "a": ["outside, near a tall tree", "inside a kite shop", "on a boat", "in a dark cave"], "why": "The setting is where and when a story happens. The kite is stuck high in a tree.", "text": 1},
       {"q": "How is the problem solved?", "a": ["Bird pulls the string.", "The wind blows the kite down.", "Fox cuts down the tree.", "Fox buys a new kite."], "why": "Bird flew up and pulled the string.", "text": 1},
@@ -376,6 +388,7 @@ window.CHLOE_DAYS = [
     title2: "The Burnt Toast",
     text2: "1  On Saturday morning, Dad and Rae were making breakfast. Dad put bread in the toaster. Then the phone rang, and he left the kitchen.\n2  Soon Rae smelled smoke. Beep! Beep! Beep! The smoke alarm was very loud.\n3  “Dad!” called Rae. Dad ran back, unplugged the toaster, and opened a window.\n4  “You called me right away,” he said. “That was smart.”\n5  Then he held up two black pieces of toast. “Who wants cereal?”",
     stickers: ["🚒", "🚗", "🚌", "🚂", "🚁", "✈️", "⛵", "🚓", "🚕", "🛴", "🚑", "🚐", "🚙", "🚚", "🚛", "🚎", "🏎️", "🛵", "👗", "🥾"],
+    skip: [1, 3, 9, 13, 16, 18],
     questions: [
       {"q": "What is the main idea of the passage?", "a": ["Firefighters do many jobs.", "Fire trucks are red.", "Boots are heavy.", "Schools have alarms."], "why": "The first sentence tells the main idea, and the rest gives details.", "text": 1},
       {"q": "What do firefighters do when there is no fire?", "a": ["They wash trucks and check hoses.", "They go home for the week.", "They turn off the alarm.", "They put on their gear."], "why": "The passage lists the work they do when there is no fire.", "text": 1},
@@ -403,6 +416,7 @@ window.CHLOE_DAYS = [
     title2: "The Best Class Trip",
     text2: "1  I think a dinosaur museum is the best place for a class trip.\n2  First, you can see real fossils. A fossil is what is left of a plant or animal that lived long ago. Looking at a real bone is better than looking at a picture.\n3  Second, you can learn how scientists work. They dig slowly with small tools so nothing breaks.\n4  Best of all, the dinosaurs are huge! No one is ever bored next to a giant dinosaur.",
     stickers: ["🍕", "🌮", "🥪", "🥞", "🍔", "🥨", "🧀", "🍟", "🥕", "🌽", "🍗", "🥗", "🍝", "🍜", "🍣", "🥯", "🥐", "🍞", "🥓", "🌭"],
+    skip: [2, 4, 9, 13, 16, 19],
     questions: [
       {"q": "What is the setting when Rosa meets Lena?", "a": ["the lunchroom at school", "the playground", "the school bus", "Lena’s house"], "why": "It is lunch time at school. The sandwich and the tray are clues.", "text": 1},
       {"q": "Why does Rosa go to sit with Lena?", "a": ["She remembers how a first day feels.", "Her teacher tells her to.", "She wants Lena’s sandwich.", "There are no other seats."], "why": "Rosa remembered her own first day at school.", "text": 1},
@@ -430,6 +444,7 @@ window.CHLOE_DAYS = [
     title2: "The Quiet Hike",
     text2: "1  One afternoon, Mr. Cole’s class walked down a wooden path in the swamp. “If we are quiet,” he said, “we may see something special.”\n2  Everyone tiptoed. Even Sam, who loved to talk, closed his lips tight.\n3  Then Sam pointed. A mother deer and her baby were drinking from the water! No one made a sound.\n4  When the deer walked away, Sam took a big breath. “That was hard,” he said, “but it was worth it!”",
     stickers: ["🎸", "🥁", "🎹", "🎺", "🎻", "🎤", "🎧", "🎷", "🔔", "📯", "🎼", "🎵", "🪕", "📻", "⌚", "🔦", "💿", "📺", "🎬", "🎭"],
+    skip: [1, 4, 5, 9, 13, 16],
     questions: [
       {"q": "Why do some people call the Everglades a “river of grass”?", "a": ["Water moves slowly through tall grass.", "The grass is painted blue.", "People plant grass in boats.", "Only grass lives there."], "why": "The passage tells why right after the name.", "text": 1},
       {"q": "How do long legs help some birds in the Everglades?", "a": ["They can walk through the water.", "They can climb trees.", "They can hide from panthers.", "They can swim faster."], "why": "The birds walk through the water to look for fish.", "text": 1},
@@ -457,6 +472,7 @@ window.CHLOE_DAYS = [
     title2: "Two Good Pets",
     text2: "# Text 1: Why Dogs Are Great\n1  Dogs are fun and friendly pets. They love to play and go for walks. Dogs need a lot of time. Someone must take them outside every day, even in the rain. Dogs also need food, water, and love.\n# Text 2: Why Cats Are Great\n2  Cats are quiet pets. They can play inside, and they do not need walks. Cats wash themselves with their tongues. Many cats sleep most of the day. Cats need food, water, and love, too.",
     stickers: ["🧸", "🪁", "🧩", "🎲", "🎮", "🎳", "🤖", "🚤", "🎪", "🎡", "🎠", "🎢", "🪀", "💡", "🧲", "🔧", "🧭", "⛲", "🏖️", "🎟️"],
+    skip: [0, 3, 6, 8, 14, 16],
     questions: [
       {"q": "Why did no one stop at first?", "a": ["The sign was too small.", "It was raining.", "The lemonade was sour.", "The stand was closed."], "why": "Ana says their sign is too small.", "text": 1},
       {"q": "What is the setting of this story?", "a": ["outside on a hot day", "in a kitchen at night", "at school on a rainy day", "inside a pet store"], "why": "The setting is where and when a story happens. The hot sun and the street are clues.", "text": 1},
@@ -484,6 +500,7 @@ window.CHLOE_DAYS = [
     title2: "Penguin Dads",
     text2: "1  Emperor penguins live where it is icy and very cold. Penguin fathers have a big job there.\n2  First, the mother lays one egg. Then she goes to the sea to find food.\n3  The father keeps the egg on top of his feet, under a warm fold of skin. He stands in the cold for about two months and does not eat!\n4  At last, the chick hatches. The mother comes back with food, and the father can go to the sea to eat.",
     stickers: ["🦄", "🐉", "👑", "💎", "🏰", "🧚", "🧜‍♀️", "💖", "🔮", "🦖", "🐋", "🦞", "🦐", "🦪", "💜", "💛", "💚", "🔱", "⚓", "🏝️"],
+    skip: [0, 3, 5, 6, 14, 19],
     questions: [
       {"q": "What is the quilt made of?", "a": ["old clothes and curtains", "new cloth from a store", "paper squares", "socks only"], "why": "Grandma uses a shirt, curtains, and a sock.", "text": 1},
       {"q": "Why does June bring a purple sock?", "a": ["She wants to be part of the quilt.", "Her feet are cold.", "She wants Grandma to wash it.", "She is looking for the other sock."], "why": "June asks if the sock can be in the quilt.", "text": 1},
@@ -511,5 +528,6 @@ window.CHLOE_DAYS = [
 window.CHLOE_READING = function (q) { return q % 10 < 5; };
 window.CHLOE_ORDER = function (day) {
   var all = day.questions.map(function (_, q) { return q; });
+  all = all.filter(function (q) { return (day.skip || []).indexOf(q) < 0; });
   return all.filter(window.CHLOE_READING).concat(all.filter(function (q) { return !window.CHLOE_READING(q); }));
 };
